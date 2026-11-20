@@ -1,0 +1,17 @@
+services:
+  steel:
+    # Official Steel Browser GHCR image, pinned to the verified linux/amd64 manifest.
+    image: ghcr.io/steel-dev/steel-browser@sha256:ea6c8a3531e0f30d5e9f931b35d1c831ccc82d6a9f76b3d4aa3d9de43d6c4016
+    container_name: steel-browser
+    init: true
+    restart: "no"
+    ports:
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:9223:9223"
+    environment:
+      DOMAIN: localhost:3000
+      CDP_DOMAIN: localhost:9223
+      LOG_STORAGE_ENABLED: "false"
+    shm_size: 1gb
+    mem_limit: 4g
+    memswap_limit: 4g

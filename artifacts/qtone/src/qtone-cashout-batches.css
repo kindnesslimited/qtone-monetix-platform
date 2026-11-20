@@ -1,0 +1,21 @@
+.batch-cashouts{border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:14px;padding:16px;margin:16px 0;display:grid;gap:12px;min-width:0}
+.batch-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.batch-head h4,.batch-sub{margin:0;display:flex;gap:6px;align-items:center}
+.batch-count{font-variant-numeric:tabular-nums;font-weight:700}
+.batch-limit{margin:0;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,#d4a017 18%,transparent)}
+.batch-pick{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:340px;overflow:auto}
+.batch-pick label{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 12%,transparent);cursor:pointer}
+.batch-pick label.is-on{border-color:#d4a017;background:color-mix(in srgb,#d4a017 10%,transparent)}
+.batch-who{display:grid;min-width:0}.batch-who small,.batch-who strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.batch-amt{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.batch-confirm{display:grid;gap:10px;padding:12px;border-radius:10px;border:1px dashed #d4a017}
+.batch-total{display:grid}.batch-total strong{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.batch-ack{display:flex;gap:8px;align-items:flex-start;font-size:.9rem}
+.batch-list{display:grid;gap:8px}
+.batch-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 12%,transparent);min-width:0}
+.batch-row>div{display:grid;gap:2px;min-width:0}.batch-row small{overflow-wrap:anywhere}
+.batch-row-num{text-align:right;justify-items:end}
+.batch-note{grid-column:1/-1;margin:0;font-size:.85rem;opacity:.85}
+.batch-row>button{grid-column:1/-1;justify-self:start}
+.batch-ref{display:block;overflow-wrap:anywhere}
+@media (max-width:480px){.batch-row{grid-template-columns:1fr}.batch-row-num{text-align:left;justify-items:start}}

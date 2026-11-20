@@ -1,0 +1,311 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "rV-Q9iIgb7CCjYegvVO6T"
+uri = "file://generated-artifacts/Monetix-Business-Overview-Editable.docx"
+type = "word_document"
+title = "Monetix Business Overview — Editable Word"
+description = "Editable Word version matching the original Monetix PDF style. The former page 3 is now page 2."
+logical_id = "313c6f1a-aad2-4295-82be-fa5c8854eefc"
+content_hash = "sha256:f8fea7f2fdca462c7e80b4906d87910cba48ddfd4946db2beb5dd7dfebf23ebe"
+size = 714525
+mtime_ms = 1792764014880
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/313c6f1a-aad2-4295-82be-fa5c8854eefc/025a378b-30a9-407f-8576-8d353129db1c"
+storage_version_token = "1792764112087125"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "hr4BnOZe9_Eqian4tqEQB"
+uri = "file://generated-artifacts/qtone-bnb-kigali-demo/qtone-bnb-kigali-public-browsing.mp4"
+type = "video"
+title = "QTONE — B&B KIGALI Live-Site Demo"
+description = "55-second silent, low-frame-rate recording of the real qtone.info public B&B KIGALI profile and YouTube content. Supporting site demonstration only—not a complete TikTok authorization/API review demo."
+logical_id = "7d47fed8-095e-49fd-b6ac-87563f3ff82a"
+content_hash = "sha256:83d9400d8eaac7d6cbeb4def40e3265ab0da2579e7188b6128e76f42efe8a66e"
+size = 865290
+mtime_ms = 1793165285559
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/7d47fed8-095e-49fd-b6ac-87563f3ff82a/e3b347da-c191-4adc-bbc6-30425c73f4af"
+storage_version_token = "1793165349447944"
+content_type = "video/mp4"
+
+[[outputs]]
+id = "Lq6uZsdxV1ssIHh9X-9Ow"
+uri = "file://.local/outputs/Monetix-Business-Overview.pptx"
+type = "slides"
+title = "Monetix Business Overview — PowerPoint"
+description = "21-slide presentation preserving the six-section business overview, both example tables and genuine Monetix product screenshots."
+logical_id = "ea3d3bba-8eae-4912-9931-cc76930e0973"
+content_hash = "sha256:8d28c34c03e8d31112d032dda4a1a9d5c82d1affdd16969b792dddc71b206b2f"
+size = 6959221
+mtime_ms = 1793615659340
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/ea3d3bba-8eae-4912-9931-cc76930e0973/2dd51188-9f38-42e6-9cfb-7e51469a387a"
+storage_version_token = "1793615660445859"
+content_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+
+[[outputs]]
+id = "Vo41DxuHH4d4TAodyhjHy"
+uri = "file://generated-artifacts/monetix-business/Monetix-Business-Overview.pdf"
+type = "pdf"
+title = "Monetix Business Overview (PDF)"
+description = "8-page brochure with all six original sections, both complete example tables, real product screenshots and dark-green-and-white branding."
+logical_id = "d1b0107a-7540-454c-ac11-fce5752cb1b4"
+content_hash = "sha256:40974e46cd840bf55b643fe205d62802996e0634230a510cbb3ffef6c97f8715"
+size = 2828095
+mtime_ms = 1793615517740
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/d1b0107a-7540-454c-ac11-fce5752cb1b4/44c0b586-f3fb-4b17-8c63-04f37f9a040a"
+storage_version_token = "1793615728054977"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "J8WVHCxSUZ3aft9TOG_2J"
+uri = "file://generated-artifacts/monetix-business/Monetix-Business-Overview.docx"
+type = "word_document"
+title = "Monetix Business Overview (Word)"
+description = "Editable Word version with the complete source content, editable tables and genuine Monetix product images."
+logical_id = "bd8603e0-a59f-452c-897b-abaa9a7f7c5e"
+content_hash = "sha256:0d371cc2644d137f0620912406c59617986c051f332d8725b12c27f663d96a64"
+size = 1891621
+mtime_ms = 1793615517912
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/bd8603e0-a59f-452c-897b-abaa9a7f7c5e/0b847905-f9b3-40a2-a02c-6f7f26b2aa35"
+storage_version_token = "1793615728777388"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "lZfOMyJs_y4H-HbJ4RuFd"
+uri = "file://generated-artifacts/monetix-business/presentation-cover.jpg"
+type = "image"
+title = "Monetix Promotional Image"
+description = "Reusable 1920 × 1080 promotional image featuring genuine Monetix desktop and EFM mobile screens, the Monetix logo and business headline."
+logical_id = "9127d113-6679-4386-b064-9be37be7dbff"
+content_hash = "sha256:d37695ae5364b7a4ad1226ea5003877d3c06a6c313213f1afe90b1f98f2201d7"
+size = 124714
+mtime_ms = 1793615634897
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/9127d113-6679-4386-b064-9be37be7dbff/d8c293cf-ef85-4fea-b83b-d478dbbbe032"
+storage_version_token = "1793615729511285"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "m7d7_494Orr2rBHb8BAgW"
+uri = "file://.local/outputs/Monetix---Business-Overview.pptx"
+type = "slides"
+title = "Monetix — Business Overview.pptx"
+logical_id = "4fb71a29-e55a-4643-b956-1d781e69e7db"
+
+[[outputs]]
+id = "FenHt6Fn4TvHWD7KBLAef"
+uri = "file://.local/outputs/Monetix---Business-Overview.pdf"
+type = "pdf"
+title = "Monetix — Business Overview.pdf"
+logical_id = "5c1b83b6-df69-4c4b-a837-84429396bc9c"
+
+[[outputs]]
+id = "fx6_fSwuutPEpB2ER_8J_"
+uri = "file://.local/outputs/QTONE-Rwanda-Creator-Economy.pptx"
+type = "slides"
+title = "QTONE Rwanda Creator Economy (PowerPoint)"
+description = "21-slide presentation for SIGA ART RWANDA LTD: utilities, the 2% reward pool, 1–10 billion RWF monthly targets, qualified views, mobile-money cash-out and youth opportunities."
+logical_id = "bfac0d94-12df-4cbe-b42f-eca6637f90c3"
+content_hash = "sha256:0d66c96c79d7033eaae26d679b40fe9ccc9f9d83b2d49c5570aa9ba2724a4606"
+size = 3067975
+mtime_ms = 1793623513940
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/bfac0d94-12df-4cbe-b42f-eca6637f90c3/81d82bbb-261b-4299-ad93-50f8431219cf"
+storage_version_token = "1793623514967814"
+content_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+
+[[outputs]]
+id = "VFZiQu8vDzVmTRo_UeOjY"
+uri = "file://generated-artifacts/qtone-business/QTONE-Rwanda-Creator-Economy.pdf"
+type = "pdf"
+title = "QTONE Rwanda Creator Economy (PDF)"
+description = "13-page QTONE-branded overview for SIGA ART RWANDA LTD, with utilities, the 2% reward account, all ten sales scenarios, earnings formulas, view-counting rules and youth opportunities."
+logical_id = "786793db-4c43-48fa-8d60-27c4ee83072f"
+content_hash = "sha256:efa3ebd965608603e6325eac6f8d0119b380421fd8bd0af7fec1ec9cc07b871a"
+size = 2074190
+mtime_ms = 1793623466244
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/786793db-4c43-48fa-8d60-27c4ee83072f/85ce8b24-858a-473e-89ae-50cf5e38c77d"
+storage_version_token = "1793623567759183"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "Bq1HqIi1ALAKnNJUUYnzG"
+uri = "file://generated-artifacts/qtone-business/QTONE-Rwanda-Creator-Economy.docx"
+type = "word_document"
+title = "QTONE Rwanda Creator Economy (Word)"
+description = "Editable Word document with complete business logic, three editable tables, genuine QTONE product screens and a dedicated government brief."
+logical_id = "ec7e1f88-4142-405c-ac55-a18c6da63996"
+content_hash = "sha256:6b5b9b0e413e88c3f56e392de5e12bc42299d87b15db86833cb650bf6c1061ec"
+size = 1394879
+mtime_ms = 1793623466440
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/ec7e1f88-4142-405c-ac55-a18c6da63996/6ffeda41-5a74-4b8c-a242-b3a43984f6b8"
+storage_version_token = "1793623568505546"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "hQsTyYnUy4wtMMH7iQazH"
+uri = "file://generated-artifacts/qtone-business/QTONE-Government-Youth-Opportunity-Brief.pdf"
+type = "pdf"
+title = "QTONE Government & Youth Opportunity Brief (PDF)"
+description = "A standalone one-page proposal for Rwanda government, youth and training partners, explaining the utility-funded reward model, digital skills, transparent payouts and measurable pilot outcomes."
+logical_id = "4b3b339d-8473-48cd-8d2a-bbbbcd162d32"
+content_hash = "sha256:c7d8b4dca63c501379040cbd642eec0e16c04c70a5f826cd80314b93d3caf95e"
+size = 44604
+mtime_ms = 1793623466636
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/4b3b339d-8473-48cd-8d2a-bbbbcd162d32/2c740a9a-3c9b-4499-bfc2-382b509adccf"
+storage_version_token = "1793623569197527"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "5Wfm5KT1nsWUMM_H-f8LZ"
+uri = "file://generated-artifacts/qtone-business/presentation-cover.jpg"
+type = "image"
+title = "QTONE Rwanda Promotional Image"
+description = "Reusable 1920 × 1080 visual using real QTONE utility and mobile screens, QTONE branding and SIGA ART RWANDA LTD."
+logical_id = "a6809168-ca10-44b5-954e-b531b9b9207d"
+content_hash = "sha256:95ee4f612e5a4348af8b1bbce8c25be13ebbe224f3d3c7d09a41f5c88e76debe"
+size = 126451
+mtime_ms = 1793623493216
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/a6809168-ca10-44b5-954e-b531b9b9207d/28555ff2-739f-4548-be57-254d012bf3ca"
+storage_version_token = "1793623569895079"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "9QJEx6BVXoGqZg7KCDnc8"
+uri = "file://.local/outputs/QTONE---Rwanda-Creator-Economy.pdf"
+type = "pdf"
+title = "QTONE — Rwanda Creator Economy.pdf"
+logical_id = "cdcfa638-69ff-48f9-b5c3-2d9fd1aa2bdd"
+
+[[outputs]]
+id = "mNhRiNm-NhwOIFxscYnAx"
+uri = "file://.local/outputs/QTONE-Ubukungu-Bw-Abahanzi.pptx"
+type = "slides"
+title = "QTONE — Ubukungu bw’abahanzi (PowerPoint)"
+description = "Kinyarwanda: 21 slides zisobanura serivisi za buri munsi, ikigega cya 2%, kurebwa kwemewe, ibihembo n’amahirwe y’urubyiruko."
+logical_id = "217f3e40-9904-4f54-a2ab-7f90fd548db9"
+content_hash = "sha256:721553bb09d9281434c49081b1dcb189598dd475ae84ea4d1055272a395a1598"
+size = 3087576
+mtime_ms = 1793625668652
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/217f3e40-9904-4f54-a2ab-7f90fd548db9/467d4ba6-c223-40fe-814b-450ea37ed1b3"
+storage_version_token = "1793625669735245"
+content_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+
+[[outputs]]
+id = "Q7Reb66D_HLFweNH9R8Q2"
+uri = "file://generated-artifacts/qtone-business-rw/QTONE-Ubukungu-Bw-Abahanzi.pdf"
+type = "pdf"
+title = "QTONE — Ubukungu bw’abahanzi (PDF)"
+description = "Kinyarwanda: inyandiko y’amapaji 13 isobanura QTONE, SIGA ART RWANDA LTD, serivisi za buri munsi, ikigega cya 2%, ibihembo no kubara kurebwa kwemewe."
+logical_id = "bd542f13-754e-4632-8a2c-3d2e54a3cb10"
+content_hash = "sha256:9f1f77aaa06dc27e132404e104e6805d0a84f9c442a79dde7a2e63ccbcd4a731"
+size = 2074466
+mtime_ms = 1793625632428
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/bd542f13-754e-4632-8a2c-3d2e54a3cb10/5adcd021-69ad-4c83-b49b-b65d36e8e2a6"
+storage_version_token = "1793625873504340"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "0NVcVYPIxHc-DxpyIzRnc"
+uri = "file://generated-artifacts/qtone-business-rw/QTONE-Ubukungu-Bw-Abahanzi.docx"
+type = "word_document"
+title = "QTONE — Ubukungu bw’abahanzi (Word)"
+description = "Inyandiko yuzuye mu Kinyarwanda ishobora guhindurwa, irimo imbonerahamwe n’ingero z’ibihembo."
+logical_id = "0eb92726-9841-45a9-95fd-8a526ac3765c"
+content_hash = "sha256:fd6c7e413fd44ed7282c7353c58e279ca787c26d5cedb9cdadef152b17c0acc5"
+size = 1394750
+mtime_ms = 1793625632628
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/0eb92726-9841-45a9-95fd-8a526ac3765c/2c2197af-6c54-4d7d-819c-3c67191518d5"
+storage_version_token = "1793625874238248"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "BnhK7SRHSu8dodZ7molrY"
+uri = "file://generated-artifacts/qtone-business-rw/QTONE-Amahirwe-Y-Urubyiruko.pdf"
+type = "pdf"
+title = "QTONE — Amahirwe y’urubyiruko (PDF)"
+description = "Incamake y’urupapuro rumwe igenewe Leta n’abafatanyabikorwa: ubumenyi, kwihangira umurimo n’ibihembo by’abahanzi bigenzurwa."
+logical_id = "5077a8eb-3453-4ec3-95d4-bed31cf0f89e"
+content_hash = "sha256:c80ef174bafcbe16f8627ce7353d96c20d6b88e8ffd772028889a4a108e27499"
+size = 44783
+mtime_ms = 1793625632828
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/5077a8eb-3453-4ec3-95d4-bed31cf0f89e/a9ecb845-3f14-443e-ab02-a7ff456634b1"
+storage_version_token = "1793625874996198"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "qn9YimbGkZ-jPym84INUs"
+uri = "file://docs/bb-kigali-radio-integration.md"
+type = "text"
+title = "B&B radio — developer integration guide"
+description = "Share with the B&B website developer. Includes the protected player addresses to create, signed authorization format, shared-secret setup, and required login/subscription tests."
+logical_id = "c38ee21f-dc1e-40f9-a97e-74520438f358"
+content_hash = "sha256:d3bba558dac9e916cbcb2dd2b592e8a3886bc3093a57da52357cf056999983b1"
+size = 6292
+mtime_ms = 1793896837738
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/c38ee21f-dc1e-40f9-a97e-74520438f358/daef52ee-3855-4776-aea3-b5c698721d1b"
+storage_version_token = "1793896979126099"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "MlLJxhxAnkPUtPJhNy35a"
+uri = "file://generated-artifacts/qtone-creator-guide/QTONE_Member_Creator_Guide_and_Advertising_Script.pdf"
+type = "pdf"
+title = "QTONE — Member & Creator Guide"
+description = "Illustrated registration, utilities, creator rewards and cash-out guide, with an advertising script. Income examples are illustrative, not guaranteed."
+logical_id = "d23ebb98-edf5-447f-a1b2-c4aa20ad4ec9"
+content_hash = "sha256:78b954ccfc5f9849230cf5c1f8426ab422903d6a4ae52a3cb873c73dd9202c50"
+size = 1398473
+mtime_ms = 1793944072759
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/d23ebb98-edf5-447f-a1b2-c4aa20ad4ec9/f5402062-0ff4-437a-ba57-5de5f3297eb2"
+storage_version_token = "1793958047584621"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "NSfKMhbslQYS0gylkgzUm"
+uri = "file://generated-artifacts/qtone-creator-guide/QTONE_Advertising_Film_Script.md"
+type = "text"
+title = "QTONE — Editable Advertising Script"
+description = "Editable scene-by-scene voiceover, camera directions, on-screen captions and filming notes for your video producer."
+logical_id = "8af3e165-77dd-41b1-bbd1-d3d41c63d75c"
+content_hash = "sha256:3514da37a1369cd06738e800e1bfa279cc1b0f5c0bd1213d6b2a4f7f531df1f3"
+size = 6965
+mtime_ms = 1793944072767
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/8af3e165-77dd-41b1-bbd1-d3d41c63d75c/57078954-5f9c-45e1-95c8-9fabca52572b"
+storage_version_token = "1793944089467773"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "vxeHmZYPwuc5liV_y-acZ"
+uri = "file://generated-artifacts/monetix-creator-guide/Monetix_Member_Creator_Guide.pdf"
+type = "pdf"
+title = "Monetix — 7-page Member & Creator Guide"
+description = "Illustrated registration, payment, creator setup, qualified visits, 50/25/25 sharing and documented monthly payouts."
+logical_id = "6da90163-fbe4-4093-ad59-77410a4e1e29"
+content_hash = "sha256:a185ff699e2bb35376d33c05d62423dca746859305e8da8aefcafaa758cd77f8"
+size = 711321
+mtime_ms = 1793971787225
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/6da90163-fbe4-4093-ad59-77410a4e1e29/a7ed3bfb-8085-428c-9ed6-d8eb4e0c204f"
+storage_version_token = "1793972283383207"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "W0j2Rh8Zrw_DfvGAaFBL5"
+uri = "file://artifacts/monetix-creator-journey-video/public/audio/bg_music_2.mp3"
+type = "audio"
+title = "piano background music"
+description = "Generated music: Solo piano instrumental background music for a calm, clear 3-minute app tutorial guide. Warm felt-piano, gentle arpeggios, 76 BPM, hopeful and trustworthy, patient intro, soft lifts …"
+logical_id = "64538ee0-aa2d-4313-8490-3b063fee18d5"
+
+[[outputs]]
+id = "7fKh6_qC1vd54OH0hwgB4"
+uri = "file://attached_assets/monetix-meta-app-icon-1024.png"
+type = "image"
+title = "MONETIX Meta app icon — 1024 × 1024"
+description = "Download this PNG and upload it to the App icon field in Meta."
+logical_id = "e8ff1835-1de6-4496-8868-55ea3e9cc42a"
+content_hash = "sha256:7b7391b1915bc768983bbfc3db5a0e1ce0c309aa694ba6c2de74d0e9bf50688d"
+size = 16222
+mtime_ms = 1794381283959
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/e8ff1835-1de6-4496-8868-55ea3e9cc42a/83427ddd-5303-4810-980b-b8b0c78f6ced"
+storage_version_token = "1794381345445710"
+content_type = "image/png"

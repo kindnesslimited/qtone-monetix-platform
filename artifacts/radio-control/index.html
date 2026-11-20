@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Monetix — Radio &amp; TV, closer to your audience</title>
+    <meta name="description" content="Monetix helps radio and TV broadcasters connect live broadcasts with listeners, configure market-specific access and build stronger audience relationships." />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="Monetix — Radio &amp; TV, closer to your audience" />
+    <meta property="og:description" content="A broadcaster-led service for live radio and TV, market-specific listener access and audience growth." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Monetix — Radio &amp; TV, closer to your audience" />
+    <meta name="twitter:description" content="A broadcaster-led service for live radio and TV, market-specific listener access and audience growth." />
+    <link rel="icon" type="image/png" sizes="180x180" href="/apple-touch-icon.png?brand=monetix" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0c3c2d" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="MONETIX" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script type="module" src="/qtone-domain-redirect.js"></script>
+    <script>
+      if (['qtone.info', 'www.qtone.info'].includes(location.hostname)) {
+        document.title = 'QTONE — Original voices, wider worlds';
+        const icon = document.querySelector('link[rel="icon"]');
+        if (icon) { icon.href = '/qtone/qtone-mark.jpeg'; icon.type = 'image/jpeg'; }
+        document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', '/qtone/apple-touch-icon.jpeg');
+        document.querySelector('link[rel="manifest"]')?.setAttribute('href', '/qtone/manifest-root.webmanifest');
+        document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', 'QTONE');
+        const theme = document.createElement('meta');
+        theme.name = 'theme-color';
+        theme.content = '#32101c';
+        document.querySelector('meta[name="theme-color"]')?.remove(); document.head.append(theme);
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

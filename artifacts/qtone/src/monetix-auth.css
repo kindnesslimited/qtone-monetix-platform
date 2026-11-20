@@ -1,0 +1,121 @@
+/* Scope the hosted sign-in widget so site-wide dark-mode input rules cannot
+   hide its code, labels or action text. QTONE keeps its existing palette. */
+html[data-platform="monetix"] .monetix-auth-page .auth-card {
+  background: #0c3c2d !important;
+  color: #fff !important;
+  border: 1px solid #ffffff40 !important;
+  border-radius: 24px;
+  box-shadow: 0 20px 56px #00000024;
+  padding: clamp(20px, 4vw, 32px);
+}
+.monetix-auth-page .auth-layout {
+  grid-template-columns: minmax(0, 460px);
+  justify-content: center;
+  min-height: 0;
+  padding: 36px 0 48px;
+}
+.monetix-auth-page .auth-story { display: none; }
+
+html[data-platform="monetix"] .monetix-auth-page .auth-card :is(h2, .eyebrow, .auth-switch, .auth-switch a) {
+  color: #fff !important;
+}
+.monetix-auth-page .auth-card > h2 {
+  font: 700 clamp(25px, 5vw, 32px)/1.2 var(--app-font-sans);
+  letter-spacing: -.035em;
+}
+html[data-platform="monetix"] .monetix-auth-page .auth-switch {
+  background: transparent !important;
+  border-color: #ffffff50;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.monetix-auth-page .auth-switch a { text-decoration: underline; text-underline-offset: 4px; }
+
+.monetix-auth-page .clerk-wrap :is(.cl-cardBox, .cl-card, .cl-footer) {
+  background: #0c3c2d !important;
+  background-image: none !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.monetix-auth-page .clerk-wrap .cl-card { padding: 18px 0 !important; }
+.monetix-auth-page .clerk-wrap .cl-logoImage { filter: brightness(0) invert(1); }
+.monetix-auth-page .clerk-wrap :is(
+  .cl-headerTitle, .cl-headerSubtitle, .cl-identityPreviewText,
+  .cl-identityPreviewEditButton, .cl-formFieldLabel, .cl-formFieldHintText,
+  .cl-formFieldAction, .cl-formFieldErrorText, .cl-formFieldSuccessText,
+  .cl-alertText, .cl-dividerText, .cl-footerActionText, .cl-footerActionLink,
+  .cl-formResendCodeLink, .cl-alternativeMethodsBlockButton, .cl-socialButtonsBlockButtonText,
+  .cl-formButtonReset, .cl-otpCodeFieldErrorText, .cl-backLink
+) {
+  color: #fff !important;
+  opacity: 1;
+}
+.monetix-auth-page .clerk-wrap .cl-headerSubtitle {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.monetix-auth-page .clerk-wrap .cl-identityPreview {
+  max-width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ffffff50;
+  border-radius: 12px;
+}
+.monetix-auth-page .clerk-wrap .cl-identityPreviewText { overflow-wrap: anywhere; }
+.monetix-auth-page .clerk-wrap :is(.cl-formFieldInput, .cl-otpCodeFieldInput) {
+  background: #082e23 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  caret-color: #fff;
+  border: 1px solid #ffffffa6 !important;
+  box-shadow: none;
+  font-size: 16px;
+  min-height: 48px;
+  border-radius: 10px;
+}
+.monetix-auth-page .clerk-wrap .cl-otpCodeField { gap: clamp(4px, 1.5vw, 8px); }
+.monetix-auth-page .clerk-wrap .cl-otpCodeFieldInput {
+  width: clamp(30px, 8vw, 48px);
+  min-width: 0;
+  height: 54px;
+  padding: 0;
+  font-size: 25px;
+  font-weight: 700;
+  text-align: center;
+}
+.monetix-auth-page .clerk-wrap input::placeholder { color: #ffffffb3; }
+.monetix-auth-page .clerk-wrap :is(input, button, a):focus-visible {
+  outline: 3px solid #fff !important;
+  outline-offset: 3px;
+}
+.monetix-auth-page .clerk-wrap :is(.cl-formButtonPrimary, .cl-socialButtonsBlockButton, .cl-alternativeMethodsBlockButton) {
+  background: #135b40 !important;
+  background-image: none !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border: 1px solid #ffffffa6 !important;
+  border-radius: 12px;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: none;
+}
+.monetix-auth-page .clerk-wrap .cl-formButtonPrimary * { color: #fff !important; }
+.monetix-auth-page .clerk-wrap :is(.cl-formButtonPrimary, .cl-socialButtonsBlockButton):hover { background: #1a7051 !important; }
+.monetix-auth-page .clerk-wrap button:disabled { opacity: .65; cursor: not-allowed; }
+.monetix-auth-page .clerk-wrap :is(.cl-footerActionLink, .cl-formResendCodeLink) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.monetix-auth-page .clerk-wrap :is(.cl-dividerLine, .cl-footer) { border-color: #ffffff50; }
+.monetix-auth-page .clerk-wrap .cl-alert { background: #082e23; border: 1px solid #ffffffa6; }
+
+@media (max-width: 480px) {
+  .monetix-auth-page .auth-card { border-radius: 20px; padding: 20px 16px; }
+  .monetix-auth-page .clerk-wrap .cl-card { padding: 14px 0 !important; }
+}

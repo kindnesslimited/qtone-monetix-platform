@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/qtone/"
+title = "QTONE Creator Platform"
+description = "QTONE is a worldwide creator platform for publishing original content, discovering creators, tracking eligible views, and managing rewards."
+version = "1.0.0"
+id = "artifacts/qtone"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/qtone/" ]
+localPort = 19760
+
+[services.development]
+run = "pnpm --filter @workspace/qtone run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/qtone", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/qtone/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19760"
+BASE_PATH = "/qtone/"

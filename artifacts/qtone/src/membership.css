@@ -1,0 +1,49 @@
+.qm { --qm-choc: 22 48% 18%; --qm-cream: 36 45% 97%; --qm-cocoa: 24 30% 42%; display: flex; justify-content: center; padding: 24px 16px 64px; }
+.qm-card { width: 100%; max-width: 520px; background: hsl(var(--qm-cream)); color: hsl(var(--qm-choc)); border: 1px solid hsl(var(--qm-choc) / .16); border-radius: 20px; padding: 28px 24px; box-shadow: 0 18px 40px -24px hsl(var(--qm-choc) / .5); animation: qm-in .4s ease-out both; }
+@keyframes qm-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.qm-eyebrow { font-size: .72rem; letter-spacing: .18em; font-weight: 700; color: hsl(var(--qm-cocoa)); }
+.qm-title { font-size: clamp(1.7rem, 5vw, 2.3rem); line-height: 1.08; margin: 8px 0 16px; color: hsl(var(--qm-choc)); }
+.qm-title span { color: hsl(var(--qm-cocoa)); }
+.qm-price { display: flex; flex-direction: column; gap: 2px; background: hsl(var(--qm-choc)); color: hsl(var(--qm-cream)); border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; }
+.qm-price strong { font-size: 1.6rem; letter-spacing: -.01em; }
+.qm-price span { font-size: .85rem; opacity: .85; }
+.qm-methods { display: grid; gap: 8px; margin-bottom: 14px; }
+.qm-method { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1.5px solid hsl(var(--qm-choc) / .18); border-radius: 12px; cursor: pointer; background: hsl(0 0% 100% / .6); transition: transform .15s; }
+.qm-method:hover { transform: translateY(-1px); }
+.qm-method.is-on { border-color: hsl(var(--qm-choc)); background: hsl(var(--qm-choc) / .06); }
+.qm-method.is-off { opacity: .5; cursor: not-allowed; }
+.qm-method input { accent-color: hsl(var(--qm-choc)); }
+.qm-method span { display: flex; flex-direction: column; }
+.qm-method small, .qm-fine, .qm-note { color: hsl(var(--qm-cocoa)); font-size: .82rem; }
+.qm-phone input { width: 100%; }
+.qm-pay { width: 100%; margin-top: 6px; }
+.qm-meta { display: grid; gap: 6px; margin: 0 0 12px; }
+.qm-meta div { display: flex; justify-content: space-between; border-bottom: 1px dashed hsl(var(--qm-choc) / .2); padding-bottom: 4px; }
+.qm-meta dt { color: hsl(var(--qm-cocoa)); }
+.qm-meta dd { margin: 0; font-weight: 600; text-transform: capitalize; }
+.qm-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.qm-alt { margin-top: 20px; padding-top: 14px; border-top: 1px solid hsl(var(--qm-choc) / .14); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .88rem; }
+.qm-skel { display: grid; gap: 8px; }
+.qm-skel span { height: 48px; border-radius: 12px; background: hsl(var(--qm-choc) / .08); animation: qm-pulse 1.2s ease-in-out infinite; }
+@keyframes qm-pulse { 50% { opacity: .5; } }
+.cf-switches { display: grid; gap: 8px; }
+.cf-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid hsl(22 48% 18% / .16); border-radius: 10px; }
+.cf-switch input { width: 40px; height: 22px; accent-color: hsl(22 48% 18%); }
+
+/* Keep the membership offer readable under QTONE's global white-text theme. */
+.qm .qm-card { background: #402617; color: #fff; border-color: #76523a; }
+.qm .qm-title, .qm .qm-price, .qm .qm-method strong, .qm .qm-meta dd { color: #fff; }
+.qm .qm-title span, .qm .qm-eyebrow, .qm .qm-method small,
+.qm .qm-fine, .qm .qm-note, .qm .qm-meta dt { color: #f2e6db; }
+.qm .qm-price { background: #29180f; }
+.qm .qm-method { background: #4a2e1e; border-color: #a3846b; }
+.qm .qm-method.is-on { background: #64412a; border-color: #fff; }
+.qm .qm-method input { accent-color: #fff; }
+.qm .qm-method.is-off { opacity: .65; }
+.qm .qm-alt, .qm .qm-meta div { border-color: #a3846b; }
+.qm .qm-alt .text-button { color: #fff; text-decoration: underline; }
+.qm .qm-skel span { background: #76523a; }
+.qm-split{margin-top:16px;padding:12px 14px;border-radius:12px;background:#24160f;color:#f3e9df;font-size:13px}
+.qm-split>span{display:block;color:#c8b3a0;font-size:12px;margin-bottom:6px}
+.qm-split ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qm-split li{display:grid;gap:2px}.qm-split b{color:#fff6ec}

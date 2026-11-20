@@ -1,0 +1,187 @@
+{
+  "title": "QTONE — Rwanda Creator Economy",
+  "company": "SIGA ART RWANDA LTD",
+  "companyRole": "Company selling the QTONE project in Rwanda",
+  "collectionAccountLabel": "QTONE creator reward account",
+  "date": "2 November 2026",
+  "chapters": [
+    {
+      "title": "The Rwanda opportunity",
+      "subtitle": "Everyday utility purchases can support local digital creators.",
+      "image": "qtone-product-hero.png",
+      "blocks": [
+        ["heading", "QTONE is built for Rwanda"],
+        ["p", "QTONE brings creators, their authorized social channels, published content and audiences into one Rwanda-focused platform. SIGA ART RWANDA LTD is the company selling the QTONE project in Rwanda. This identifies its commercial role; it does not assert ownership of every technology or a financial-services licence."],
+        ["heading", "Utilities are the primary commercial engine"],
+        ["p", "Customers buy eligible everyday utilities through QTONE. Once payment and service delivery are confirmed, the purchase activates content access under the applicable QTONE access rule and contributes 2% of eligible sales value to the creator reward pool."],
+        ["p", "The business objective is monthly eligible utility sales of 1 billion to 10 billion RWF. At a 2% allocation, that corresponds to a monthly creator reward pool of 20 million to 200 million RWF. These are targets and arithmetic scenarios, not current turnover, secured funding or guaranteed creator income."],
+        ["heading", "Value for every audience"],
+        ["p", "Creators gain a central content destination and a transparent route to rewards. Customers receive useful services and content access. Service partners gain a distribution channel subject to approved agreements. Government and youth partners can evaluate a practical digital-skills and self-employment initiative using verified outcomes."]
+      ]
+    },
+    {
+      "title": "A creator's channels in one place",
+      "subtitle": "Bring audiences together without claiming ownership of another platform.",
+      "image": "qtone-mobile-showcase.png",
+      "blocks": [
+        ["heading", "Who can participate"],
+        ["p", "Eligible individual creators, celebrities, musicians, educators, podcasters and authorized radio or TV publishers can develop a QTONE creator profile. A creator should connect the channels they manage, complete their profile, publish useful content and help audiences discover their QTONE page."],
+        ["heading", "Connect, publish and watch inside QTONE"],
+        ["p", "The channel hub can present official website, YouTube, Facebook, Instagram, TikTok, radio and TV links where supported. Authorized account connections and permitted imports are distinct from merely adding a public link. Native uploaded or legally imported media is the preferred playback and measurement route."],
+        ["p", "Use official APIs and embedded players only where the provider permits them. Some websites or social providers block framing or require external authorization. QTONE should explain those restrictions, not bypass them or promise every external page will play inside the app."],
+        ["heading", "How connecting channels helps earnings"],
+        ["p", "Connected channels help creators organize content and bring audiences to QTONE. Connections, followers, likes and outside-platform views do not themselves create reward entitlement. Only eligible, server-qualified QTONE playback enters the reward formula described in this document."],
+        ["p", "A creator does not need to connect every social network to earn. The important requirements are an eligible account, lawful published media, genuine qualified QTONE views and compliance with the reward and payout rules."]
+      ]
+    },
+    {
+      "title": "The customer utility journey",
+      "subtitle": "Buy a real service; receive content access after confirmed delivery.",
+      "image": "utilities-desktop.jpg",
+      "blocks": [
+        ["heading", "Choose a service"],
+        ["p", "The QTONE catalog presents services such as airtime, voice and data bundles, electricity and pay television, subject to supplier availability and product eligibility. Other listed services, including taxes or cash services, are not automatically eligible for rewards simply because a catalog button exists."],
+        ["heading", "Validate before paying"],
+        ["p", "The customer enters the receiving number or service account, retrieves the supplier's available options and verifies the details supplied by the provider. Bundle options depend on the receiving MTN or Airtel number and the current supplier catalog. Required owner-name verification and eligibility must succeed before payment confirmation."],
+        ["heading", "Approve payment and await delivery"],
+        ["p", "The customer deliberately approves the payment request. Payment approval is not the same as delivery. A successful delivery receipt is required before the purchase is treated as a delivered utility sale and before the associated access entitlement is granted."],
+        ["heading", "Receive 30 days of content access"],
+        ["p", "The observed QTONE utility screen offers 30 days of access after confirmed delivery. A valid entitlement should not prompt the customer to buy again before expiry. Failed, pending, reversed or undelivered orders must not be advertised as successful access purchases."],
+        ["p", "This brochure describes the customer experience and business rules. The screenshots show the application preview, not evidence that every catalog service or payment network has passed a production transaction test."]
+      ]
+    },
+    {
+      "title": "How the 2% reward pool is funded",
+      "subtitle": "A clear allocation of eligible utility sales—not an assumed profit margin.",
+      "blocks": [
+        ["formula", "Creator reward pool = eligible utility sales × 2%"],
+        ["p", "For a 1,000 RWF eligible utility purchase, the creator-pool allocation is 20 RWF. For 10,000 RWF of eligible purchases, it is 200 RWF. This is an allocation from the sales model, not an extra 2% customer surcharge or a promise that every creator receives 2% of each customer's purchase."],
+        ["heading", "Count only eligible, reconciled sales"],
+        ["p", "Include paid, successfully delivered and financially reconciled utility sales covered by the approved 2% rule. Exclude failed, unpaid, undelivered, refunded, reversed or duplicated transactions. Cash-assisted purchases may participate only where that workflow is supported, recorded and reconciled. Do not double-count cash-in, cash-out, wallet funding and the final utility purchase as separate reward-generating sales."],
+        ["heading", "Record the allocation; fund the collection account"],
+        ["account", "The 2% allocation is recorded against each eligible sale and reconciled to the {account}. The designated collection account holds the funded creator reward provision until approved creator payouts. Recording a reward in a ledger is not proof that money has reached that account."],
+        ["p", "The remaining 98% is not automatically QTONE profit. Utility supply, settlement obligations, provider fees, tax obligations and other agreed costs still have to be covered. Supplier margins and commercial agreements must sustainably fund the 2% allocation before a product is offered on that basis."],
+        ["heading", "Keep the reward funds traceable"],
+        ["p", "Maintain separate records for gross utility sales, eligible net sales after reversals, the 2% liability, actual reward-account funding, approved allocations and completed payouts. Any funding shortfall or unresolved settlement must be disclosed and reconciled rather than presented as withdrawable cash."]
+      ]
+    },
+    {
+      "title": "Monthly sales targets and reward capacity",
+      "subtitle": "Ten transparent scenarios, all in Rwandan francs.",
+      "blocks": [
+        ["p", "The target range is 1 billion to 10 billion RWF in eligible utility sales per month. The table applies the same 2% rule at every level; it does not assume that the target sales have already been achieved."],
+        ["scenarioTable", ""],
+        ["heading", "How to interpret the table"],
+        ["p", "The second column is the utility-funded pool for all eligible creators in the same Rwanda reporting period. It is not the earnings of one creator, the platform's net profit, or a fixed monthly salary. Actual allocation also depends on verified funding, eligible qualified views, reversals and the applicable financial close."],
+        ["p", "Higher sales can increase the pool, but creator income is also affected by the creator's share of qualified views. Audience growth and utility-sales growth need to be measured together. No participant should be promised the highest scenario as a guaranteed result."]
+      ]
+    },
+    {
+      "title": "The creator earnings formula",
+      "subtitle": "Rewards follow qualified-view share, not follower count.",
+      "blocks": [
+        ["formula", "Creator share = creator qualified views ÷ all eligible QTONE qualified views"],
+        ["formula", "Creator reward = creator share × funded creator reward pool"],
+        ["p", "Use the same Rwanda market, eligible content scope and reporting period for both view counts and the pool. A simple monthly example uses one calendar month's qualified views and that same month's approved utility-funded pool. Do not mix worldwide views, another month's views or another platform's reward pool into the denominator."],
+        ["heading", "Worked example"],
+        ["p", "Suppose eligible monthly utility sales are 1,000,000,000 RWF. The 2% pool is 20,000,000 RWF. Creator A receives 50,000 qualified views out of 1,000,000 qualified QTONE views in the same Rwanda period. Creator A's share is 5%, so the calculated reward is 1,000,000 RWF, subject to funding, financial approval and settlement."],
+        ["shareTable", ""],
+        ["p", "The table assumes the stated view share stays unchanged at each sales level. It is an illustration, not an offer of guaranteed income or a fixed payment per view. If total qualified views are zero, do not divide by zero: hold the pool for review under the approved undistributed-pool policy."],
+        ["p", "The examples isolate the 2% utility-funded pool. Any separate access-payment or other reward program requires its own published rules and ledger treatment; it must not silently inflate or double-count these examples."]
+      ]
+    },
+    {
+      "title": "How QTONE counts qualified views",
+      "subtitle": "A genuine measured play is different from a page visit.",
+      "blocks": [
+        ["heading", "The documented playback defaults"],
+        ["p", "The code's documented default is at least 30 seconds of server-measured eligible playback, with at most one qualifying view by the same signed-in member for the same content in a rolling one-day window. These are configurable policy defaults, not a claim that every live administrator setting was audited for this brochure."],
+        ["heading", "What is eligible"],
+        ["p", "The current qualified-playback route accepts published, active QTONE audio/video content with a media asset, including eligible short video. The viewer must be signed in with a known country. The creator attribution comes from the content's recorded creator, not from an arbitrary shared URL."],
+        ["heading", "What does not qualify"],
+        ["p", "The creator's own playback, known automated traffic and views above the repeat limit are excluded. Server heartbeats measure actual playing time; refreshing a page or opening multiple tabs does not create a new qualified entitlement. Final eligibility remains subject to moderation and financial review."],
+        ["heading", "Keep the counters separate"],
+        ["viewTable", ""],
+        ["p", "A social embed, photo view, profile visit, website click, like or follow must not be described as a reward-qualified play without an approved, verifiable measurement path. External social networks keep their own counters; QTONE does not claim ownership of those views."],
+        ["p", "For reward distribution, count qualified playback recorded in the Rwanda market and selected period. Qualification of a view does not, by itself, prove that this particular viewer bought a utility; sales funding and playback qualification are separate checks."]
+      ]
+    },
+    {
+      "title": "Creator reporting and cash-out",
+      "subtitle": "Show the calculated reward, funded balance and actual payment separately.",
+      "blocks": [
+        ["heading", "What the creator should see"],
+        ["p", "A clear statement identifies the Rwanda reporting period, creator qualified views, total eligible platform views, view-share percentage, eligible utility sales, 2% pool, creator allocation, pending review, funded available balance, cash-out requests and completed payout references. A calculated allocation is not the same as money already received."],
+        ["heading", "Request a Rwanda mobile-money payout"],
+        ["p", "The established creator cash-out rule allows partial requests from an available balance of 1 RWF. A creator supplies a verified Rwanda payout number. The actual transfer still depends on provider limits, a funded available balance, identity checks and the approved payout process; a 1 RWF rule is not a guarantee that every provider processes every 1 RWF transfer."],
+        ["heading", "Approval, funding and confirmation"],
+        ["p", "The creator requests payment; an administrator reviews and authorizes the individual request. Under the existing BeSoft payer-funded process, the configured funding payer must approve the mobile-money debit and the provider must confirm the corresponding creator credit. The debit and credit amounts must match. A fee-bearing transfer is blocked under the zero-fee creator policy."],
+        ["p", "Reserve the allocation while payment is pending. Mark it paid only after confirmed settlement and retain a traceable receipt. Unknown outcomes require reconciliation—not an automatic retry that could pay twice. Send notifications only through properly configured channels and do not equate message acceptance with delivery."],
+        ["p", "This explains the intended and established process; preparing this brochure neither initiates a payout nor moves the 2% pool automatically into a bank or mobile-money account."]
+      ]
+    },
+    {
+      "title": "Government brief: youth digital work",
+      "subtitle": "A practical proposal for skills, self-employment and measurable digital income.",
+      "blocks": [
+        ["heading", "A Rwanda-focused opportunity"],
+        ["p", "QTONE proposes a route for eligible young adults who already create or use social media to develop productive digital work. Rather than treating online activity alone as employment, the model links original content, genuine audience demand, useful utility purchases and verifiable creator rewards."],
+        ["heading", "The proposed contribution"],
+        ["p", "Support skills in filming, editing, scriptwriting, podcasting, responsible publishing and audience development. Encourage creator micro-enterprises and collaboration with authorized radio, TV, education and community publishers. Promote useful local content without requiring every participant to secure a traditional advertising contract."],
+        ["heading", "How the economics support the proposal"],
+        ["p", "A funded 2% share of eligible utility sales creates the collective reward pool. The monthly targets of 1 billion to 10 billion RWF imply 20 million to 200 million RWF for that pool. Distribution follows genuine qualified-view share, with disclosed rules and auditable payouts—not recruitment fees, follower purchases or promises of fixed salaries."],
+        ["heading", "A proposed pilot with public accountability"],
+        ["p", "SIGA ART RWANDA LTD can present the QTONE model to relevant government, youth and training partners and seek a pilot. Agree lawful content standards, participant eligibility, digital-skills support, transparent funding and independent review. Measure completed training, active eligible creators, paid-and-delivered sales, funded rewards, confirmed payouts, complaints and sustained earning activity."],
+        ["heading", "Evidence before scale"],
+        ["p", "Evaluate verified income and skills outcomes before making employment-impact claims. This is a partnership proposal, not a statement of government endorsement, an existing public contract, a guaranteed job program or proof that the sales targets have been achieved."]
+      ]
+    },
+    {
+      "title": "A proposition for every target group",
+      "subtitle": "One Rwanda model; clear reasons to participate.",
+      "blocks": [
+        ["heading", "Creators, celebrities, radio and TV publishers"],
+        ["p", "Create an eligible profile, connect authorized channels, publish useful media and explain QTONE utility access to audiences. Earnings depend on qualified-view share and the funded reward pool—not on buying fake engagement or merely adding a social link."],
+        ["heading", "Customers and communities"],
+        ["p", "Buy useful eligible utilities, verify receiving details and receive the applicable content access after delivery. Follow creators, discover local content and retain receipts. A failed utility delivery requires support and resolution; it must not be counted as a completed purchase."],
+        ["heading", "Utility suppliers, payment and distribution partners"],
+        ["p", "Agree product eligibility, delivery obligations, collection and settlement roles, sustainable 2% funding, reconciliations and customer support. Distribution partners can help customers use approved purchase flows; unapproved cash handling or custody must not be implied."],
+        ["heading", "Government, youth organizations and training partners"],
+        ["p", "Evaluate digital-skills and creator-enterprise outcomes through a defined pilot with privacy, fair selection, safeguarding and transparent reporting. Do not use follower counts alone as evidence of jobs created."],
+        ["heading", "Commercial and investment partners"],
+        ["p", "Review real eligible-sales volume, supplier margins, the funded creator liability, operating costs and confirmed payouts. Gross sales targets and the 2% creator pool are not a forecast of company profit or an investment return."]
+      ]
+    },
+    {
+      "title": "Controls, readiness and rollout",
+      "subtitle": "Expand only when delivery, reward funding and support are reliable.",
+      "blocks": [
+        ["heading", "Before selling each service"],
+        ["p", "Verify the live provider catalog, approved collection method, delivery proof, refund or reversal procedure, reward eligibility and the commercial funding of the 2% rule. A screenshot or configured API key is not evidence that every service or network works in production."],
+        ["heading", "Before connecting each social platform"],
+        ["p", "Complete the provider's official permissions, account roles, review and callback requirements. Import only content the creator is entitled to use. Distinguish a working authorized connection from a profile link or an embedded public player. Respect provider playback restrictions."],
+        ["heading", "At each financial close"],
+        ["p", "Reconcile paid-and-delivered eligible sales, reversals, the 2% liability, actual collection-account funding, Rwanda qualified views, creator allocations and confirmed payouts. Hold disputed or unverified amounts for review. Publish understandable statements without exposing customer phone numbers or private financial records."],
+        ["heading", "A staged Rwanda launch"],
+        ["p", "Start with verified services and a supported creator cohort. Explain the purchase-to-access journey, measure delivery and payout success, resolve complaints and only then extend distribution toward the 1–10 billion RWF monthly target range."],
+        ["p", "Product images in this pack are genuine QTONE application-preview captures from 2 November 2026, arranged in designed device frames. They show the interface, not proof of live partner authorization, government endorsement, earnings, settled rewards or end-to-end production payment success."]
+      ]
+    },
+    {
+      "title": "Start with QTONE in Rwanda",
+      "subtitle": "Create useful content. Build an audience. Participate in shared rewards.",
+      "image": "qtone-product-hero.png",
+      "blocks": [
+        ["heading", "For creators"],
+        ["p", "Set up your QTONE creator profile, add channels you are authorized to manage and publish eligible media. Help audiences find your QTONE page and understand how eligible everyday utility purchases support the collective creator pool."],
+        ["heading", "For customers"],
+        ["p", "Choose the utility you need, confirm the receiving details, approve payment and keep the delivery receipt. Enjoy the applicable QTONE content access and discover Rwanda's creators."],
+        ["heading", "For public and commercial partners"],
+        ["p", "Request a demonstration and discuss a measurable Rwanda pilot with SIGA ART RWANDA LTD, the company selling the QTONE project in Rwanda. Review supplier readiness, the 2% funding agreement, qualified-view rules and confirmed payout reporting before committing to scale."],
+        ["heading", "The model in one sentence"],
+        ["p", "Eligible utility sales fund a 2% collective reward pool; each creator receives an approved share based on genuine qualified QTONE views in the same Rwanda reporting period."],
+        ["p", "Prepared from the project owner's stated business direction and the available QTONE interface and policy implementation. All numerical earning examples are illustrative. This document explains the commercial model; it does not amend software, execute transfers or certify regulatory approval."]
+      ]
+    }
+  ]
+}

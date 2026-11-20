@@ -1,0 +1,17 @@
+[Unit]
+Description=Self-hosted Steel Browser (shared radio VPS)
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+ConditionMemory=6G
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/steel
+ExecStart=/usr/bin/docker compose -f /opt/steel/compose.yaml up -d
+ExecStop=/usr/bin/docker compose -f /opt/steel/compose.yaml down
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

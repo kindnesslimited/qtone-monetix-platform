@@ -1,0 +1,47 @@
+.fx{--fx-line:color-mix(in srgb,currentColor 14%,transparent);--fx-acc:hsl(var(--primary));--fx-soft:color-mix(in srgb,hsl(var(--primary)) 9%,transparent);display:grid;gap:14px;min-width:0;color:hsl(var(--foreground));margin-bottom:16px}
+.fx *{box-sizing:border-box}
+.fx-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.fx-head h3,.fx h4{margin:0;display:flex;gap:6px;align-items:center}
+.fx h4 small{opacity:.6;font-weight:500}
+.fx-actions,.fx-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fx-warn{display:flex;gap:8px;margin:0;padding:10px 12px;border-left:3px solid var(--fx-acc);background:var(--fx-soft);border-radius:0 8px 8px 0;font-size:.88rem;line-height:1.45}
+.fx-warn svg{flex:none;margin-top:2px}
+.fx-muted{margin:0;font-size:.85rem;opacity:.8}
+.fx-alert{padding:12px;border-radius:10px;background:color-mix(in srgb,#b42318 10%,transparent);margin:0}
+.fx-bad{color:#b42318;font-style:normal}
+.fx-msg{font-size:.86rem;margin:0}
+.fx-block{display:grid;gap:12px;padding:14px;border:1px solid var(--fx-line);border-radius:14px;background:hsl(var(--card));min-width:0}
+.fx-empty{gap:4px}.fx-empty span{font-size:.88rem;opacity:.75}
+.fx-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.fx-wide{grid-column:1/-1}
+.fx-field{display:grid;gap:4px;min-width:0}
+.fx-field>span{font-size:.8rem;font-weight:600;display:flex;gap:6px;justify-content:space-between;align-items:center}
+.fx-field small{opacity:.65;font-weight:500}
+.fx input:not([type=file]),.fx select,.fx textarea{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--fx-line);border-radius:8px;background:hsl(var(--background));color:inherit;font:inherit;font-variant-numeric:tabular-nums}
+.fx input[type=file]{max-width:100%;font-size:.82rem}
+.fx input:focus-visible,.fx select:focus-visible,.fx textarea:focus-visible{outline:2px solid var(--fx-acc);outline-offset:1px}
+.fx input:disabled{opacity:.6}
+.fx-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+.fx-table{width:100%;border-collapse:collapse;font-size:.84rem;min-width:620px}
+.fx-table th{text-align:left;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.65;padding:6px 8px;border-bottom:1px solid var(--fx-line)}
+.fx-table td{padding:8px;border-bottom:1px solid var(--fx-line);vertical-align:top}
+.fx-table .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fx-detail td{background:var(--fx-soft)}
+.fx-status{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.74rem;font-weight:700;text-transform:capitalize;border:1px solid var(--fx-line)}
+.fx-status.is-completed{background:var(--fx-acc);color:hsl(var(--primary-foreground));border-color:transparent}
+.fx-status.is-approved{background:var(--fx-soft);color:var(--fx-acc)}
+.fx-status.is-rejected,.fx-status.is-expired{opacity:.6}
+.fx-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px 14px;margin:0}
+.fx-dl dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;opacity:.6}
+.fx-dl dd{margin:0;overflow-wrap:anywhere}
+.fx-dl a{color:var(--fx-acc);text-decoration:underline}
+.fx-proof{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem}
+.fx-proof code{font-size:.72rem;overflow-wrap:anywhere;opacity:.75}
+.fx-admin{margin-top:12px;padding-top:12px;border-top:1px dashed var(--fx-line);display:grid;gap:8px}
+.fx-admin-form{display:grid;gap:10px}
+.fx-seg{display:inline-flex;border:1px solid var(--fx-line);border-radius:9px;overflow:hidden;width:max-content;max-width:100%}
+.fx-seg button{padding:7px 14px;border:0;background:transparent;color:inherit;font:inherit;font-size:.84rem;text-transform:capitalize;cursor:pointer}
+.fx-seg button.is-on{background:var(--fx-acc);color:hsl(var(--primary-foreground))}
+.fx-seg button:disabled{opacity:.35;cursor:not-allowed}
+.fx-skel{display:grid;gap:8px}.fx-skel span{height:38px;border-radius:8px;background:var(--fx-soft);animation:fx-p 1.4s ease-in-out infinite}
+@keyframes fx-p{50%{opacity:.45}}

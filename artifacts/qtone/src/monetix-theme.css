@@ -1,0 +1,223 @@
+.live-navigation, .main-nav .nav-link.live-navigation, .social-nav-item.live-navigation { color:#d52d40 !important; }
+html.dark .live-navigation, html.dark .main-nav .nav-link.live-navigation, html.dark .social-nav-item.live-navigation { color:#ff7886 !important; }
+.broadcast-channels { display:grid; gap:16px; min-width:0; }
+.broadcast-channels h4 { display:flex; align-items:center; gap:8px; margin:20px 0 10px; }
+.broadcast-channels .member-radio-card { min-width:0; }
+.broadcast-channels .button { margin:8px 8px 8px 0; }
+.broadcast-channels audio { display:block; width:100%; margin-top:12px; }
+.broadcaster-tv-player { display:block; width:100%; aspect-ratio:16/9; border:0; margin-top:12px; border-radius:12px; }
+/* Monetix only. QTONE keeps its independent burgundy-and-gold identity. */
+html[data-platform="monetix"] {
+  --monetix-green: #0c3c2d;
+  --monetix-deep-green: #0b3526;
+  --monetix-white: #ffffff;
+  --monetix-surface: var(--monetix-white);
+  --monetix-ink: var(--monetix-deep-green);
+  --monetix-line: #0c3c2d33;
+  --background: 0 0% 100%;
+  --foreground: 158 58% 13%;
+  --card: 0 0% 100%;
+  --card-foreground: 158 58% 13%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 158 58% 13%;
+  --primary: 161 67% 14%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 158 58% 13%;
+  --secondary-foreground: 0 0% 100%;
+  --accent: 161 67% 14%;
+  --accent-foreground: 0 0% 100%;
+  --muted: 0 0% 100%;
+  --muted-foreground: 158 58% 13%;
+  --border: 161 67% 14%;
+  --input: 161 67% 14%;
+  --ring: 161 67% 14%;
+  background: var(--monetix-surface);
+}
+html[data-platform="monetix"].dark {
+  --monetix-surface: var(--monetix-deep-green);
+  --monetix-ink: var(--monetix-white);
+  --monetix-line: #ffffff44;
+  --background: 158 58% 13%;
+  --foreground: 0 0% 100%;
+  --card: 158 58% 13%;
+  --card-foreground: 0 0% 100%;
+  --popover: 158 58% 13%;
+  --popover-foreground: 0 0% 100%;
+  --muted: 158 58% 13%;
+  --muted-foreground: 0 0% 100%;
+}
+html[data-platform="monetix"] body,
+html[data-platform="monetix"] .grain {
+  background: var(--monetix-surface) !important;
+  color: var(--monetix-ink) !important;
+}
+html[data-platform="monetix"] :is(
+  .social-sidebar,.social-right-creators,.social-about-card,.social-post-card,
+  .social-search,.social-country-filter,.qtone-live-section,.qtone-live-now,.qtone-live-empty,
+  .form-panel,.profile-summary,.stat-card,.admin-section,.state-panel,.empty-panel,
+  .auth-card,.access-panel,.filter-bar,.events-filter-panel,.preview-modal,
+  .notice,.proposal-note,.proposal-ribbon,.creator-welcome,.profile-live-note,
+  .social-link-reminder,.social-links-editor,.channel-setup-details,.account-switch-menu,
+  .discover-inline-profile,.event-card,.event-detail-main,.event-detail-actions,
+  .channel-card,.imported-post-card,.communication-panel,.cashout-panel,.footer
+) {
+  background: var(--monetix-surface) !important;
+  color: var(--monetix-ink) !important;
+  border-color: var(--monetix-line) !important;
+  box-shadow: 0 6px 20px #0b35260a;
+}
+html[data-platform="monetix"] :is(input,select,textarea) {
+  background: var(--monetix-surface) !important;
+  color: var(--monetix-ink) !important;
+  border-color: var(--monetix-line) !important;
+  accent-color: var(--monetix-green);
+}
+html[data-platform="monetix"] :is(input,select,textarea,button,a):focus-visible {
+  outline-color: var(--monetix-green) !important;
+  box-shadow: 0 0 0 3px #0c3c2d33;
+}
+html[data-platform="monetix"] :is(
+  h1,h2,h3,h4,p,label,small,.social-story-name,.social-post-name,
+  .social-sidebar-label,.social-sidebar-note,.social-muted,.fine-note,
+  .social-work-count,.social-section-label,.social-post-meta,.stat-label,
+  .preview-status,.preview-time,.preview-pill,.profile-stat,.auth-switch,
+  .social-country-filter,.social-search,.creator-view-note
+) { color: inherit; }
+html[data-platform="monetix"] :is(
+  em,.eyebrow,.text-button,.social-nav-item svg,.social-post-open,
+  .social-about-card a,.qtone-video-feed__eyebrow,.social-section-label,
+  .social-sidebar-label,.social-post-meta,.social-post-open,.profile-view-note
+) { color: var(--monetix-green) !important; }
+html[data-platform="monetix"].dark :is(em,.eyebrow,.text-button,.social-nav-item svg,.social-about-card a,.qtone-video-feed__eyebrow,.social-section-label,.social-sidebar-label) {
+  color: var(--monetix-white) !important;
+}
+html[data-platform="monetix"] :is(.social-welcome,.social-join-card,.social-post-textcover,.site-header,.main-nav.is-open,.social-mobile-nav) {
+  background: var(--monetix-green) !important;
+  color: var(--monetix-white) !important;
+  border-color: #ffffff44 !important;
+}
+html[data-platform="monetix"] :is(.social-welcome,.social-join-card,.site-header,.social-mobile-nav) :is(h1,h2,p,em,.eyebrow,.brand,.nav-link,.social-welcome-brand,.social-secure-note,a,button,svg) {
+  color: var(--monetix-white) !important;
+}
+html[data-platform="monetix"] :is(.button-gold,.button-primary,.social-filter-tabs button.active,.social-filter-tabs button:hover,.social-nav-item.active,.social-nav-item:hover) {
+  background: var(--monetix-green) !important;
+  border-color: var(--monetix-green) !important;
+  color: var(--monetix-white) !important;
+  box-shadow: none;
+}
+html[data-platform="monetix"] .social-nav-item.active svg { color: var(--monetix-white) !important; }
+html[data-platform="monetix"] :is(.button-outline,.social-filter-tabs button,.social-nav-item,.header-cta,.preview-status,.preview-pill,.preview-modal-icon) {
+  background: var(--monetix-surface);
+  color: var(--monetix-ink);
+  border-color: var(--monetix-line);
+  box-shadow: none;
+}
+html[data-platform="monetix"] .nav-link.active::after,
+html[data-platform="monetix"] .eyebrow-line { background: var(--monetix-white) !important; }
+html[data-platform="monetix"] .social-join-mark {
+  background: var(--monetix-white) !important;
+  border-color: var(--monetix-white) !important;
+  box-shadow: none !important;
+}
+html[data-platform="monetix"] :is(.creator-avatar,.profile-avatar,.summary-avatar,.social-story-avatar,.social-story-avatar-fallback,.social-post-avatar,.social-right-avatar,.account-switch-avatar) {
+  background: var(--monetix-green) !important;
+  color: var(--monetix-white) !important;
+  border-color: var(--monetix-green) !important;
+  box-shadow: none !important;
+}
+html[data-platform="monetix"] .site-header :is(.header-cta,.preview-time,.preview-status,.preview-pill) {
+  background: var(--monetix-white) !important;
+  color: var(--monetix-deep-green) !important;
+  border-color: var(--monetix-white) !important;
+}
+html[data-platform="monetix"] .site-header :is(.header-cta,.preview-time,.preview-status,.preview-pill) :is(span,svg) {
+  color: var(--monetix-deep-green) !important;
+}
+html[data-platform="monetix"] :is(.nav-link.active,.creator-auth-security,.social-join-mark,.brand img,.social-welcome-brand img,.profile-image-preview) {
+  border-color: var(--monetix-green) !important;
+}
+html[data-platform="monetix"] .site-header .nav-link.active { border-color: var(--monetix-white) !important; }
+html[data-platform="monetix"] .qtone-live-pulse {
+  background: #d52d40 !important;
+  box-shadow: 0 0 0 3px #d52d4022 !important;
+}
+.site-header .main-nav .nav-link.live-navigation { color:#ff7886 !important; }
+.social-nav-item.live-navigation svg { color:#d52d40 !important; }
+html[data-platform="monetix"] .social-story-avatar:before,
+html[data-platform="monetix"] .social-story-avatar:after { border-color: var(--monetix-white) !important; background: transparent; }
+html[data-platform="monetix"] :is(.preview-modal h2 em,.creator-auth-story h1 em) { color: var(--monetix-green) !important; }
+html[data-platform="monetix"].dark :is(.preview-modal h2 em,.creator-auth-story h1 em) { color: var(--monetix-white) !important; }
+html[data-platform="monetix"] .qtone-video-feed {
+  --cvf-ink: var(--monetix-ink);
+  --cvf-burgundy: var(--monetix-green);
+  --cvf-gold: var(--monetix-green);
+  --cvf-muted: var(--monetix-ink);
+  --cvf-paper: var(--monetix-surface);
+  --cvf-line: var(--monetix-line);
+}
+html[data-platform="monetix"] :is(.qtone-video-feed__avatar,.qtone-video-feed__placeholder,.qtone-video-feed__fallback,.qtone-video-feed__play,.qtone-video-feed__source,.qtone-video-feed__platform,.qtone-video-feed__empty-mark) {
+  background: var(--monetix-green) !important;
+  border-color: #ffffff44 !important;
+  color: var(--monetix-white) !important;
+}
+html[data-platform="monetix"] .qtone-video-feed__fallback-mark { color: var(--monetix-white) !important; }
+html[data-platform="monetix"] .qtone-video-feed__fallback::before,
+html[data-platform="monetix"] .qtone-video-feed__fallback::after { border-color:#ffffff33; }
+/* Monetix SVG logo in shared creator UI */
+html[data-platform="monetix"] :is(.brand img,.social-welcome-brand img,.social-join-mark img) { width:auto; max-width:100%; aspect-ratio:400/92; object-fit:contain; border:0 !important; border-radius:0; padding:0; background:transparent; box-shadow:none; filter:none; }
+html[data-platform="monetix"] .site-header .brand img { height:38px; }
+html[data-platform="monetix"] .footer-brand img { height:32px; }
+html[data-platform="monetix"] .brand > span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+html[data-platform="monetix"] :is(.footer-brand,.social-welcome-brand,.social-join-mark) .monetix-logo-on-dark { display:none; }
+html[data-platform="monetix"].dark :is(.footer-brand,.social-welcome-brand,.social-join-mark) .monetix-logo-on-light { display:none; }
+html[data-platform="monetix"].dark :is(.footer-brand,.social-welcome-brand,.social-join-mark) .monetix-logo-on-dark { display:block; }
+@media (max-width:480px) {
+  html[data-platform="monetix"] .site-header .brand img { height:30px; }
+  html { overflow-x:clip; }
+  img,video,iframe { max-width:100%; }
+  .site-header .header-inner { padding:10px 12px; }
+  .header-cta,.icon-button { min-height:44px; min-width:44px; }
+}
+html[data-platform="monetix"] .social-join-mark { background:transparent !important; border-color:transparent !important; width:auto; max-width:100%; }
+html[data-platform="monetix"] .social-join-mark { height:40px; justify-content:flex-start; } html[data-platform="monetix"] .social-join-mark img { height:100%; }
+
+.member-radio-card { padding:1.25rem 0; border-top:1px solid #0c3c2d33; min-width:0; }
+.member-radio-identity { display:flex; align-items:center; gap:1rem; }
+.member-radio-identity img { width:64px; height:64px; object-fit:contain; border-radius:12px; background:#fff; flex-shrink:0; }
+.member-radio-identity h3 { margin:0 0 .25rem; overflow-wrap:anywhere; }
+.member-radio-card audio { display:block; width:100%; margin-top:1rem; }
+.member-radio-card p { overflow-wrap:anywhere; }
+/* Monetix: retire burgundy/gold on pills, tabs and brand marks */
+html[data-platform="monetix"] :is(.creator-channel-pill,.discover-channel-tabs button) { background:var(--monetix-surface) !important; border-color:var(--monetix-line) !important; color:var(--monetix-ink) !important; }
+html[data-platform="monetix"] :is(.creator-channel-pill.active,.creator-channel-pill:hover,.discover-channel-tabs button.active,.discover-channel-tabs button[aria-selected="true"],.discover-channel-tabs button:hover) { background:var(--monetix-green) !important; border-color:var(--monetix-green) !important; color:var(--monetix-white) !important; }
+html[data-platform="monetix"] .empty-mark { border-color:var(--monetix-green) !important; color:var(--monetix-green) !important; background:transparent !important; font-style:normal; }
+html[data-platform="monetix"].dark .empty-mark { border-color:var(--monetix-white) !important; color:var(--monetix-white) !important; }
+html[data-platform="monetix"] :is(.empty-panel,.empty-panel h2,.empty-panel h3,.comments-empty) { color:var(--monetix-ink) !important; }
+html[data-platform="monetix"] .discover-inline-cover-mark { color:var(--monetix-white) !important; font-style:normal; }
+html[data-platform="monetix"] .discover-inline-post-cover, html[data-platform="monetix"] .work-visual { background-color:var(--monetix-green); }
+html[data-platform="monetix"] :is(.creator-channel-pill,.empty-mark,.button-gold):focus-visible { outline-color:var(--monetix-green) !important; }
+html[data-platform="monetix"] .work-type { background:#0c3c2de8 !important; border-color:#ffffff55 !important; color:var(--monetix-white) !important; }
+html[data-platform="monetix"] .work-category { color:var(--monetix-green) !important; }
+html[data-platform="monetix"] .legal-topline>span { color:var(--monetix-green) !important; }
+html[data-platform="monetix"].dark .legal-topline>span { color:var(--monetix-white) !important; }
+html[data-platform="monetix"] .legal-disclaimer { background:var(--monetix-green) !important; border-color:var(--monetix-green) !important; color:var(--monetix-white) !important; }
+html[data-platform="monetix"] .qtone-video-feed__empty { background:var(--monetix-surface) !important; border-color:var(--monetix-line) !important; }
+html[data-platform="monetix"] .qtone-video-feed__empty-link { border-color:var(--monetix-green) !important; color:var(--monetix-green) !important; background:transparent !important; }
+html[data-platform="monetix"].dark .qtone-video-feed__empty-link { border-color:var(--monetix-white) !important; color:var(--monetix-white) !important; }
+/* Monetix contrast hardening: dark green #0b3526 on white, white on green */
+html[data-platform="monetix"] { --muted-foreground:158 58% 16%; --destructive:0 72% 38%; }
+html[data-platform="monetix"] :is(input,textarea)::placeholder { color:#0b3526b3 !important; opacity:1; }
+html[data-platform="monetix"].dark :is(input,textarea)::placeholder { color:#ffffffb3 !important; }
+html[data-platform="monetix"] :is(input,select,textarea,button,a,[tabindex]):focus-visible { outline:3px solid var(--monetix-green) !important; outline-offset:2px; }
+html[data-platform="monetix"].dark :is(input,select,textarea,button,a,[tabindex]):focus-visible { outline-color:#fff !important; }
+html[data-platform="monetix"] :is(.site-header,.social-mobile-nav,.social-welcome) :is(a,button):focus-visible { outline-color:#fff !important; }
+html[data-platform="monetix"] :is(input,select,textarea,button,.button):disabled { opacity:.55; cursor:not-allowed; }
+html[data-platform="monetix"] :is(.field,.field>span,.event-copy p,.event-discovery-copy>p,.events-intro p,.hero-copy>p,.creator-bio,.detail-main>p,.market-table td,.admin-title p,.section-heading>p,.creator-by,.card-views,.back-link,.auth-switch) { color:var(--monetix-ink) !important; }
+html[data-platform="monetix"] :is(.mobile-pass-option) { background:var(--monetix-surface) !important; color:var(--monetix-ink) !important; border-color:var(--monetix-line) !important; }
+html[data-platform="monetix"] .preview-modal-backdrop { background:#fff !important; }
+html[data-platform="monetix"][data-theme="dark"] .preview-modal-backdrop { background:#092f24 !important; }
+html[data-platform="monetix"] .mobile-pass-option :is(h2,h2 span) { color:var(--monetix-ink) !important; }
+html[data-platform="monetix"] :is(.fx-seg button.is-on,.fx-status.is-completed) { background:var(--monetix-green); color:#fff; }
+html[data-platform="monetix"].dark :is(.fx-seg button.is-on,.fx-status.is-completed) { background:#fff; color:var(--monetix-deep-green); }
+html[data-platform="monetix"] :is(.live-game-status-error,.fx-bad,.cl-formFieldErrorText) { color:#a3171f !important; }
+html[data-platform="monetix"].dark :is(.live-game-status-error,.fx-bad,.cl-formFieldErrorText) { color:#ffb4a8 !important; }

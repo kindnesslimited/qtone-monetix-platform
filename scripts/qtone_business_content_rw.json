@@ -1,0 +1,191 @@
+{
+  "title": "QTONE — Ubukungu bw’abahanzi mu Rwanda",
+  "company": "SIGA ART RWANDA LTD",
+  "companyRole": "Ikigo gicuruza umushinga wa QTONE mu Rwanda",
+  "collectionAccountLabel": "QTONE creator reward account",
+  "date": "2 Ugushyingo 2026",
+  "fileStem": "QTONE-Ubukungu-Bw-Abahanzi",
+  "governmentStem": "QTONE-Amahirwe-Y-Urubyiruko",
+  "governmentHeading": "Inyandiko igenewe Leta: umurimo w’urubyiruko",
+  "governmentLastHeading": "Ibimenyetso mbere yo kwagura umushinga",
+  "chapters": [
+    {
+      "title": "Amahirwe ya QTONE mu Rwanda",
+      "subtitle": "Kugura serivisi za buri munsi bishobora gushyigikira abahanzi bo mu Rwanda.",
+      "image": "qtone-product-hero.png",
+      "blocks": [
+        ["heading", "QTONE igenewe u Rwanda"],
+        ["p", "QTONE ihuriza hamwe abahanzi n’abandi bakora ibihangano, imbuga bemerewe gucunga, ibihangano batangaje n’ababikurikira, ku rubuga rumwe rugenewe u Rwanda. SIGA ART RWANDA LTD ni ikigo gicuruza umushinga wa QTONE mu Rwanda. Ibi bisobanura uruhare rwacyo mu bucuruzi; ntibivuga ko ari cyo gifite ikoranabuhanga ryose cyangwa uruhushya rwo gutanga serivisi z’imari."],
+        ["heading", "Ubucuruzi bushingira cyane kuri serivisi za buri munsi"],
+        ["p", "Abakiriya bagura serivisi za buri munsi zemerewe kuri QTONE. Iyo ubwishyu no guhabwa serivisi byemejwe, icyo gikorwa gituma umukiriya ahabwa uburenganzira bwo kureba ibihangano hakurikijwe amategeko ya QTONE, kandi 2% by’agaciro k’ubucuruzi bwemewe bigashyirwa mu kigega rusange cy’ibihembo by’abahanzi."],
+        ["p", "Intego ni ukugurisha serivisi zemerewe zifite agaciro ka miliyari 1 kugeza kuri miliyari 10 RWF buri kwezi. Iyo hagenerwa abahanzi 2%, ikigega cyabo kiba hagati ya miliyoni 20 na miliyoni 200 RWF ku kwezi. Izi ni intego n’ingero z’imibare; si ubucuruzi bwamaze gukorwa, amafaranga yamaze kuboneka cyangwa umushahara wizewe ku muhanzi."],
+        ["heading", "Inyungu kuri buri cyiciro"],
+        ["p", "Abahanzi babona aho bahuriza ibihangano byabo n’uburyo busobanutse bwo guhabwa ibihembo. Abakiriya babona serivisi bakeneye n’uburenganzira bwo kureba ibihangano. Abafatanyabikorwa batanga serivisi babona inzira yo kugera ku bakiriya hashingiwe ku masezerano yemewe. Leta n’imiryango y’urubyiruko bashobora gusuzuma umushinga wo kwigisha ikoranabuhanga no kwihangira umurimo hashingiwe ku musaruro ugaragazwa n’ibimenyetso."]
+      ]
+    },
+    {
+      "title": "Imbuga z’umuhanzi ahantu hamwe",
+      "subtitle": "Huza abagukurikira, wubahirize uburenganzira bw’izindi mbuga.",
+      "image": "qtone-mobile-showcase.png",
+      "blocks": [
+        ["heading", "Abashobora kwitabira"],
+        ["p", "Abahanzi bujuje ibisabwa, ibyamamare, abaririmbyi, abigisha, abakora ibiganiro by’amajwi n’abatangaza ibiganiro bya radiyo cyangwa televiziyo babifitiye uburenganzira bashobora kugira konti y’umuhanzi kuri QTONE. Umuhanzi ahuza imbuga acunga, akuzuza umwirondoro, agatangaza ibihangano bifite akamaro kandi akereka abantu urupapuro rwe rwa QTONE."],
+        ["heading", "Huza, tangaza kandi urebere muri QTONE"],
+        ["p", "Aho guhuriza imbuga hashobora kwerekana urubuga rwemewe, YouTube, Facebook, Instagram, TikTok, radiyo na televiziyo, aho ikoranabuhanga ribyemerera. Guhuza konti binyuze mu ruhushya no kwinjiza ibihangano byemewe bitandukanye no kongeraho gusa aderesi y’urubuga. Amafoto, amajwi na videwo byashyizwe muri QTONE mu buryo bwemewe ni byo byoroshya gukina ibihangano no gupima uko byarebwe."],
+        ["p", "Hakoreshwa API zemewe n’abatanga serivisi n’abakinnyi ba videwo bemerewe gushyirwa mu zindi porogaramu. Hari imbuga zibuza kwerekanwa muri porogaramu y’undi cyangwa zigasaba kubanza gutanga uruhushya ahandi. QTONE igomba gusobanura izo mbogamizi, ntizirengagize cyangwa ngo yizeze ko buri rubuga ruzakinira muri porogaramu."],
+        ["heading", "Uko guhuza imbuga bifasha umuhanzi kubona amafaranga"],
+        ["p", "Guhuza imbuga bifasha gutunganya ibihangano no kuzana ababikurikira kuri QTONE. Guhuza konti, kugira abakurikira benshi, gukundwa cyangwa kurebwa ku zindi mbuga ntibihita bitanga uburenganzira ku bihembo. Mu kubara ibihembo hakoreshwa gusa kureba ibihangano kuri QTONE byujuje ibisabwa kandi byapimwe na seriveri."],
+        ["p", "Umuhanzi ntasabwa guhuza buri rubuga nkoranyambaga kugira ngo ahembwe. Iby’ingenzi ni konti yujuje ibisabwa, ibihangano byatangajwe mu buryo bwemewe, kurebwa nyakuri kuri QTONE kujuje ibisabwa no kubahiriza amategeko y’ibihembo no kubikuza."]
+      ]
+    },
+    {
+      "title": "Uko umukiriya agura serivisi",
+      "subtitle": "Gura serivisi ukeneye; uhabwe uburenganzira bwo kureba nyuma yo kuyihabwa.",
+      "image": "utilities-desktop.jpg",
+      "blocks": [
+        ["heading", "Hitamo serivisi"],
+        ["p", "QTONE yerekana serivisi zirimo kugura amafaranga yo guhamagara, amapaki yo guhamagara na interineti, amashanyarazi na televiziyo yishyurwa, bitewe n’ibihari ku mutanga serivisi n’ibicuruzwa byemewe. Izindi serivisi zigaragara, nk’imisoro cyangwa serivisi z’amafaranga, ntizihita zijya mu kubara ibihembo kubera gusa ko hari buto yazo."],
+        ["heading", "Banza ugenzure mbere yo kwishyura"],
+        ["p", "Umukiriya yandika nimero cyangwa konti igomba guhabwa serivisi, akabona amahitamo atangwa n’utanga serivisi kandi akagenzura amakuru agaruwe. Amapaki yo guhamagara na interineti aterwa na nimero ya MTN cyangwa Airtel iyakira n’urutonde rw’ibihari icyo gihe. Igenzura ry’amazina ya nyiri nimero aho risabwa n’ibindi bisabwa bigomba kubanza kwemezwa."],
+        ["heading", "Emeza ubwishyu, utegereze guhabwa serivisi"],
+        ["p", "Umukiriya ubwe yemeza icyifuzo cyo kwishyura. Kwemeza ubwishyu si byo bivuga ko serivisi yamaze gutangwa. Hagomba kuboneka icyemezo cyo gutanga serivisi neza mbere yo kuyibarira mu byagurishijwe no guha umukiriya uburenganzira bwo kureba bujyanye na yo."],
+        ["heading", "Habwa iminsi 30 yo kureba ibihangano"],
+        ["p", "Urupapuro rwa QTONE rwagaragajwe rutanga iminsi 30 yo kureba nyuma yo kwemeza ko serivisi yatanzwe. Umukiriya ufite uburenganzira bugikora ntasabwa kongera kugura mbere y’uko burangira. Ibikorwa byanze, bigitegereje, byasubijwe inyuma cyangwa bitatanze serivisi ntibigomba kwitwa ko byahaye umukiriya uburenganzira bwemejwe."],
+        ["p", "Aka gatabo gasobanura uko umukiriya akoresha porogaramu n’amategeko y’ubucuruzi. Amafoto agaragaza porogaramu mu buryo bwo kuyigerageza; si icyemezo ko buri serivisi cyangwa uburyo bwo kwishyura bwageragejwe hakoreshejwe amafaranga nyakuri."]
+      ]
+    },
+    {
+      "title": "Uko ikigega cya 2% cyuzuzwa",
+      "subtitle": "Umugabane w’ubucuruzi bwemewe, si inyungu y’ikigo yatekerejwe gusa.",
+      "blocks": [
+        ["formula", "Ikigega cy’ibihembo = agaciro ka serivisi zagurishijwe zemewe × 2%"],
+        ["p", "Iyo haguzwe serivisi yemewe ya 1,000 RWF, umugabane w’ikigega ni 20 RWF. Ku bucuruzi bwemewe bwa 10,000 RWF, ni 200 RWF. Aya ni amafaranga agenwa mu buryo bw’ubucuruzi; si ikiguzi cy’inyongera cya 2% ku mukiriya kandi ntibivuga ko buri muhanzi ahabwa 2% kuri buri gikorwa."],
+        ["heading", "Bara gusa ubucuruzi bwemewe kandi bwagenzuwe"],
+        ["p", "Harimo serivisi zishyuwe, zatanzwe neza kandi igenzura ry’imari ryemeje ko zigengwa n’itegeko rya 2%. Havanywamo ibyanze, bitishyuwe, bitatanzwe, byasubijwe amafaranga, byasubijwe inyuma cyangwa byabaruwe kabiri. Kugura hifashishijwe amafaranga mu ntoki byemerwa gusa iyo ubwo buryo bwemewe, bwanditswe kandi bwagenzuwe. Kubitsa no kubikuza amafaranga ubwabyo si ubucuruzi bwa serivisi bubarirwa kabiri."],
+        ["heading", "Gushyiraho amafaranga no kuyashyira kuri konti"],
+        ["account", "Konti igenewe ibihembo yitwa {account}, ni ukuvuga konti y’ibihembo by’abahanzi ba QTONE. Ku bucuruzi bwemewe kandi bwagenzuwe, igitabo cy’imari cyandika umugabane wa 2% w’abahanzi. Ubuyobozi bwemeza kandi bukagenzura ko amafaranga nyakuri yashyizwe kuri konti yagenewe icyo kigega. Kubara cyangwa kwandika amafaranga si icyemezo ko yamaze koherezwa."],
+        ["heading", "Ubusobanuro bw’imari budakwiye kwitiranywa"],
+        ["p", "98% zisigaye si inyungu ya QTONE. Zishobora kuba zirimo ikiguzi cya serivisi, amafaranga y’umutanga serivisi, imisoro, ubwishyu n’ibindi bikorwa. Amasezerano y’ubucuruzi agomba kugaragaza uko umugabane wa 2% uzaterwa inkunga mu buryo burambye. Aka gatabo ntikemeza ko abatanga serivisi bose bamaze kubyemera."]
+      ]
+    },
+    {
+      "title": "Intego z’ubucuruzi n’ikigega ku kwezi",
+      "subtitle": "Miliyari 1 kugeza kuri miliyari 10 RWF, hakoreshejwe umugabane wa 2%.",
+      "blocks": [
+        ["p", "Izi ngero icumi zigaragaza amafaranga yagenewe abahanzi iyo intego y’ubucuruzi bwemewe ku kwezi igeze ku gipimo cyatanzwe. Agaciro k’ubucuruzi n’amafaranga y’ikigega byose biri muri RWF; buri murongo ukoresha 2%."],
+        ["scenarioTable", ""],
+        ["heading", "Icyo imbonerahamwe itavuga"],
+        ["p", "Izi ntego ntizigaragaza ubucuruzi bwamaze gukorwa, amafaranga yemejwe kuri konti cyangwa inyungu y’ikigo. Ikigega kigabanywa abahanzi bose bujuje ibisabwa, ntigihabwa buri muhanzi uko kiri. Amafaranga ya buri muhanzi aterwa n’umugabane we wo kurebwa kujuje ibisabwa n’amafaranga yamaze guteganyirizwa ikigega."],
+        ["heading", "Kwiyongera gupimwa n’ibikorwa byemejwe"],
+        ["p", "Ubucuruzi bwiyongera buhoro buhoro igihe gutanga serivisi, guhuza ibaruramari, gushyigikira abakiriya no kwishyura abahanzi bikora neza. Ibikorwa bitatanzwe cyangwa byasubijwe inyuma ntibigomba gukomeza kugaragara mu bucuruzi bubarirwaho ibihembo."]
+      ]
+    },
+    {
+      "title": "Uko amafaranga y’umuhanzi abarwa",
+      "subtitle": "Kurebwa kujuje ibisabwa kugena umugabane, si umubare w’abagukurikira.",
+      "blocks": [
+        ["formula", "Umugabane w’umuhanzi = kurebwa kwe kujuje ibisabwa ÷ kurebwa kose kwa QTONE kujuje ibisabwa"],
+        ["formula", "Igihembo cy’umuhanzi = umugabane we × amafaranga y’ikigega yamaze kuboneka"],
+        ["p", "Umubare wo kurebwa n’ikigega bigomba guhuza isoko ry’u Rwanda, ibihangano byemewe n’igihe raporo ireba. Urugero rw’ukwezi rukoresha kurebwa kujuje ibisabwa muri uko kwezi n’ikigega cyemejwe cy’ubucuruzi bwa serivisi muri uko kwezi. Ntushyiremo kurebwa ko ku isi yose, uko mu kundi kwezi cyangwa ikigega cy’urundi rubuga."],
+        ["heading", "Urugero rwumvikana"],
+        ["p", "Dufate ko ubucuruzi bwemewe ku kwezi ari 1,000,000,000 RWF. Ikigega cya 2% ni 20,000,000 RWF. Umuhanzi A afite kurebwa kujuje ibisabwa 50,000 muri 1,000,000 bya QTONE muri icyo gihe mu Rwanda. Umugabane we ni 5%, bityo igihembo kibaruwe ni 1,000,000 RWF, kigomba kubanza guterwa inkunga, kwemezwa n’imari no kwishyurwa."],
+        ["shareTable", ""],
+        ["p", "Imbonerahamwe ifata ko umugabane wo kurebwa utahindutse ku byiciro byombi by’ubucuruzi. Ni urugero, si amafaranga yizewe cyangwa igiciro gihoraho kuri buri kurebwa. Niba kurebwa kose kujuje ibisabwa ari zeru, ntihagabanywa na zeru: ikigega kigumishwa kugira ngo gisuzumwe hakurikijwe amategeko."],
+        ["p", "Izi ngero zireba gusa ikigega cya 2% gishingiye kuri serivisi. Izindi gahunda z’ibihembo, zirimo izishingiye ku kwishyura kureba, zigomba kugira amategeko n’ibaruramari byazo; ntizigomba kongera iyi mibare mu ibanga cyangwa kubarwa kabiri."]
+      ]
+    },
+    {
+      "title": "Uko QTONE ibara kurebwa kwemewe",
+      "subtitle": "Gukina igihangano byapimwe bitandukanye no gusura urupapuro gusa.",
+      "blocks": [
+        ["heading", "Iby’ibanze byanditswe mu mategeko yo gukina"],
+        ["p", "Igenamiterere ry’ibanze ryanditswe muri porogaramu risaba nibura amasegonda 30 yo gukina igihangano cyemewe, yapimwe na seriveri. Umunyamuryango winjiye muri konti abarirwa kureba igihangano kimwe rimwe gusa mu gihe cy’umunsi umwe ubariwe uhereye igihe yarebeye. Ubuyobozi bushobora guhindura aya mategeko; aka gatabo ntikemeza ko buri genamiterere riri gukoreshwa ryagenzuwe."],
+        ["heading", "Ibihangano byemerwa"],
+        ["p", "Uburyo bwo kubara kurebwa bwakira amajwi na videwo bya QTONE byatangajwe, bigikora kandi bifite dosiye y’igihangano, harimo videwo ngufi zujuje ibisabwa. Ureba agomba kuba yinjiye muri konti kandi igihugu cye kizwi. Kurebwa guhabwa umuhanzi wanditswe kuri icyo gihangano, ntiguhabwa umuntu kubera aderesi y’urubuga yasangije."],
+        ["heading", "Ibitabarwa"],
+        ["p", "Umuhanzi wireba, ikoreshwa ryikora rizwi n’ukureba kurenze umubare wemewe ntibibarwa. Seriveri ipima igihe igihangano kiri gukina; kuvugurura urupapuro cyangwa gufungura amadirishya menshi ntibitanga uburenganzira bushya ku gihembo. Kwemerwa kwa nyuma gukomeza kugengwa n’igenzura ry’ibihangano n’iry’imari."],
+        ["heading", "Tandukanya imibare yerekanwa"],
+        ["viewTable", ""],
+        ["p", "Videwo y’undi muyoboro yerekanwa muri QTONE, kureba ifoto, gusura umwirondoro, gukanda urubuga, gukunda cyangwa gukurikira ntibigomba kwitwa kurebwa guhembwa hatari uburyo bwemewe kandi bugenzurwa bwo kubipima. Imbuga nkoranyambaga zigumana imibare yazo; QTONE ntiyiyitirira kurebwa kwazo."],
+        ["p", "Mu kugabanya ibihembo, hakoreshwa kurebwa kujuje ibisabwa kwanditswe mu isoko ry’u Rwanda no mu gihe cyatoranyijwe. Kwemerwa ko umuntu yarebye ntikwemeza ubwako ko uwo muntu yaguze serivisi; amafaranga y’ikigega no kwemerwa ko yarebye bigenzurwa ukwabyo."]
+      ]
+    },
+    {
+      "title": "Raporo no kubikuza ku muhanzi",
+      "subtitle": "Tandukanya igihembo kibaruwe, amafaranga ahari n’ubwishyu bwakozwe.",
+      "blocks": [
+        ["heading", "Ibyo raporo y’umuhanzi igaragaza"],
+        ["p", "Raporo isobanutse igaragaza igihe cyo mu Rwanda ireba, kurebwa k’umuhanzi kujuje ibisabwa, kurebwa kose kwemewe, umugabane ku ijana, ubucuruzi bwa serivisi bwemewe, ikigega cya 2%, igihembo cye, ibitegereje igenzura, amafaranga ahari ashobora kubikuzwa, ibyifuzo byo kubikuza n’ibimenyetso by’ubwishyu bwarangiye. Amafaranga abaruwe si kimwe n’ayakiriwe."],
+        ["heading", "Saba kwishyurwa kuri mobile money yo mu Rwanda"],
+        ["p", "Itegeko ry’abahanzi ryemerera gusaba igice cy’amafaranga ahari, guhera kuri 1 RWF. Umuhanzi atanga nimero yo mu Rwanda yemejwe yo kwakiriraho amafaranga. Iyohereza nyakuri rigenwa n’imipaka y’umutanga serivisi, amafaranga yamaze kuboneka, igenzura ry’umwirondoro n’uburyo bwo kwishyura bwemewe. Itegeko rya 1 RWF si isezerano ko buri mutanga serivisi yohereza buri gikorwa cya 1 RWF."],
+        ["heading", "Kwemeza, gutera inkunga no kurangiza ubwishyu"],
+        ["p", "Umuhanzi arasaba; umuyobozi agasuzuma kandi akemeza buri cyifuzo. Mu buryo bwa BeSoft busanzweho bushingiye ku kwishyurwa n’undi, nyiri nimero itera inkunga agomba kwemeza ko amafaranga avaho, kandi umutanga serivisi akemeza ko umuhanzi yayakiriye. Avuyeho n’ayakiriwe agomba kungana. Igikorwa kirimo ikiguzi kibuzwa hakurikijwe itegeko ryo kutaka umuhanzi amafaranga."],
+        ["p", "Amafaranga y’umuhanzi arabikwa mu gihe ubwishyu butararangira. Yitwa yishyuwe ari uko gusa byemejwe, kandi inyemezabwishyu ibikwa. Igisubizo kitazwi gisaba igenzura, si ukongera kohereza mu buryo bwikora bushobora kwishyura kabiri. Ubutumwa bwo kumenyesha bunyuzwa gusa mu miyoboro yateguwe neza; kwakirwa kw’ubutumwa na serivisi si icyemezo ko bwageze ku muntu."],
+        ["p", "Ibi bisobanura uburyo bwateganyijwe kandi bwashyizweho; gukora aka gatabo ubwabyo ntibyohereza ubwishyu cyangwa ngo bishyire amafaranga ya 2% kuri konti ya banki cyangwa mobile money."]
+      ]
+    },
+    {
+      "title": "Inyandiko igenewe Leta: umurimo w’urubyiruko",
+      "subtitle": "Icyifuzo gifatika cy’ubumenyi, kwihangira umurimo n’amafaranga apimwa.",
+      "blocks": [
+        ["heading", "Amahirwe agenewe u Rwanda"],
+        ["p", "QTONE itanga icyifuzo cyo gufasha urubyiruko rugejeje ku myaka y’ubukure kandi rwujuje ibisabwa, rusanzwe rukora ibihangano cyangwa rukoresha imbuga nkoranyambaga, kugira umurimo utanga umusaruro mu ikoranabuhanga. Gukoresha interineti gusa ntibyitwa akazi; iyi gahunda ihuza ibihangano by’umwimerere, ababishaka by’ukuri, kugura serivisi zifite akamaro n’ibihembo bigenzurwa."],
+        ["heading", "Umusanzu uteganyijwe"],
+        ["p", "Guteza imbere ubumenyi bwo gufata no gutunganya amashusho, kwandika inkuru, gukora ibiganiro by’amajwi, gutangaza mu buryo buboneye no kongera ababikurikira. Gushyigikira imishinga mito y’abahanzi n’ubufatanye na radiyo, televiziyo, ibigo by’uburezi n’imiryango bitangaza mu buryo bwemewe. Guteza imbere ibihangano by’iwacu bitabanje gusaba buri wese kubona amasezerano y’iyamamaza."],
+        ["heading", "Uko uburyo bw’imari bushyigikira icyifuzo"],
+        ["p", "Umugabane wa 2% w’ubucuruzi bwa serivisi bwemewe kandi ufite amafaranga awutera inkunga wubaka ikigega rusange cy’ibihembo. Intego ya miliyari 1 kugeza kuri miliyari 10 RWF ku kwezi isobanura miliyoni 20 kugeza kuri miliyoni 200 RWF kuri icyo kigega. Kugabanya bikurikiza kurebwa nyakuri kujuje ibisabwa, amategeko atangajwe n’ubwishyu bugenzurwa; ntibishingira ku kwaka amafaranga yo kuzana abandi, kugura abakurikira cyangwa kwizeza umushahara udahinduka."],
+        ["heading", "Igerageza riteganyijwe n’inshingano zo gutanga raporo"],
+        ["p", "SIGA ART RWANDA LTD ishobora kumurikira QTONE inzego za Leta, imiryango y’urubyiruko n’abatanga amahugurwa bireba, igasaba igerageza. Habaho ubwumvikane ku bihangano byemewe n’amategeko, abemerewe kwitabira, amahugurwa, inkomoko y’amafaranga isobanutse n’igenzura ryigenga. Hapimwa abarangije amahugurwa, abahanzi bakora bujuje ibisabwa, ubucuruzi bwishyuwe kandi bwatanzwe, ibihembo bifite inkunga, ubwishyu bwemejwe, ibibazo by’abakiriya n’ikorwa rirambye."],
+        ["heading", "Ibimenyetso mbere yo kwagura umushinga"],
+        ["p", "Banza usuzume amafaranga yabonetse koko n’ubumenyi bwungutswe mbere yo kuvuga ingaruka ku mirimo. Iki ni icyifuzo cy’ubufatanye, si icyemezo cy’uko Leta yashyigikiye umushinga, hari amasezerano ya Leta, akazi kizewe cyangwa intego z’ubucuruzi zamaze kugerwaho."]
+      ]
+    },
+    {
+      "title": "Ubutumwa bugenewe buri cyiciro",
+      "subtitle": "Uburyo bumwe bw’u Rwanda; impamvu zisobanutse zo kwitabira.",
+      "blocks": [
+        ["heading", "Abahanzi, ibyamamare, radiyo na televiziyo"],
+        ["p", "Fungura umwirondoro wujuje ibisabwa, uhuze imbuga ufitiye uburenganzira, utangaze ibihangano bifite akamaro kandi usobanurire abagukurikira kugura serivisi kuri QTONE. Amafaranga ashingira ku mugabane wo kurebwa kujuje ibisabwa n’ikigega gifite inkunga; ntava mu kugura gukundwa kw’ibihimbano cyangwa gushyiraho aderesi y’urubuga gusa."],
+        ["heading", "Abakiriya n’abaturage"],
+        ["p", "Gura serivisi yemewe ukeneye, ugenzure amakuru y’uyakira kandi uhabwe uburenganzira bwo kureba nyuma yo kuyihabwa. Kurikira abahanzi, menya ibihangano by’iwacu kandi ubike inyemezabwishyu. Serivisi itatanzwe isaba ubufasha n’igisubizo; ntibarwa nk’ubucuruzi bwarangiye."],
+        ["heading", "Abatanga serivisi, ubwishyu n’abafasha kuzigeza ku bakiriya"],
+        ["p", "Mwumvikane ku bicuruzwa byemewe, inshingano zo gutanga serivisi, gukusanya no kwishyurana, inkunga irambye ya 2%, guhuza ibaruramari n’ubufasha bw’abakiriya. Abafatanyabikorwa bashobora gufasha abakiriya kugura mu nzira zemewe; ntihagomba kwitirirwa uburenganzira butatanzwe bwo kwakira cyangwa kubika amafaranga."],
+        ["heading", "Leta, imiryango y’urubyiruko n’abatanga amahugurwa"],
+        ["p", "Musuzume umusaruro w’ubumenyi n’imishinga y’abahanzi binyuze mu igerageza rifite kurengera amakuru, gutoranya mu mucyo, umutekano w’abitabira na raporo zisobanutse. Umubare w’abakurikira gusa si ikimenyetso cy’imirimo yashyizweho."],
+        ["heading", "Abafatanyabikorwa mu bucuruzi n’abashoramari"],
+        ["p", "Musuzume ubucuruzi bwemewe bwakozwe, inyungu ku masezerano y’abatanga serivisi, amafaranga yagenewe abahanzi afite inkunga, ikiguzi cy’imikorere n’ubwishyu bwemejwe. Intego z’agaciro k’ubucuruzi n’ikigega cya 2% si igishushanyo cy’inyungu y’ikigo cyangwa inyungu y’umushoramari."]
+      ]
+    },
+    {
+      "title": "Igenzura, kwitegura no gutangiza",
+      "subtitle": "Kwagura igihe gutanga serivisi, inkunga y’ibihembo n’ubufasha byizewe.",
+      "blocks": [
+        ["heading", "Mbere yo kugurisha buri serivisi"],
+        ["p", "Genzura urutonde nyakuri rw’umutanga serivisi, uburyo bwemewe bwo gukusanya ubwishyu, icyemezo cyo gutanga serivisi, gusubiza amafaranga cyangwa gusubiza inyuma igikorwa, kwemererwa ibihembo n’inkunga ya 2%. Ifoto ya porogaramu cyangwa urufunguzo rwa API rwashyizweho si icyemezo ko buri serivisi cyangwa umuyoboro bikora ku mugaragaro."],
+        ["heading", "Mbere yo guhuza buri rubuga nkoranyambaga"],
+        ["p", "Uzuza impushya zemewe, inshingano za konti, igenzura n’ibisabwa ku nzira ya callback y’umutanga serivisi. Injiza gusa ibihangano umuhanzi afitiye uburenganzira. Tandukanya konti yahujwe kandi ikora n’aderesi y’umwirondoro cyangwa umukinnyi wa videwo rusange. Wubahirize imipaka yo gukina y’umutanga serivisi."],
+        ["heading", "Mu gusoza buri gihe cy’ibaruramari"],
+        ["p", "Huza ubucuruzi bwemewe bwishyuwe kandi bwatanzwe, ibyasubijwe inyuma, amafaranga ya 2% agomba kugenerwa abahanzi, inkunga nyakuri ya konti, kurebwa mu Rwanda kujuje ibisabwa, imigabane y’abahanzi n’ubwishyu bwemejwe. Amafaranga atavugwaho rumwe cyangwa atagenzuwe agumishwa kugira ngo asuzumwe. Tanga raporo zumvikana zitagaragaza nimero z’abakiriya cyangwa amakuru y’imari y’ibanga."],
+        ["heading", "Gutangiza mu byiciro mu Rwanda"],
+        ["p", "Tangirana na serivisi zagenzuwe n’itsinda ry’abahanzi rihabwa ubufasha. Sobanura urugendo rwo kugura kugeza ku kureba, upime gutanga serivisi no kwishyura, ukemure ibibazo, ubone kwagura ugana ku ntego ya miliyari 1 kugeza kuri miliyari 10 RWF ku kwezi."],
+        ["p", "Amafoto ari muri izi nyandiko ni aya QTONE yafashwe mu buryo bwo kugerageza porogaramu ku wa 2 Ugushyingo 2026, ashyirwa mu mashusho y’ibikoresho byateguwe. Agaragaza isura ya porogaramu; ntahamya impushya z’abafatanyabikorwa, kwemezwa na Leta, amafaranga yinjiye, ibihembo byishyuwe cyangwa ubwishyu nyakuri bwageragejwe kuva ku ntangiriro kugera ku musozo."]
+      ]
+    },
+    {
+      "title": "Tangirana na QTONE mu Rwanda",
+      "subtitle": "Kora ibihangano bifite akamaro. Gira abagukurikira. Giramo umugabane.",
+      "image": "qtone-product-hero.png",
+      "blocks": [
+        ["heading", "Ku bahanzi"],
+        ["p", "Fungura umwirondoro w’umuhanzi kuri QTONE, wongereho imbuga wemerewe gucunga kandi utangaze ibihangano byemewe. Fasha abantu kubona urupapuro rwawe rwa QTONE no kumva uko kugura serivisi za buri munsi zemerewe bishyigikira ikigega rusange cy’abahanzi."],
+        ["heading", "Ku bakiriya"],
+        ["p", "Hitamo serivisi ukeneye, wemeze amakuru y’uyakira, wemeze ubwishyu kandi ubike icyemezo cy’uko yatanzwe. Koresha uburenganzira bwa QTONE wahawe bwo kureba kandi umenye abahanzi bo mu Rwanda."],
+        ["heading", "Ku bafatanyabikorwa ba Leta n’ab’ubucuruzi"],
+        ["p", "Saba kumurikirwa porogaramu no kuganira ku igerageza ripimwa mu Rwanda na SIGA ART RWANDA LTD, ikigo gicuruza umushinga wa QTONE mu Rwanda. Suzuma uko abatanga serivisi biteguye, amasezerano y’inkunga ya 2%, amategeko yo kurebwa kwemewe na raporo y’ubwishyu bwemejwe mbere yo kwagura."],
+        ["heading", "Uburyo bwose mu nteruro imwe"],
+        ["p", "Ubucuruzi bwa serivisi bwemewe butera inkunga ikigega rusange cya 2%; buri muhanzi ahabwa umugabane wemejwe ushingiye ku kurebwa nyakuri kwa QTONE kujuje ibisabwa mu gihe kimwe cya raporo mu Rwanda."],
+        ["p", "Byateguwe hashingiwe ku cyerekezo cy’ubucuruzi cyatanzwe na nyiri umushinga, isura ya QTONE n’amategeko ari muri porogaramu. Ingero zose z’amafaranga ni izo gusobanura. Iyi nyandiko ntihindura porogaramu, ntiyohereza amafaranga kandi ntiyemeza uruhushya rw’inzego zibishinzwe."]
+      ]
+    }
+  ]
+}

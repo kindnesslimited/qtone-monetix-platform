@@ -1,0 +1,29 @@
+kind = "video"
+previewPath = "/qtone-creator-journey-video/"
+title = "QTONE — Customer to Creator Journey"
+description = "A short animated QTONE explainer showing a customer buying utilities on a phone and a creator linking social channels, tracking qualified views and income, verifying a payout account, and requesting a cashout on a computer."
+version = "1.0.0"
+id = "artifacts/qtone-creator-journey-video"
+router = "path"
+videoAspectRatio = "9:16"
+
+[[services]]
+name = "web"
+paths = [ "/qtone-creator-journey-video/" ]
+localPort = 25267
+
+[services.development]
+run = "pnpm --filter @workspace/qtone-creator-journey-video run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/qtone-creator-journey-video", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/qtone-creator-journey-video/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25267"
+BASE_PATH = "/qtone-creator-journey-video/"

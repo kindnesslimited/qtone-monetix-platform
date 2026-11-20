@@ -1,0 +1,124 @@
+/* Persistent workspace: header, rails and creator strip stay put; only .workspace-outlet scrolls. */
+.discover-workspace .workspace-center { display:flex; flex-direction:column; height:100%; min-height:0; overflow:hidden !important; padding-right:0 !important; }
+.workspace-strip { flex:none; min-width:0; }
+.workspace-stage { position:relative; flex:1 1 auto; min-height:0; display:flex; }
+.workspace-outlet { flex:1 1 auto; min-width:0; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-width:thin; padding-right:4px; -webkit-overflow-scrolling:touch; }
+.workspace-outlet:focus { outline:none; }
+.workspace-channel-host:empty { display:none; }
+.workspace-channel-host { position:absolute; inset:0; z-index:20; display:flex; }
+.workspace-channel-host > .qtone-fullchannel { position:relative; inset:auto; flex:1 1 auto; height:auto; min-height:0; z-index:auto; padding:0; border-radius:12px; overflow:hidden; }
+.workspace-channel-host .qtone-fullchannel__body { position:relative; }
+.workspace-channel-host .preview-modal-backdrop { position:absolute; inset:0; align-items:start; padding:12px; overflow:auto; backdrop-filter:none; }
+.workspace-channel-host .preview-modal { min-height:0; margin-bottom:16px; }
+@media (max-width:767px) {
+  .workspace-channel-host .preview-modal-backdrop { padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px)); }
+}
+html[data-platform="monetix"] .workspace-channel-host > .qtone-fullchannel { background:#ffffff; color:#0c3c2d; }
+html[data-platform="monetix"] .workspace-channel-host .qtone-fullchannel__bar { background:#0c3c2d; color:#ffffff; border-color:#27624d; }
+html[data-platform="monetix"] .workspace-channel-host .qtone-fullchannel__title { color:#ffffff; }
+html[data-platform="monetix"] .workspace-channel-host .qtone-fullchannel__close { background:#ffffff; color:#0c3c2d; border-color:#27624d; }
+html[data-platform="monetix"] .workspace-channel-host .qtone-fullchannel__close:focus-visible { outline-color:#ffffff; }
+html[data-platform="monetix"] .workspace-channel-host .preview-modal-backdrop { background:#ffffff; }
+
+/* Routed pages live inside the center column: no second frame width, no nested scroll areas. */
+.workspace-outlet .page-frame { max-width:100%; width:100%; margin-left:0; margin-right:0; padding-left:0 !important; padding-right:0 !important; }
+.workspace-outlet .social-home-frame { display:block !important; height:auto !important; padding-top:0 !important; padding-bottom:16px !important; }
+.workspace-outlet .social-center { height:auto !important; overflow:visible !important; padding-right:0 !important; }
+.workspace-outlet .detail-layout,.workspace-outlet .event-detail-layout { grid-template-columns:minmax(0,1fr); }
+.workspace-outlet .event-detail-actions { position:static; }
+.workspace-outlet .auth-layout { min-height:0; }
+.events-side-notes { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:22px; }
+.workspace-story-skeleton { pointer-events:none; opacity:.55; }
+.workspace-story-skeleton .social-story-avatar { background:hsl(var(--muted)); }
+
+/* Give creator social browsing the full workspace width and height. */
+.workspace-layout:has(.workspace-channel-host .social-browser) {
+  grid-template-columns:minmax(0,1fr) !important;
+  grid-template-rows:minmax(0,1fr) !important;
+  gap:0 !important;
+}
+.workspace-layout:has(.workspace-channel-host .social-browser) > .social-sidebar,
+.workspace-layout:has(.workspace-channel-host .social-browser) > .social-right-rail,
+.workspace-layout:has(.workspace-channel-host .social-browser) .workspace-strip {
+  display:none !important;
+}
+.workspace-layout:has(.workspace-channel-host .social-browser) > .workspace-center {
+  grid-column:1 / -1;
+  grid-row:1;
+  padding:0 !important;
+}
+.workspace-layout:has(.workspace-channel-host .social-browser) .workspace-channel-host > .qtone-fullchannel {
+  border-radius:0;
+}
+
+@media (max-width:760px) {
+  .workspace-outlet { padding-right:0; }
+  /* Reserve the same chrome on every route so navigation never jumps. */
+  .discover-workspace .workspace-layout { grid-template-rows:auto auto minmax(0,1fr) !important; }
+  .workspace-channel-host > .qtone-fullchannel { border-radius:10px; }
+}
+
+/* Social browsing gets the full phone viewport instead of sharing space with workspace rails. */
+@media (max-width:760px), (max-width:1100px) and (max-height:520px) {
+  .workspace-channel-host:has(.social-browser) {
+    position:fixed;
+    inset:0;
+    z-index:1000;
+    display:flex;
+    width:100vw;
+    height:100vh;
+    height:100dvh;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    box-sizing:border-box;
+    overflow:hidden;
+    background:#2a180f;
+  }
+  .workspace-channel-host:has(.social-browser) > .qtone-fullchannel {
+    position:relative;
+    inset:auto;
+    display:grid;
+    flex:1 1 auto;
+    grid-template-rows:auto minmax(0,1fr);
+    width:100%;
+    height:100%;
+    min-height:0;
+    padding:0;
+    border:0;
+    border-radius:0;
+    overflow:hidden;
+  }
+  .workspace-channel-host:has(.social-browser) .qtone-fullchannel__bar {
+    min-height:50px;
+    padding:5px 10px;
+  }
+  .workspace-channel-host:has(.social-browser) .qtone-fullchannel__body {
+    display:flex;
+    min-width:0;
+    min-height:0;
+    overflow:hidden;
+  }
+  .workspace-channel-host:has(.social-browser) .creator-social-browser-stack {
+    flex:1 1 auto;
+    width:100%;
+    height:100%;
+    min-width:0;
+    min-height:0;
+    gap:0;
+    overflow:hidden;
+  }
+  .workspace-channel-host:has(.social-browser) .creator-social-browser-stack > .social-browser {
+    flex:0 1 auto;
+    width:100%;
+    height:var(--sb-fit-height, 100%);
+    min-width:0;
+    min-height:0;
+    border:0;
+    border-radius:0;
+  }
+}
+
+@media (max-height:500px) and (orientation:landscape) {
+  .discover-workspace .workspace-layout > .social-sidebar { display:none !important; }
+  .discover-workspace .workspace-layout { grid-template-rows:auto minmax(0,1fr) !important; }
+}
+.workspace-outlet :is(.min-h-screen,.min-h-\[100dvh\]) { min-height:100%; }

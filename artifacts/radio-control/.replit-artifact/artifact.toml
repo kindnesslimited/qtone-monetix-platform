@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Monetix"
+description = "Monetix connects listeners to live radio, beginning with B&B KIGALI FM, with a private administrator workspace for radio profiles and public station settings. The audio source is hosted separately on an Italian VPS."
+version = "1.0.0"
+id = "artifacts/radio-control"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23481
+
+[services.development]
+run = "pnpm --filter @workspace/radio-control run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/radio-control", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/radio-control/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23481"
+BASE_PATH = "/"

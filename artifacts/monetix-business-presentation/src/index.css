@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --color-primary: var(--slide-primary);
+  --color-accent: var(--slide-accent);
+  --color-bg: var(--slide-bg);
+  --color-text: var(--slide-text);
+  --color-muted: var(--slide-muted);
+  --font-display: var(--font-display-family);
+  --font-body: var(--font-body-family);
+}
+
+:root {
+  /* Replace these with brand colors */
+  --slide-primary: #0d3d2f;
+  --slide-accent: #d9eee2;
+  --slide-bg: #0d3d2f;
+  --slide-text: #f8fcf9;
+  --slide-muted: #d0e4d8;
+  --font-display-family: 'Manrope', sans-serif;
+  --font-body-family: 'Manrope', sans-serif;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--slide-bg);
+  color: var(--slide-text);
+}
+
+.slide {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.slide-viewer {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Product-led sales presentation: one dark-green mode, generous shared grid.
+   Real screenshots carry the visual identity; tables remain editable text. */
+.monetix-deck { background: #0d3d2f; color: #f8fcf9; font-family: var(--font-body-family); padding: 7vh 6vw 10vh; }
+.deck-title { margin: 0 0 4vh; font-size: 4.4vw; line-height: 1.08; font-weight: 700; text-wrap: balance; }
+.deck-title.compact { font-size: 3.6vw; }
+.deck-copy { font-size: 2vw; line-height: 1.4; margin: 0 0 2.5vh; text-wrap: pretty; }
+.deck-label { font-size: 1.5vw; line-height: 1.35; color: #d0e4d8; margin: 0; }
+.deck-subhead { font-size: 2.5vw; font-weight: 700; line-height: 1.2; margin: 0 0 2.5vh; }
+.deck-split { display: grid; grid-template-columns: 1fr 1.05fr; gap: 4vw; align-items: center; }
+.deck-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; align-items: start; }
+.deck-figure { width: 100%; height: 53vh; object-fit: contain; object-position: center; }
+.deck-footer { position: absolute; left: 6vw; right: 6vw; bottom: 4vh; display: flex; justify-content: space-between; align-items: center; gap: 3vw; }
+.deck-footer img { width: 11vw; height: 4vh; object-fit: contain; object-position: left; }
+.deck-footer span { font-size: 1.5vw; line-height: 1.2; color: #d0e4d8; }
+.deck-table { width: 100%; border-collapse: collapse; font-size: 2vw; line-height: 1.2; }
+.deck-table th { background: #e3f1e8; color: #0d3d2f; text-align: left; font-weight: 700; }
+.deck-table td, .deck-table th { padding: 1.1vh 1.5vw; border-bottom: .08vw solid #507766; }
+.deck-table td { color: #f8fcf9; }
+.deck-table tr:nth-child(even) { background: #174938; }
+.deck-rule { width: 100%; height: .1vw; background: #507766; margin: 3vh 0; }
+.deck-list { margin: 0; padding-left: 1.5vw; }
+.deck-list li { padding-left: .6vw; margin-bottom: 2vh; font-size: 2vw; line-height: 1.4; }

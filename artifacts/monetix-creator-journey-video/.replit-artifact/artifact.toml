@@ -1,0 +1,29 @@
+kind = "video"
+videoAspectRatio = "9:16"
+previewPath = "/monetix-creator-journey-video/"
+title = "Monetix — Member & Creator Guide"
+description = "Phone-readable Monetix guide to paid member access, creator channels, qualified visits and monthly 50/25/25 revenue sharing."
+version = "1.0.0"
+id = "artifacts/monetix-creator-journey-video"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/monetix-creator-journey-video/" ]
+localPort = 18139
+
+[services.development]
+run = "pnpm --filter @workspace/monetix-creator-journey-video run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/monetix-creator-journey-video", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/monetix-creator-journey-video/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18139"
+BASE_PATH = "/monetix-creator-journey-video/"

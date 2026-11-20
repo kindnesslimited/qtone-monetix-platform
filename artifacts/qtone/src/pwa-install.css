@@ -1,0 +1,12 @@
+.pwa-install-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:8px 12px; border:1px solid currentColor; border-radius:12px; background:transparent; color:inherit; cursor:pointer; font:inherit; font-size:12px; font-weight:650; white-space:nowrap; }
+.pwa-install-dialog { position:fixed; inset:0; margin:auto; width:min(440px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:30px 24px; border:1px solid hsl(var(--border)); border-radius:22px; color:hsl(var(--foreground)); background:hsl(var(--background)); box-shadow:0 20px 80px #0005; }
+.pwa-install-dialog:not([open]) { display:none; }
+.pwa-install-dialog::backdrop { background:#0008; backdrop-filter:blur(5px); }
+.pwa-install-dialog h2 { margin:16px 0 12px; font-size:26px; line-height:1.15; }
+.pwa-install-dialog p,.pwa-install-dialog li { font-size:14px; line-height:1.65; }
+.pwa-install-dialog ol { padding-left:22px; margin:20px 0; }
+.pwa-install-dialog li { padding-left:5px; margin-bottom:10px; }
+.pwa-install-dialog li svg { display:inline; vertical-align:middle; }
+.pwa-install-dialog .pwa-install-note { font-size:12px; opacity:.7; }
+.pwa-dialog-close { display:flex; align-items:center; justify-content:center; float:right; width:44px; height:44px; margin:-16px -10px 0 8px; border:0; border-radius:50%; color:inherit; background:transparent; cursor:pointer; }
+.pwa-install-dialog .button { min-height:46px; width:100%; margin-top:10px; }

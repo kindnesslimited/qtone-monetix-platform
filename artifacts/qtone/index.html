@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#32101c" />
+    <script>
+      try {
+        const theme = localStorage.getItem('qtone-theme');
+        const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      } catch {}
+    </script>
+    <title>QTONE — Original voices, wider worlds</title>
+    <meta name="description" content="Discover original stories and media from creators around the world. QTONE is a home for ideas worth sharing." />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="QTONE — Original voices, wider worlds" />
+    <meta property="og:description" content="Discover original stories and media from creators around the world." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="QTONE — Original voices, wider worlds" />
+    <meta name="twitter:description" content="Discover original stories and media from creators around the world." />
+    <link rel="icon" type="image/jpeg" href="%BASE_URL%qtone-mark.jpeg" />
+    <link rel="apple-touch-icon" href="%BASE_URL%pwa-icon-192.png" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <meta name="theme-color" content="#32101c" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="QTONE" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

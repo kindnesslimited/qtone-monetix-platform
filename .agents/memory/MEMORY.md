@@ -1,0 +1,55 @@
+- [PayPal utility currency](paypal-utility-currency.md) — customer-approved USD quotes are not RWF wallet receipts; keep FX, captured funds and local settlement distinct.
+- [SHOUTcast DSP compatibility](shoutcast-dsp.md) — use the base port, v1.x mode, and blank DJ ID for Icecast's legacy compatibility socket.
+- [Radio stream boundaries](radio-stream-boundaries.md) — recurring per-listener cutoffs are not proof of station outages; distinguish recovery mitigation from removing the limit.
+- [Icecast auth for paid streams](icecast-paid-auth.md) — use server-side listener auth; Replit deployments do not have fixed outbound IPs.
+- [EFM Icecast feed](efm-icecast-feed.md) — EFM's active Icecast setup reportedly feeds DStv; reuse it for Monetix rather than requesting SHOUTcast.
+- [Monetix public claims](monetix-public-claims.md) — describe the broadcaster platform accurately; business projections are illustrative and optional services require setup.
+- [Persistent creator workspace](monetix-discover-rails.md) — QTONE/Monetix menus stay fixed; internal pages and channels change only the center below “Creators to explore.”
+- [Creator radio presentation](creator-radio-presentation.md) — compact radio icons inside creator channels; actual on-air status adds a red avatar LIVE badge, not a top-level Live page.
+- [Monetix access-code recovery](monetix-access-code-recovery.md) — recovery requires the checkout email, email OTP, and matching payer number; legacy purchases without email need support verification.
+- [Monetix broadcaster intake](monetix-broadcaster-intake.md) — registration must distinguish radio, TV, or both, use a flagged headquarters-country list, and collect international phone numbers via country flag.
+- [B&B radio access](approved-website-access.md) — B&B's own authenticated subscribers need website listening without a second payment; domain checks alone must not grant access.
+- [QTONE member and creator rewards](qtone-revenue-proposals.md) — detailed allocations and qualification rules stay admin-only; creators see personal reports and payout status.
+- [QTONE membership options](qtone-membership-options.md) — utility purchases or 1,500 RWF for 30 days; admins control member Mobile Money, Stripe and PayPal availability.
+- [QTONE Rwanda positioning](qtone-rwanda-positioning.md) — SIGA ART RWANDA LTD sells the Rwanda project; utility-led creator rewards and 1–10 billion RWF monthly targets.
+- [QTONE legal policy facts](qtone-legal-policy-facts.md) — use the user-confirmed operator, privacy contact, and minimum age in public legal pages; do not infer legal details.
+- [QTONE and Monetix markets](qtone-domain-routing.md) — QTONE serves Rwanda; Monetix serves other countries with matching creator/radio workflows and verified-email account linking.
+- [QTONE creator channel imports](qtone-creator-channel-imports.md) — the first channel connection feature is linking creator accounts and importing their existing posts into QTONE.
+- [QTONE creator access fees](qtone-creator-access-fees.md) — creator payout verification costs 100 RWF/TZS or €0.30 elsewhere by default; admins can edit the audited schedule.
+- [QTONE Live Game branding](qtone-live-game-branding.md) — public live-event features are branded “QTONE Live Game,” not by the streaming provider.
+- [QTONE preview and paid playback](qtone-paid-playback.md) — allow a three-minute per-session media preview, then require verified paid bundle access.
+- [QTONE open account onboarding](qtone-open-account-onboarding.md) — verified email accounts can create and edit profiles and publish without routine admin approval; moderation remains available.
+- [QTONE account switching](qtone-account-switching.md) — switching is limited to accounts verified on the same browser, using a protected device cookie rather than client-stored session tokens.
+- [Preview session cookies](preview-session-cookies.md) — preview can rewrite SameSite=Lax to None; custom sessions need server-side cross-origin protection.
+- [QTONE service suppliers](qtone-service-suppliers.md) — BeSoft handles customer/API mobile money; PlayPawa is admin-only; eFashe delivers Rwanda utilities.
+- [QTONE utility receipts](qtone-service-suppliers.md) — after confirmed payment and delivery, send the payer a protected PDF receipt link by SMS; keep SMS failure separate.
+- [Short utility checkout](utility-checkout-experience.md) — compact payment screens, clear Back/Cancel, and Complete with a direct Home action after delivery.
+- [QTONE browser verification](qtone-browser-verification.md) — check test-browser codec support; use VP8 WebM to verify real playback and repeat-view qualification.
+- [QTONE creator live listings](qtone-creator-live.md) — YouTube channel feeds can auto-detect verified live streams; Instagram's webhook is not a start/end signal, so keep it manual.
+- [QTONE creator-focused discovery](qtone-creator-feed-selection.md) — selecting a creator filters the paged feed to that creator; clearing selection restores the full feed, with live playback on creator profiles.
+- [Creator income reporting](creator-income-reporting.md) — prioritize views, balances and payout requests; distinguish qualified plays, available earnings and verified settled withdrawals.
+- [OpenAPI parameter naming](openapi-path-query-naming.md) — Orval path validators and query-input aliases can collide; resolve barrel exports without editing generated files.
+- [Artifact callback metadata](artifact-callbacks.md) — normalize id/dir and artifactId/artifactDir aliases before finding and presenting existing artifacts.
+- [QTONE messaging and creator cash-outs](qtone-messaging-payouts.md) — IZERE/Galaxy and BEPAY/Swiftcome routing, approved Galaxy HTTP, and payer-funded zero-fee cash-out rules.
+- [Monetix card access](monetix-card-access.md) — three-minute preview, then €0.50 card or 500 TZS BeSoft for 30 days; preserve legacy payments and safe recovery.
+- [Monetix monthly distributions](monetix-monthly-distributions.md) — 50% creators, 25% BESOFT, 25% DM; 30-day hold, monthly manual settlement and isolated country collections.
+- [Email sender branding](email-sender-branding.md) — QTONE mail must display QTONE; Monetix mail must display MONETIX, never Radio Hosting Portal.
+- [Monetix payment API](monetix-payment-api.md) — merchant collections are mobile money/cards; requested creator payout methods need separate provider authorization.
+- [Monetix admin OTP](monetix-admin-otp.md) — email-code login is allowed only after server-side verification against the Monetix admin email allowlist.
+- [Scorebat paid football](scorebat-paid-football.md) — user confirms a paid Scorebat plan and permission for paid playback; do not assume every Premier League match is included.
+- [Monetix colors](monetix-colors.md) — use dark green and white for Monetix; do not use chocolate or brown.
+- [QTONE colors](qtone-colors.md) — use chocolate backgrounds and white text for QTONE, independently of Monetix's green palette.
+- [Compact customer interface](interface-density.md) — short wording, little wasted space, centered sign-in; extra explanations under More or Details.
+- [Company payment policy](company-payment-policy.md) — preserve market-specific partners; QTONE airtime has a distinct cashback and company split with verified transfers.
+- [Owner browser approval](owner-browser-approval.md) — testing sessions may not support owner takeover; use real preview approval without forging authentication.
+- [Bundled server tests](bundled-server-tests.md) — temporary Node test bundles need production logging to avoid development transport resolution failures.
+- [Utility schema rollout](utility-schema-rollout.md) — do not accept a Drizzle prompt that truncates existing QTONE users to apply unrelated additive utility columns.
+- [QTONE guide video](qtone-guide-video.md) — three-minute member/creator tutorial; phone-readable instructions, including pending steps and financial disclaimers.
+- [QTONE cleanup isolation](qtone-cleanup-isolation.md) — QTONE resets must not touch Monetix accounts, financial records, or live radios.
+- [QTONE admin access and OTP controls](qtone-admin-access.md) — admins get free content access and manage OTP channels/copy without viewing codes or earning view rewards.
+- [Monetix WhatsApp onboarding](monetix-whatsapp-onboarding.md) — number intake and review do not mean activation or messaging; require verified Meta confirmation before marking a number active.
+- [QTONE WhatsApp OTP transport](qtone-whatsapp-via-monetix.md) — QTONE may send phone OTPs through Monetix’s approved sender; keep accounts, identities, and B&B systems separate.
+- [User action feedback](action-feedback.md) — show seven-second success messages and refresh affected views; never treat payment acceptance as settlement.
+- [Social browser scope](social-browser-scope.md) — preserve the PWA and use a native mobile browser handoff with honest web/provider limits.
+- [QTONE remote browser](qtone-remote-social-browser.md) — Use the existing Replit-hosted API with local Chromium on a Reserved VM, not a paid browser API or the shared radio VPS.
+- [X remote browsing restrictions](qtone-x-browser-restriction.md) — distinguish old provider-specific refusals from current self-hosted results; never promise unrestricted access.

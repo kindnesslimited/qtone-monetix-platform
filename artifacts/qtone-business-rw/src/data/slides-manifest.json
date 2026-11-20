@@ -1,0 +1,170 @@
+[
+  {
+    "id": "52a63c60-c6ba-4aa6-8efe-8b34d7741e6a",
+    "position": 1,
+    "filepath": "src/pages/slides/Cover.tsx",
+    "title": "Hangira mu Rwanda.",
+    "description": "Hangira mu Rwanda.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "2b6069ff-758b-429d-bb8e-3fd0f954ac41",
+    "position": 2,
+    "filepath": "src/pages/slides/RwandaModel.tsx",
+    "title": "Uburyo bwa QTONE mu Rwanda",
+    "description": "Uburyo bwa QTONE mu Rwanda",
+    "speakerNotes": ""
+  },
+  {
+    "id": "1434922a-a917-4a82-801c-c11949958d8e",
+    "position": 3,
+    "filepath": "src/pages/slides/Participants.tsx",
+    "title": "Abagenewe QTONE",
+    "description": "Abagenewe QTONE",
+    "speakerNotes": ""
+  },
+  {
+    "id": "22ece7c4-705d-4da7-913e-30bb860cec53",
+    "position": 4,
+    "filepath": "src/pages/slides/Channels.tsx",
+    "title": "Imbuga z’umuhanzi hamwe",
+    "description": "Imbuga z’umuhanzi hamwe",
+    "speakerNotes": ""
+  },
+  {
+    "id": "112fe91b-1d58-431a-8775-32e49d5d0554",
+    "position": 5,
+    "filepath": "src/pages/slides/CustomerJourney.tsx",
+    "title": "Urugendo rw’umukiriya",
+    "description": "Urugendo rw’umukiriya",
+    "speakerNotes": ""
+  },
+  {
+    "id": "9e382825-4a96-43bb-ab34-2860d4c7ed52",
+    "position": 6,
+    "filepath": "src/pages/slides/RewardPool.tsx",
+    "title": "Ikigega gishingiye kuri serivisi",
+    "description": "Ikigega gishingiye kuri serivisi",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8fffeb16-1017-4a65-b07a-40a3e5156989",
+    "position": 7,
+    "filepath": "src/pages/slides/FundingFlow.tsx",
+    "title": "Uko ikigega cyuzuzwa",
+    "description": "Uko ikigega cyuzuzwa",
+    "speakerNotes": ""
+  },
+  {
+    "id": "dc75150d-d1d5-4b2d-8a66-309b7744df35",
+    "position": 8,
+    "filepath": "src/pages/slides/SalesTargets.tsx",
+    "title": "Intego z’ubucuruzi n’ibihembo",
+    "description": "Intego z’ubucuruzi n’ibihembo",
+    "speakerNotes": ""
+  },
+  {
+    "id": "78061a94-88a4-4b85-816f-db74362a0f0c",
+    "position": 9,
+    "filepath": "src/pages/slides/AllocationFormula.tsx",
+    "title": "Uko ibihembo bibarwa",
+    "description": "Uko ibihembo bibarwa",
+    "speakerNotes": ""
+  },
+  {
+    "id": "f411c400-0d62-458c-93f9-1623178767cd",
+    "position": 10,
+    "filepath": "src/pages/slides/WorkedExample.tsx",
+    "title": "Urugero rw’amafaranga",
+    "description": "Urugero rw’amafaranga",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e8b340c4-18b2-4cc2-bb61-f25dcf44c720",
+    "position": 11,
+    "filepath": "src/pages/slides/Qualification.tsx",
+    "title": "Igenzura ryo kurebwa kwemewe",
+    "description": "Igenzura ryo kurebwa kwemewe",
+    "speakerNotes": ""
+  },
+  {
+    "id": "1bc88641-68f8-4cf7-9900-831af9f85132",
+    "position": 12,
+    "filepath": "src/pages/slides/ViewCounters.tsx",
+    "title": "Imibare yo kurebwa",
+    "description": "Imibare yo kurebwa",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e971dd11-f89d-4964-b949-f5c6a184d844",
+    "position": 13,
+    "filepath": "src/pages/slides/RepeatControls.tsx",
+    "title": "Kurinda ubunyangamugayo",
+    "description": "Kurinda ubunyangamugayo",
+    "speakerNotes": ""
+  },
+  {
+    "id": "ba373676-f3f9-49e4-95bc-c64d5bc5a731",
+    "position": 14,
+    "filepath": "src/pages/slides/CreatorStatement.tsx",
+    "title": "Raporo y’amafaranga y’umuhanzi",
+    "description": "Raporo y’amafaranga y’umuhanzi",
+    "speakerNotes": ""
+  },
+  {
+    "id": "b290efde-1c38-449d-a56a-9e34d183773d",
+    "position": 15,
+    "filepath": "src/pages/slides/Cashout.tsx",
+    "title": "Uko kubikuza bikorwa",
+    "description": "Uko kubikuza bikorwa",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8cc01b6d-46cb-411e-a043-3afb1cbf2706",
+    "position": 16,
+    "filepath": "src/pages/slides/Government.tsx",
+    "title": "Icyifuzo cy’ubufatanye na Leta",
+    "description": "Icyifuzo cy’ubufatanye na Leta",
+    "speakerNotes": ""
+  },
+  {
+    "id": "f0ab6e17-e8fd-4d94-b0e6-bcdcba20df7c",
+    "position": 17,
+    "filepath": "src/pages/slides/YouthPilot.tsx",
+    "title": "Igerageza ry’urubyiruko",
+    "description": "Igerageza ry’urubyiruko",
+    "speakerNotes": ""
+  },
+  {
+    "id": "b1f06104-a23d-42b3-b12a-b53a295dc5ea",
+    "position": 18,
+    "filepath": "src/pages/slides/CreatorProposition.tsx",
+    "title": "Amahirwe y’umuhanzi",
+    "description": "Amahirwe y’umuhanzi",
+    "speakerNotes": ""
+  },
+  {
+    "id": "6d843fc0-2300-4162-9b5a-2f4abe7dfb60",
+    "position": 19,
+    "filepath": "src/pages/slides/UtilityPartners.tsx",
+    "title": "Abafatanyabikorwa ba serivisi",
+    "description": "Abafatanyabikorwa ba serivisi",
+    "speakerNotes": ""
+  },
+  {
+    "id": "b24bf9df-6317-4abb-a58e-588d3c650a4c",
+    "position": 20,
+    "filepath": "src/pages/slides/Readiness.tsx",
+    "title": "Igenzura ryo gutangiza",
+    "description": "Igenzura ryo gutangiza",
+    "speakerNotes": ""
+  },
+  {
+    "id": "920511d2-dcf0-46a9-88c5-2d3bec176787",
+    "position": 21,
+    "filepath": "src/pages/slides/Close.tsx",
+    "title": "Intambwe ikurikira mu Rwanda",
+    "description": "Intambwe ikurikira mu Rwanda",
+    "speakerNotes": ""
+  }
+]

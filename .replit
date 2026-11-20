@@ -1,0 +1,81 @@
+modules = ["nodejs-24", "python-base-3.13", "postgresql-16"]
+
+[deployment]
+router = "application"
+deploymentTarget = "cloudrun"
+
+[deployment.postBuild]
+args = ["pnpm", "store", "prune"]
+env = { "CI" = "true" }
+
+[workflows]
+runButton = "Project"
+
+[agent]
+stack = "PNPM_WORKSPACE"
+expertMode = true
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+MONETIX_ADMIN_EMAILS = "bepayapp@gmail.com"
+QTONE_ADMIN_EMAILS = "bepayapp@gmail.com"
+FASTHUB_SMS_API_URL = "https://bulksms.fasthub.co.tz/api/sms/send"
+FASTHUB_SMS_SENDER_ID = "SpeedApp"
+MONETIX_PUBLIC_ORIGIN = "https://monetix.it"
+MONETIX_STRIPE_ACCOUNT_ID = "acct_1U6vBrGtsNUI6sgC"
+API_FOOTBALL_PROVIDER = "apisports"
+MONETIX_MOBILE_PASS_TZS = "500"
+MONETIX_EFM_ACCESS_EMAIL = "Geoffreyn2000@gmail.com"
+QTONE_SMS_SENDER_ID = "IZERE"
+QTONE_GALAXY_SMS_CONTRACT_ID = "772201"
+QTONE_SMS_HTTP_APPROVED = "true"
+QTONE_SWIFTCOME_BASE_URL = "https://swiftqom.io/api/dev"
+MONETIX_MOBILE_PASS_RWF = "1500"
+MONETIX_RW_COLLECTION_NUMBER = "250788312998"
+MONETIX_TZ_COLLECTION_NUMBER = "255743234753"
+MONETIX_WHATSAPP_APP_ID = "1618316750092201"
+MONETIX_WHATSAPP_OTP_TEMPLATE_LANGUAGE = "en_US"
+MONETIX_WHATSAPP_OTP_TEMPLATE_NAME = "monetix_login_code"
+MONETIX_WHATSAPP_PHONE_NUMBER_ID = "1346540658552904"
+MONETIX_WHATSAPP_WABA_ID = "733043549169146"
+RADIO_DIRECT_ORIGIN = "https://185.198.244.241"
+
+[nix]
+channel = "stable-25_05"
+packages = ["freetype", "glibcLocales", "gumbo", "harfbuzz", "jbig2dec", "lcms2", "libimagequant", "libjpeg", "libjpeg_turbo", "libtiff", "libwebp", "libxcrypt", "mupdf", "openjpeg", "swig", "tcl", "tk", "xcbuild", "zlib", "chromium", "ffmpeg"]
+
+[[ports]]
+localPort = 8080
+externalPort = 80
+
+[[ports]]
+localPort = 8081
+externalPort = 8081
+
+[[ports]]
+localPort = 19748
+externalPort = 3000
+
+[[ports]]
+localPort = 19760
+externalPort = 4200
+
+[[ports]]
+localPort = 23481
+externalPort = 3001
+
+[[ports]]
+localPort = 24314
+externalPort = 3002
+
+[[ports]]
+localPort = 26172
+externalPort = 5000
+
+[objectStorage]
+defaultBucketID = "replit-objstore-f41cced3-681b-41c6-adac-8d33659c9d6a"

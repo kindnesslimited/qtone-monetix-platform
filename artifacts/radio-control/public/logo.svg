@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="48" viewBox="0 0 192 48" fill="none">
+  <rect x="2" y="5" width="38" height="38" rx="12" fill="#DC9238"/>
+  <path d="M21 31.5a10.5 10.5 0 0 1 0-21M21 26a5 5 0 0 1 0-10" stroke="#253342" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="21" cy="21" r="2.4" fill="#253342"/>
+  <path d="M28.5 15.5a8 8 0 0 1 0 11" stroke="#253342" stroke-width="2.8" stroke-linecap="round"/>
+  <text x="51" y="31" fill="#253342" font-family="DM Sans,sans-serif" font-size="20" font-weight="700" letter-spacing="-1.1">radio<tspan fill="#77818A" font-weight="500">control</tspan></text>
+</svg>

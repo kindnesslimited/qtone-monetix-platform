@@ -1,0 +1,95 @@
+/* Keep sign-in readable inside the narrow, persistent workspace column. */
+.member-signin-page { width:100%; min-width:0; padding:12px; margin:0 auto; }
+.member-signin-page .member-signin-layout {
+  display:grid; grid-template-columns:minmax(0,1fr); justify-items:center;
+  align-content:center; min-height:min(480px,calc(100dvh - 190px));
+  width:100%; min-width:0; gap:0; padding:12px 0;
+}
+.member-signin-page :is(.auth-card,.pa-card) {
+  width:100%; max-width:380px; min-width:0; margin:0;
+  padding:22px; border-radius:14px; gap:12px; box-sizing:border-box;
+}
+.member-signin-page :is(h1,h2,.pa-title) { margin:4px 0 10px; font-size:24px; line-height:1.2; letter-spacing:-.03em; }
+.member-signin-page :is(.auth-card-intro,.pa-lead) { font-size:14px; line-height:1.4; margin:0 0 16px; }
+.member-signin-page :is(.pa-mark) { display:none; }
+.member-signin-page :is(input,button) { max-width:100%; }
+.member-signin-page input { font-size:16px; }
+.member-signin-page .auth-switch { margin-top:16px; padding-top:12px; font-size:12px; }
+.member-signin-page .auth-switch details { width:100%; text-align:center; }
+.member-signin-page .auth-switch summary { cursor:pointer; }
+.member-signin-page .auth-switch details[open] a { display:block; margin-top:10px; }
+@media (max-width:480px) {
+  .member-signin-page { padding:8px; }
+  .member-signin-page :is(.auth-card,.pa-card) { padding:18px; }
+  .member-signin-page :is(h1,h2,.pa-title) { font-size:22px; }
+}
+/* One permanent brand palette. Remote websites and uploaded media retain their own colors. */
+html[data-platform="qtone"] { --brand-surface:#3b2318; --brand-raised:#4a2e21; --brand-deep:#2a180f; --primary:20 52% 28%; --accent:20 52% 28%; }
+html[data-platform="monetix"] { --brand-surface:#0b3526; --brand-raised:#124936; --brand-deep:#082b20; --primary:150 78% 27%; --accent:150 78% 27%; }
+html[data-platform] {
+  --foreground:0 0% 100%; --card-foreground:0 0% 100%; --muted-foreground:0 0% 100%;
+  --primary-foreground:0 0% 100%; --accent-foreground:0 0% 100%;
+  --brand-line:#ffffff40; color-scheme:dark;
+}
+html[data-platform] .football-page,
+html[data-platform] .fb-dashboard {
+  --fb-paper:var(--brand-surface); --fb-card:var(--brand-raised);
+  --fb-soft:var(--brand-raised); --fb-deep:var(--brand-deep);
+  --fb-forest:var(--brand-deep); --fb-green:var(--brand-raised);
+  --fb-line:var(--brand-line); --fb-border:var(--brand-line);
+  --fb-ink:#fff; --fb-text:#fff; --fb-muted:#fff; --fb-mute:#fff; --fb-mint:#fff;
+}
+html[data-platform] :is(
+  .form-panel,.setup-panel,.payment-panel,.membership-card,.mobile-pass-option,
+  .event-discovery-card,.event-detail-actions,.event-host-card,.creator-event-row,
+  .football-page button,.football-page input,.football-page select,
+  .football-tabs,.football-search,.football-select,.football-notice,.football-state,
+  .football-live-filters,.football-card,.football-access,.football-updated,
+  .fb-view-tabs,.fb-match-search,.fb-top-leagues button,.fb-state,
+  .fb-fixture-row,.fb-table-panel,.fb-news-panel,.fb-news-mark,.fb-standings-group table,
+  .fb-standings-group tbody tr,.fb-date-control,.fb-league-select select,
+  .workspace-channel-host > .qtone-fullchannel,.preview-modal-backdrop,
+  .ut-card,.ut-alert,.ut-service,.fx-card,.fx-panel
+) {
+  background:var(--brand-raised) !important; color:#fff !important; border-color:var(--brand-line) !important;
+}
+html[data-platform] :is(
+  .button,.button-gold,.button-primary,.cl-formButtonPrimary,.header-cta,
+  .social-nav-item.active,.social-filter-tabs button.active,.creator-channel-pill.active,
+  .discover-channel-tabs button[aria-selected="true"],.fx-seg button.is-on,
+  .qtone-video-feed__empty-link,.football-tab[aria-current="page"],
+  .fb-region-switch button[aria-pressed="true"],.fb-view-tabs button[aria-selected="true"],
+  .fb-top-leagues button[aria-pressed="true"],.football-live-filter[aria-pressed="true"]
+) {
+  background:var(--brand-deep) !important; color:#fff !important; border-color:#ffffff88 !important;
+}
+html[data-platform] :is(.button,.button-gold,.social-nav-item,.creator-channel-pill,.football-page)
+  :is(span,strong,p,h1,h2,h3,h4,small,a,svg,td,th,label) { color:#fff !important; }
+html[data-platform] :is(input,select,textarea,option) {
+  background-color:var(--brand-deep) !important; color:#fff !important; border-color:var(--brand-line) !important;
+  color-scheme:dark;
+}
+html[data-platform] :is(input,textarea)::placeholder { color:#fff !important; opacity:.75; }
+html[data-platform] .football-page { gap:12px; padding-top:12px; }
+html[data-platform] .fb-dash-hero { padding:14px; gap:12px; background:var(--brand-deep) !important; }
+html[data-platform] .fb-dash-hero::after { display:none; }
+html[data-platform] .fb-dash-heading { align-items:center; flex-wrap:wrap; gap:10px; }
+html[data-platform] .fb-dash-heading h1 { font-size:24px; line-height:1.2; letter-spacing:-.02em; }
+html[data-platform] .fb-dash-controls { gap:8px; flex-wrap:wrap; }
+html[data-platform] .fb-state { padding:22px 14px; gap:8px; }
+html[data-platform] .fb-state h2 { font-size:17px; }
+.fb-provider-details { font-size:12px; }
+.fb-provider-details summary { cursor:pointer; width:max-content; padding:5px 0; }
+.fb-provider-details .fb-provider-notice { margin-top:6px; }
+@media(max-width:600px) {
+  html[data-platform] .fb-dash-heading { flex-direction:row; align-items:center; }
+  html[data-platform] .fb-dash-heading h1 { font-size:21px; }
+  html[data-platform] .fb-region-switch { width:auto; flex:1; justify-content:flex-end; }
+  html[data-platform] .fb-region-switch button { padding:7px 9px; font-size:12px; min-height:40px; }
+  html[data-platform] .fb-country-control { flex:1 1 140px; width:auto; min-width:0; }
+  html[data-platform] .fb-country-control input { width:100%; min-width:0; }
+  html[data-platform] .fb-top-leagues { display:flex; overflow-x:auto; padding-bottom:3px; }
+  html[data-platform] .fb-top-leagues button { flex:0 0 132px; min-height:48px; }
+  html[data-platform] .fb-view-tabs { width:100%; overflow-x:auto; }
+  html[data-platform] .fb-view-tabs button { flex:1; padding:0 9px; white-space:nowrap; }
+}

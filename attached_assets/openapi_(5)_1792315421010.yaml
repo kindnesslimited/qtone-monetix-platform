@@ -1,0 +1,579 @@
+openapi: 3.0.3
+info:
+  title: BeSoft Pay — Merchant API
+  description: |
+    Public API for merchants integrating payments into their applications.
+
+    **Authentication:** Every payment request requires `X-API-Key` and `X-API-Secret` headers.
+    Create keys in the merchant portal (`/credentials`) or via admin.
+
+    **Idempotency:** Use a unique `idempotency_key` per payment attempt.
+
+    **Webhooks:** Configure `webhook_url` on your merchant profile. BeSoft POSTs transaction updates to your server.
+  version: 1.0.0
+  contact:
+    name: BeSoft Pay Support
+servers:
+  - url: /api/v1
+    description: Current host (use this in Swagger Try it out)
+  - url: http://localhost:8080/api/v1
+    description: Local API only (direct backend on :8080)
+
+tags:
+  - name: Payments
+    description: Collect and disburse funds (API key required)
+  - name: Meta
+    description: API discovery (no auth)
+  - name: Health
+    description: Service health (no auth)
+
+paths:
+  /public:
+    get:
+      tags: [Meta]
+      summary: API catalog
+      description: Lists available public merchant endpoints (no auth).
+      responses:
+        '200':
+          description: API catalog
+
+  /public/providers:
+    get:
+      tags: [Meta]
+      summary: List providers and payment methods
+      description: |
+        Returns active payment providers and the `payment_method` codes to pass on debit/credit requests.
+        No authentication required — use this during integration to discover supported markets and method codes.
+
+        Example codes: `mtn_momo_collection`, `mtn_momo_disbursement`, `azam_pay_collection`, `azam_pay_disbursement`.
+      responses:
+        '200':
+          description: Provider catalog
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PublicProvider'
+
+  /public/payments/debit:
+    post:
+      tags: [Payments]
+      summary: Collect payment (debit)
+      security:
+        - ApiKeyAuth: []
+          ApiSecretAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DebitRequest'
+      responses:
+        '200':
+          description: Transaction created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /public/payments/transfer:
+    post:
+      tags: [Payments]
+      summary: Transfer (debit customer, credit merchant net of fee)
+      description: |
+        Same flow as debit-credit, but only a **debit** object is sent (like debit-credit without credit).
+        Credit uses the authenticated merchant's `payout_msisdn`, `charge_percent`, and a disbursement
+        `payment_method` derived from `debit.payment_method` (e.g. mtn_momo_collection → mtn_momo_disbursement).
+        Settlement runs automatically when the debit succeeds (callback or status poll).
+      security:
+        - ApiKeyAuth: []
+          ApiSecretAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferRequest'
+      responses:
+        '201':
+          description: Transfer debit initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferEnvelope'
+
+  /public/payments/debit-credit:
+    post:
+      tags: [Payments]
+      summary: Combined debit and multiple credits
+      description: |
+        Collects from `debit.payer_identifier`, then disburses to one or more `credits`
+        **only after the debit reaches `success`** (not while pending).
+
+        Each credit must include `amount`. The sum of all `credits[].amount` must equal
+        `debit.amount` minus the merchant's `charge_percent` **exactly**.
+        Maximum 20 credits per request.
+      security:
+        - ApiKeyAuth: []
+          ApiSecretAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DebitCreditRequest'
+            example:
+              idempotency_key: dc-001
+              debit:
+                amount: 10000
+                currency: RWF
+                payment_method: mtn_momo_collection
+                payer_identifier: "250788123456"
+                description: Collect for split payout
+                idempotency_key: dc-001-debit
+                country: RW
+              credits:
+                - amount: 5000
+                  currency: RWF
+                  payment_method: mtn_momo_disbursement
+                  payee_identifier: "250711111111"
+                  description: First recipient
+                  idempotency_key: dc-001-credit-1
+                  country: RW
+                - amount: 4850
+                  currency: RWF
+                  payment_method: mtn_momo_disbursement
+                  payee_identifier: "250722222222"
+                  description: Second recipient
+                  idempotency_key: dc-001-credit-2
+                  country: RW
+      responses:
+        '201':
+          description: Debit created; credits settle after debit success
+        '400':
+          description: Validation error (e.g. credit amounts do not sum exactly to available net)
+
+  /public/payments/history:
+    get:
+      tags: [Payments]
+      summary: List transactions
+      security:
+        - ApiKeyAuth: []
+          ApiSecretAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, processing, success, failed, reversed, expired]
+        - name: transaction_type
+          in: query
+          schema:
+            type: string
+            enum: [debit, credit]
+      responses:
+        '200':
+          description: Paginated transaction list
+
+  /public/payments/{transaction_id}:
+    get:
+      tags: [Payments]
+      summary: Get transaction
+      security:
+        - ApiKeyAuth: []
+          ApiSecretAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TransactionId'
+      responses:
+        '200':
+          description: Transaction details
+
+  /public/payments/{transaction_id}/status:
+    get:
+      tags: [Payments]
+      summary: Get transaction status
+      security:
+        - ApiKeyAuth: []
+          ApiSecretAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TransactionId'
+      responses:
+        '200':
+          description: Status response
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+    ApiSecretAuth:
+      type: apiKey
+      in: header
+      name: X-API-Secret
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: page_size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    TransactionId:
+      name: transaction_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    DebitRequest:
+      type: object
+      required: [amount, payment_method, payer_identifier, idempotency_key]
+      properties:
+        amount:
+          type: number
+          format: double
+          example: 1000
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          description: Optional for MTN MoMo — defaults to RWF
+          example: RWF
+        payment_method:
+          type: string
+          example: mtn_momo_collection
+        payer_identifier:
+          type: string
+          description: Customer MSISDN (with country code, no +)
+          example: "250788123456"
+        description:
+          type: string
+        idempotency_key:
+          type: string
+        country:
+          type: string
+          minLength: 2
+          maxLength: 2
+          description: Optional for MTN MoMo — defaults to RW (Rwanda)
+          example: RW
+        metadata:
+          type: object
+          additionalProperties: true
+
+    CreditRequest:
+      type: object
+      required: [amount, payment_method, payee_identifier, idempotency_key]
+      properties:
+        amount:
+          type: number
+          format: double
+          example: 50
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          description: Optional for MTN MoMo — defaults to RWF
+          example: RWF
+        payment_method:
+          type: string
+          example: mtn_momo_disbursement
+        payee_identifier:
+          type: string
+          description: Recipient MSISDN (with country code, no +)
+          example: "250788318067"
+        description:
+          type: string
+          example: Payout to merchant
+        idempotency_key:
+          type: string
+          example: credit-001
+        country:
+          type: string
+          minLength: 2
+          maxLength: 2
+          description: Optional for MTN MoMo — defaults to RW (Rwanda)
+          example: RW
+        metadata:
+          type: object
+          additionalProperties: true
+
+    DebitCreditRequest:
+      type: object
+      required: [debit, credits, idempotency_key]
+      description: |
+        Sum of `credits[].amount` must equal `debit.amount` minus merchant `charge_percent` exactly.
+        Example assumes the default 1.5% charge: 10000 − 150 = 9850 (5000 + 4850).
+        Adjust credit amounts to match your merchant's actual charge percent.
+      properties:
+        debit:
+          $ref: '#/components/schemas/DebitRequest'
+        credits:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/DebitCreditCreditRequest'
+        idempotency_key:
+          type: string
+          example: dc-001
+      example:
+        idempotency_key: dc-001
+        debit:
+          amount: 10000
+          currency: RWF
+          payment_method: mtn_momo_collection
+          payer_identifier: "250788123456"
+          description: Collect for split payout
+          idempotency_key: dc-001-debit
+          country: RW
+        credits:
+          - amount: 5000
+            currency: RWF
+            payment_method: mtn_momo_disbursement
+            payee_identifier: "250711111111"
+            description: First recipient
+            idempotency_key: dc-001-credit-1
+            country: RW
+          - amount: 4850
+            currency: RWF
+            payment_method: mtn_momo_disbursement
+            payee_identifier: "250722222222"
+            description: Second recipient
+            idempotency_key: dc-001-credit-2
+            country: RW
+
+    DebitCreditCreditRequest:
+      type: object
+      required: [amount, payment_method, payee_identifier, idempotency_key]
+      description: |
+        One credit leg. Sum of all credit amounts must equal debit amount minus merchant charges exactly.
+        Credits are sent only after the debit succeeds.
+      properties:
+        amount:
+          type: number
+          format: double
+          exclusiveMinimum: 0
+          example: 5000
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          description: Optional — defaults to debit currency
+          example: RWF
+        payment_method:
+          type: string
+          example: mtn_momo_disbursement
+        payee_identifier:
+          type: string
+          description: Recipient MSISDN (with country code, no +)
+          example: "250711111111"
+        description:
+          type: string
+          example: First recipient
+        idempotency_key:
+          type: string
+          example: dc-001-credit-1
+        country:
+          type: string
+          minLength: 2
+          maxLength: 2
+          description: Optional — defaults to debit country
+          example: RW
+        metadata:
+          type: object
+          additionalProperties: true
+
+    TransferDebitRequest:
+      type: object
+      required: [amount, payment_method, payer_identifier]
+      properties:
+        amount:
+          type: number
+        currency:
+          type: string
+          description: Optional for MTN MoMo — defaults to RWF
+          example: RWF
+        payment_method:
+          type: string
+          example: mtn_momo_collection
+        payer_identifier:
+          type: string
+        description:
+          type: string
+        country:
+          type: string
+          description: Optional for MTN MoMo — defaults to RW
+          example: RW
+        metadata:
+          type: object
+
+    TransferRequest:
+      type: object
+      required: [debit, idempotency_key]
+      properties:
+        debit:
+          $ref: '#/components/schemas/TransferDebitRequest'
+        idempotency_key:
+          type: string
+          description: Idempotency key for the whole transfer (debit leg)
+
+    TransferEnvelope:
+      type: object
+      properties:
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            debit:
+              $ref: '#/components/schemas/Transaction'
+            merchant:
+              type: object
+              properties:
+                payout_msisdn:
+                  type: string
+                charge_percent:
+                  type: number
+                credit_payment_method:
+                  type: string
+                  example: mtn_momo_disbursement
+            gross_amount:
+              type: number
+            charge_percent:
+              type: number
+            fee_amount:
+              type: number
+            net_amount:
+              type: number
+            settlement_status:
+              type: string
+              example: pending
+
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        external_id:
+          type: string
+        transaction_type:
+          type: string
+        status:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        payment_method:
+          type: string
+        provider_ref:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    TransactionEnvelope:
+      type: object
+      properties:
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Transaction'
+
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+
+    PublicProvider:
+      type: object
+      properties:
+        code:
+          type: string
+          example: azam_pay
+        name:
+          type: string
+          example: Azam Pay
+        type:
+          type: string
+          example: mobile_money
+        description:
+          type: string
+        payment_methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicPaymentMethod'
+
+    PublicPaymentMethod:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Value for the `payment_method` field on API requests
+          example: azam_pay_collection
+        name:
+          type: string
+          example: Azam Pay Collection
+        method_type:
+          type: string
+          example: mobile_money
+        pair:
+          type: string
+          description: Matching disbursement method for collection codes (transfer/debit-credit)
+          example: azam_pay_disbursement
+        routing:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicRouting'
+
+    PublicRouting:
+      type: object
+      properties:
+        country:
+          type: string
+          example: TZ
+        currency:
+          type: string
+          example: TZS
+        transaction_type:
+          type: string
+          enum: [debit, credit]
+        apis:
+          type: array
+          items:
+            type: string
+          example: [debit, transfer, debit-credit]
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid API credentials
+    RateLimited:
+      description: Too many requests (100/min per merchant)

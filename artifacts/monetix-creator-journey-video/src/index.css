@@ -1,0 +1,196 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+:root {
+  --color-primary: #c8f0d6;
+  --color-secondary: #bcae9d;
+  --color-accent: #3fbf7f;
+  --color-bg-light: #fcfaf5;
+  --color-bg-dark: #0a2a1f;
+  --color-bg-muted: #123d2e;
+  --color-text-primary: #fffaf0;
+  --color-text-secondary: #d4c6b2;
+  --color-text-muted: #a58f7d;
+  --color-text-inverse: #0a2a1f;
+  --color-success: #c9d3ac;
+  --color-warning: #e4b965;
+  --color-error: #d38a7d;
+  --font-display: 'DM Sans', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'DM Sans', sans-serif;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-secondary: var(--color-secondary);
+  --color-accent: var(--color-accent);
+  --color-bg-light: var(--color-bg-light);
+  --color-bg-dark: var(--color-bg-dark);
+  --color-bg-muted: var(--color-bg-muted);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  --color-text-inverse: var(--color-text-inverse);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-error: var(--color-error);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+}
+
+body {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  background: #0a2a1f;
+}
+
+* { box-sizing: border-box; }
+
+.film-root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  color: var(--color-text-primary);
+  background: var(--color-bg-dark);
+  font-family: var(--font-body);
+}
+
+.film-root::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  opacity: .08;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
+}
+
+.shot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0a2a1f;
+}
+
+.shot--wine { background: #0c3c2d; }
+.shot--deep { background: #07211a; }
+.shot--plum { background: #0b3326; }
+
+.kicker {
+  margin: 0;
+  color: #9fe0b8;
+  font-size: 1.9vmin;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.headline {
+  margin: 0;
+  max-width: 65vw;
+  color: #fffaf0;
+  font-size: 8.4vmin;
+  font-weight: 700;
+  letter-spacing: -.065em;
+  line-height: .98;
+}
+
+.subline {
+  margin: 0;
+  color: #dfd3c2;
+  font-size: 3.15vmin;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.micro {
+  color: #c5b39f;
+  font-size: 1.9vmin;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.gold { color: #9fe0b8; }
+
+.ui-card {
+  border: 1px solid rgba(255, 239, 210, .2);
+  background: linear-gradient(150deg, rgba(85, 39, 33, .94), rgba(47, 19, 18, .96));
+  box-shadow: 0 2.6vmin 8vmin rgba(10, 4, 3, .35);
+  border-radius: 2.2vmin;
+}
+
+.tiny-label {
+  color: #cdbca8;
+  font-size: 1.7vmin;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.outline-word {
+  -webkit-text-stroke: .18vmin rgba(243, 219, 169, .5);
+  color: transparent;
+}
+
+.gold-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(226, 194, 125, .9), transparent);
+}
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: .7vmin;
+  padding: .75vmin 1.15vmin;
+  color: #f9e8c2;
+  border: 1px solid rgba(239, 212, 156, .38);
+  border-radius: 99px;
+  background: rgba(228, 194, 126, .08);
+  font-size: 1.8vmin;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+
+.film-control-sensor button { font: inherit; }
+
+.video-media-frame {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+.video-media-frame > :is(img, video) {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  width: 100%;
+}
+
+.video-media-frame[data-media-fit='contain'] > :is(img, video) {
+  object-fit: contain;
+}
+
+.video-media-frame[data-media-position='top'] > :is(img, video) {
+  object-position: top;
+}
+
+.video-media-frame[data-media-position='right'] > :is(img, video) {
+  object-position: right;
+}
+
+.video-media-frame[data-media-position='bottom'] > :is(img, video) {
+  object-position: bottom;
+}
+
+.video-media-frame[data-media-position='left'] > :is(img, video) {
+  object-position: left;
+}

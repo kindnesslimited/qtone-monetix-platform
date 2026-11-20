@@ -1,0 +1,28 @@
+kind = "slides"
+previewPath = "/qtone-business-rw/"
+title = "QTONE — Ubukungu bw’abahanzi mu Rwanda"
+description = "Kinyarwanda edition of the QTONE Rwanda creator economy presentation for SIGA ART RWANDA LTD, preserving the utility-funded 2% reward model and qualified-view rules."
+version = "1.0.0"
+id = "artifacts/qtone-business-rw"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/qtone-business-rw/" ]
+localPort = 19748
+
+[services.development]
+run = "pnpm --filter @workspace/qtone-business-rw run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/qtone-business-rw", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/qtone-business-rw/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19748"
+BASE_PATH = "/qtone-business-rw/"

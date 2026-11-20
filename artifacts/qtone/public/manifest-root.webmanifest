@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "QTONE",
+  "short_name": "QTONE",
+  "description": "Watch, create and connect with creators on QTONE.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf7f0",
+  "theme_color": "#32101c",
+  "categories": ["social", "entertainment"],
+  "icons": [
+    { "src": "/qtone/pwa-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/qtone/pwa-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

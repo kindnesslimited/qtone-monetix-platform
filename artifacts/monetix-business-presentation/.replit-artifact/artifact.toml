@@ -1,0 +1,28 @@
+kind = "slides"
+previewPath = "/monetix-business-presentation/"
+title = "Monetix — Business Overview"
+description = "A customer and creator presentation adapted from the supplied six-section Monetix business overview, with genuine Monetix product screenshots and dark-green-and-white branding."
+version = "1.0.0"
+id = "artifacts/monetix-business-presentation"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/monetix-business-presentation/" ]
+localPort = 26172
+
+[services.development]
+run = "pnpm --filter @workspace/monetix-business-presentation run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/monetix-business-presentation", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/monetix-business-presentation/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "26172"
+BASE_PATH = "/monetix-business-presentation/"

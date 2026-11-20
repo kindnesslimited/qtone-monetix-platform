@@ -1,0 +1,28 @@
+kind = "slides"
+previewPath = "/qtone-business-presentation/"
+title = "QTONE — Rwanda Creator Economy"
+description = "QTONE business overview for SIGA ART RWANDA LTD: utility-funded creator rewards in Rwanda, the 2% pool, monthly RWF sales targets, qualified-view allocation and youth opportunities. Adapted from the existing business presentation."
+version = "1.0.0"
+id = "artifacts/qtone-business-presentation"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/qtone-business-presentation/" ]
+localPort = 24314
+
+[services.development]
+run = "pnpm --filter @workspace/qtone-business-presentation run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/qtone-business-presentation", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/qtone-business-presentation/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24314"
+BASE_PATH = "/qtone-business-presentation/"

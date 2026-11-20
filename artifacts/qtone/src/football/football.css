@@ -1,0 +1,554 @@
+.football-page {
+  --fb-ink: hsl(var(--foreground));
+  --fb-deep: #501c2c;
+  --fb-acc: #8b6630;
+  --fb-soft: hsl(var(--card));
+  --fb-line: hsl(var(--border));
+  --fb-mute: hsl(var(--muted-foreground));
+  --fb-on: #ffffff;
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  padding: 28px 0 64px;
+  color: var(--fb-ink);
+  animation: football-rise .38s ease-out both;
+}
+.football-page[data-brand="monetix"] {
+  --fb-ink: #0b3526;
+  --fb-deep: #0b3526;
+  --fb-acc: #176b48;
+  --fb-soft: #ffffff;
+  --fb-line: #b9d4c5;
+  --fb-mute: #355f4c;
+  --fb-on: #ffffff;
+}
+@keyframes football-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.football-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.football-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid var(--fb-deep);
+  border-radius: 18px;
+  background: var(--fb-deep);
+  color: var(--fb-on);
+}
+.football-hero-copy { min-width: 0; }
+.football-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.football-hero h1 { margin: 13px 0 10px; max-width: 850px; font: 750 clamp(32px, 5.5vw, 58px)/1.02 var(--app-font-sans); letter-spacing: -.05em; }
+.football-hero h1 em { color: #c4e4d1; font-style: normal; }
+html[data-platform="monetix"] .football-page .football-hero h1 em { color: #e3f1e8 !important; }
+html[data-platform="monetix"].dark .football-page .football-hero h1 em { color: #ffffff !important; }
+.football-hero p { max-width: 560px; margin: 0; color: #e3f1e8; font-size: 14px; line-height: 1.65; }
+.football-hero-day { display: grid; flex: none; gap: 5px; justify-items: end; text-align: right; }
+.football-hero-day span { color: #d3e9dc; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.football-hero-day strong { font-size: 20px; letter-spacing: -.02em; }
+.football-tabs { display: flex; min-width: 0; gap: 6px; overflow-x: auto; padding: 4px; border: 1px solid var(--fb-line); border-radius: 13px; background: var(--fb-soft); scrollbar-width: thin; }
+.football-tab { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--fb-ink); font: 700 13px var(--app-font-sans); cursor: pointer; transition: transform .15s, background-color .15s; }
+.football-tab:hover { transform: translateY(-1px); background: #edf6f0; }
+.football-tab:focus-visible,.football-page :is(button,input,select):focus-visible { outline: 3px solid #3a966b; outline-offset: 2px; }
+.football-tab[aria-current="page"] { background: var(--fb-deep); color: var(--fb-on); }
+.football-tab-epl { margin-left: auto; border-color: var(--fb-acc); color: var(--fb-deep); }
+.football-tab-epl[aria-pressed="true"] { background: var(--fb-acc); color: var(--fb-on); }
+.football-live-filters { display: grid; gap: 10px; min-width: 0; padding: 14px; border: 1px solid var(--fb-line); border-radius: 13px; background: var(--fb-soft); }
+.football-live-filters-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.football-live-filters-heading strong { color: var(--fb-ink); font-size: 13px; font-weight: 750; }
+.football-live-filters-heading span { color: var(--fb-mute); font-size: 12px; }
+.football-live-filter-buttons { display: flex; min-width: 0; flex-wrap: wrap; gap: 7px; }
+.football-live-filter { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 1px solid var(--fb-line); border-radius: 9px; background: var(--fb-soft); color: var(--fb-ink); font: 700 12px var(--app-font-sans); cursor: pointer; transition: transform .15s, background-color .15s; }
+.football-live-filter:hover { transform: translateY(-1px); background: #edf6f0; }
+.football-live-filter[aria-pressed="true"] { border-color: var(--fb-deep); background: var(--fb-deep); color: var(--fb-on); }
+.football-live-filter-count { display: inline-grid; flex: none; min-width: 24px; min-height: 21px; place-items: center; padding: 2px 5px; border-radius: 999px; background: #e4f0e8; color: var(--fb-deep) !important; font: 800 11px/1 var(--app-font-sans); text-align: center; }
+.football-live-filter[aria-pressed="true"] .football-live-filter-count { background: #ffffff; color: var(--fb-deep) !important; }
+.football-picker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 9px; align-items: center; min-width: 0; }
+.football-search { display: flex; min-width: 0; height: 46px; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid var(--fb-line); border-radius: 10px; background: var(--fb-soft); color: var(--fb-mute); }
+.football-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--fb-ink); font: 600 14px var(--app-font-sans); }
+.football-search input::placeholder { color: #547563; opacity: 1; }
+.football-select select,.football-date input { width: 100%; min-width: 0; height: 46px; padding: 0 11px; border: 1px solid var(--fb-line); border-radius: 10px; background: var(--fb-soft); color: var(--fb-ink); font: 650 14px var(--app-font-sans); color-scheme: light; }
+.football-picker-meta { justify-self: end; color: var(--fb-mute); font-size: 12px; }
+.football-controls { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 12px; }
+.football-stepper { display: flex; align-items: center; gap: 7px; }
+.football-icon-btn,.football-btn,.football-chip,.football-close { min-width: 44px; min-height: 44px; border: 1px solid var(--fb-line); border-radius: 10px; background: var(--fb-soft); color: var(--fb-ink); cursor: pointer; transition: transform .15s, background-color .15s; }
+.football-icon-btn { display: grid; place-items: center; }
+.football-icon-btn:hover:not(:disabled),.football-chip:hover,.football-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.football-icon-btn:disabled,.football-btn:disabled { opacity: .48; cursor: not-allowed; }
+.football-date input { width: 164px; }
+.football-chips { display: flex; max-width: 100%; min-width: 0; gap: 8px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: thin; }
+.football-chip { display: grid; flex: none; gap: 2px; padding: 5px 12px; text-align: center; }
+.football-chip span { color: var(--fb-mute); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.football-chip strong { font-size: 13px; }
+.football-chip[aria-pressed="true"] { border-color: var(--fb-deep); background: var(--fb-deep); color: var(--fb-on); }
+.football-chip[aria-pressed="true"] span { color: #d4eadc; }
+.football-notice { display: flex; align-items: flex-start; gap: 9px; margin: 0; padding: 11px 13px; border: 1px solid var(--fb-line); border-left: 4px solid var(--fb-acc); border-radius: 0 9px 9px 0; background: var(--fb-soft); color: var(--fb-mute); font-size: 12px; line-height: 1.55; }
+.football-notice svg { flex: none; margin-top: 2px; color: var(--fb-deep); }
+.football-access { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 15px; border: 1px solid var(--fb-line); border-radius: 12px; background: var(--fb-soft); color: var(--fb-ink); }
+.football-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr)); gap: 16px; min-width: 0; }
+.football-card { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid var(--fb-line); border-radius: 14px; background: var(--fb-soft); box-shadow: 0 5px 18px #0b35260d; transition: transform .18s; }
+.football-card:hover { transform: translateY(-2px); }
+.football-card.is-open { grid-column: 1 / -1; }
+@media (min-width: 900px) { .football-card.is-open { flex-direction: row; } .football-card.is-open .football-player { flex: 1.8; } .football-card.is-open .football-card-body { flex: 1; } }
+.football-thumb { position: relative; aspect-ratio: 16 / 9; background: var(--fb-deep); }
+.football-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.football-badges { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.football-badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border: 1px solid #ffffff70; border-radius: 999px; background: var(--fb-deep); color: var(--fb-on); font-size: 10px; font-weight: 750; }
+.football-badge-replay { background: #ffffff; color: var(--fb-deep); }
+.football-comp { position: absolute; right: 10px; bottom: 10px; left: 10px; width: max-content; max-width: calc(100% - 20px); overflow: hidden; padding: 5px 10px; border-radius: 999px; background: var(--fb-deep); color: var(--fb-on); font-size: 10px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.football-player { position: relative; min-width: 0; background: var(--fb-deep); }
+.football-player iframe { display: block; width: 100%; min-height: 200px; aspect-ratio: 16 / 9; border: 0; }
+.football-close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; border-color: #ffffff70; background: var(--fb-deep); color: var(--fb-on); }
+.football-card-body { display: grid; min-width: 0; align-content: start; gap: 9px; padding: 15px 16px 16px; }
+.football-card-body h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; font: 750 17px/1.3 var(--app-font-sans); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.football-card-body h3 i { color: var(--fb-mute); font-size: 11px; font-style: normal; font-weight: 650; }
+.football-meta { display: flex; align-items: center; gap: 5px; margin: 0; color: var(--fb-mute); font-size: 12px; }
+.football-videos { display: flex; flex-wrap: wrap; gap: 7px; }
+.football-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 15px; border-color: var(--fb-deep); background: var(--fb-deep); color: var(--fb-on); font-size: 13px; font-weight: 750; }
+.football-btn-sm { max-width: 100%; min-height: 42px; font-size: 12px; }
+.football-btn-sm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.football-btn[aria-pressed="true"] { border-color: var(--fb-acc); background: var(--fb-acc); }
+.football-btn-ghost { border-color: var(--fb-line); background: var(--fb-soft); color: var(--fb-ink); }
+.football-state { display: grid; justify-items: center; gap: 11px; padding: 44px 20px; border: 1px dashed var(--fb-line); border-radius: 15px; background: var(--fb-soft); color: var(--fb-mute); text-align: center; }
+.football-state > svg { color: var(--fb-deep); }
+.football-state h2 { margin: 0; color: var(--fb-ink); font: 750 20px var(--app-font-sans); }
+.football-state p { max-width: 440px; margin: 0; font-size: 13px; line-height: 1.6; }
+.football-skel { overflow: hidden; padding-bottom: 14px; border: 1px solid var(--fb-line); border-radius: 14px; background: var(--fb-soft); }
+.football-skel div { aspect-ratio: 16 / 9; background: #dcebe2; }
+.football-skel span { display: block; width: 70%; height: 12px; margin: 12px 14px 0; border-radius: 6px; background: #dcebe2; }
+.football-skel div,.football-skel span { animation: football-pulse 1.25s ease-in-out infinite; }
+@keyframes football-pulse { 50% { opacity: .48; } }
+.football-attrib { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 14px; border-top: 1px solid var(--fb-line); color: var(--fb-mute); font-size: 11px; }
+.football-attrib span { display: inline-flex; align-items: center; gap: 5px; }
+.football-attrib strong { color: var(--fb-deep); }
+.football-updated { display: grid; gap: 10px; min-width: 0; padding: 16px; border: 1px solid var(--fb-line); border-radius: 14px; background: var(--fb-soft); }
+.football-updated-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.football-updated-head h2 { margin: 0; font: 750 16px var(--app-font-sans); }
+.football-seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.football-seg button { min-height: 38px; padding: 0 10px; border: 1px solid var(--fb-line); border-radius: 8px; background: var(--fb-soft); color: var(--fb-ink); font-size: 12px; font-weight: 700; cursor: pointer; }
+.football-seg button[aria-pressed="true"] { border-color: var(--fb-deep); background: var(--fb-deep); color: var(--fb-on); }
+.football-updated-list { display: grid; max-height: 300px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 6px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.football-updated-list button { display: grid; width: 100%; min-height: 46px; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 8px; padding: 6px 10px; border: 1px solid var(--fb-line); border-radius: 9px; background: var(--fb-soft); color: var(--fb-ink); text-align: left; cursor: pointer; }
+.football-updated-list button:hover { border-color: var(--fb-acc); }
+.football-updated-list span { overflow: hidden; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.football-updated-list time { grid-column: 2; color: var(--fb-mute); font-size: 10px; }
+.football-updated-msg,.football-updated-foot { margin: 0; color: var(--fb-mute); font-size: 12px; }
+.football-link { justify-self: start; padding: 6px 0; border: 0; background: transparent; color: var(--fb-deep); font-size: 12px; font-weight: 750; text-decoration: underline; cursor: pointer; }
+@media (max-width: 640px) {
+  .football-page { gap: 15px; padding: 16px 0 42px; }
+  .football-hero { flex-direction: column; align-items: flex-start; gap: 20px; padding: 21px; }
+  .football-hero-day { justify-items: start; text-align: left; }
+  .football-tabs { margin: 0 -2px; }
+  .football-tab { padding: 0 12px; }
+  .football-live-filters { padding: 12px; }
+  .football-live-filter-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .football-live-filter { justify-content: space-between; padding: 0 10px; text-align: left; }
+  .football-live-filter:first-child { grid-column: 1 / -1; }
+  .football-picker { grid-template-columns: 1fr; }
+  .football-picker-meta { justify-self: start; }
+  .football-stepper { width: 100%; }
+  .football-date { flex: 1; min-width: 0; }
+  .football-date input { width: 100%; }
+}
+@media (max-width: 360px) { .football-hero { padding: 17px; } .football-tab { padding: 0 10px; font-size: 12px; } .football-card-body { padding: 12px; } }
+@media (prefers-reduced-motion: reduce) { .football-page,.football-skel div,.football-skel span { animation: none; } .football-card,.football-tab,.football-icon-btn,.football-btn,.football-chip { transition: none; } }
+
+/* Provider-backed international scoreboard */
+.fb-dashboard {
+  --fb-paper: #f2f7f3;
+  --fb-card: #fff;
+  --fb-border: #d6e3d9;
+  --fb-text: #18392b;
+  --fb-muted: #668071;
+  --fb-forest: #123c2c;
+  --fb-green: #216d4a;
+  --fb-mint: #c4e2cf;
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+  padding: 0 0 22px;
+  color: var(--fb-text);
+}
+.fb-dash-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+  padding: clamp(20px, 3.5vw, 34px);
+  border: 1px solid #244e3b;
+  border-radius: 18px;
+  background: var(--fb-forest);
+  color: #f5fbf6;
+  isolation: isolate;
+}
+.fb-dash-hero::after {
+  position: absolute;
+  z-index: -1;
+  top: -110px;
+  right: -65px;
+  width: min(45vw, 420px);
+  height: min(45vw, 420px);
+  border: 1px solid #ffffff18;
+  border-radius: 50%;
+  box-shadow: 0 0 0 32px #ffffff08, 0 0 0 74px #ffffff06;
+  content: "";
+}
+.fb-dash-topline,.fb-dash-heading,.fb-dash-controls,.fb-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fb-live-mark,.fb-dash-date,.fb-section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.fb-live-mark {
+  color: var(--fb-mint);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .16em;
+}
+.fb-dash-date { color: #d5e8db; font-size: 12px; }
+.fb-dash-heading { align-items: flex-end; }
+.fb-eyebrow {
+  margin: 0 0 7px;
+  color: #6f957f;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.fb-dash-hero .fb-eyebrow { color: #b6d0bf; }
+.fb-dash-heading h1 {
+  margin: 0;
+  color: #f7fbf8;
+  font: 750 clamp(30px, 5vw, 53px)/.98 var(--app-font-sans);
+  letter-spacing: -.055em;
+}
+.fb-dash-heading h1 em { color: var(--fb-mint); font-style: normal; }
+.fb-dash-subtitle { margin: 11px 0 0; color: #c4d9cc; font-size: 13px; line-height: 1.55; }
+.fb-region-switch {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #ffffff35;
+  border-radius: 11px;
+  background: #ffffff0c;
+}
+.fb-region-switch button {
+  min-height: 38px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #d5e8db;
+  font: 700 12px var(--app-font-sans);
+  cursor: pointer;
+}
+.fb-region-switch button[aria-pressed="true"] { background: #f4f8f4; color: var(--fb-forest); }
+.fb-dash-controls { justify-content: flex-start; flex-wrap: wrap; }
+.fb-country-state { color: #c4d9cc; font-size: 10px; }
+.fb-country-retry { min-height: 38px; padding: 0 10px; border: 1px solid #ffffff42; border-radius: 8px; background: #ffffff0c; color: #f5fbf6; font: 650 11px var(--app-font-sans); cursor: pointer; }
+.fb-country-control,.fb-date-control {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid #ffffff42;
+  border-radius: 9px;
+  background: #ffffff0c;
+  color: #d5e8db;
+}
+.fb-country-control select,.fb-date-control input {
+  max-width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f5fbf6;
+  font: 650 13px var(--app-font-sans);
+}
+.fb-country-control select { width: min(220px, 53vw); }
+.fb-country-control option { background: #fff; color: var(--fb-text); }
+.fb-date-control { gap: 5px; padding: 0 5px; }
+.fb-date-control button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #f5fbf6;
+  cursor: pointer;
+}
+.fb-date-control button:hover { background: #ffffff1a; }
+.fb-date-control input { width: 142px; color-scheme: dark; }
+.fb-dash-nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.fb-view-tabs {
+  display: flex;
+  min-width: 0;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 4px;
+  border: 1px solid var(--fb-border);
+  border-radius: 11px;
+  background: var(--fb-card);
+  scrollbar-width: thin;
+}
+.fb-view-tabs button {
+  display: inline-flex;
+  flex: none;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #5d7768;
+  font: 750 12px var(--app-font-sans);
+  cursor: pointer;
+}
+.fb-view-tabs button[aria-selected="true"] { background: var(--fb-forest); color: #fff; }
+.fb-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #c4e2cf; }
+.fb-view-tabs button[aria-selected="true"] .fb-live-dot { box-shadow: 0 0 0 3px #c4e2cf30; }
+.fb-match-count { flex: none; color: var(--fb-muted); font: 700 11px var(--app-font-sans); }
+.fb-provider-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #d8e6dc;
+  border-left: 3px solid #448263;
+  border-radius: 0 8px 8px 0;
+  background: #f4f8f4;
+  color: #557160;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.fb-provider-notice svg { flex: none; margin-top: 1px; }
+.fb-partial-notice { border-left-color: #4e805d; }
+.fb-fixture-list { display: grid; gap: 8px; min-width: 0; }
+.fb-fixture-row {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(135px, .8fr) minmax(0, 1.7fr) minmax(95px, .65fr);
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border: 1px solid var(--fb-border);
+  border-radius: 12px;
+  background: var(--fb-card);
+  transition: transform .16s ease, border-color .16s ease;
+}
+.fb-fixture-row:hover { transform: translateY(-1px); border-color: #a9c5b2; }
+.fb-fixture-league { display: flex; min-width: 0; align-items: center; gap: 7px; color: #2a503d; font-size: 11px; font-weight: 750; }
+.fb-fixture-league img { width: 21px; height: 21px; flex: none; object-fit: contain; }
+.fb-fixture-league span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-fixture-league i { display: block; flex: none; color: #83988b; font-size: 10px; font-style: normal; font-weight: 550; }
+.fb-fixture-match { display: grid; grid-template-columns: minmax(0,1fr) 55px minmax(0,1fr); align-items: center; gap: 9px; }
+.fb-club { display: flex; min-width: 0; align-items: center; gap: 8px; color: #597364; font-size: 13px; font-weight: 650; }
+.fb-club span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-club img { width: 25px; height: 25px; flex: none; object-fit: contain; }
+.fb-club.is-winner { color: #143d2b; font-weight: 800; }
+.fb-away { justify-content: flex-end; text-align: right; }
+.fb-score-block { display: grid; justify-items: center; gap: 4px; }
+.fb-score-block > strong { color: #173c2c; font: 800 19px/1 var(--app-font-sans); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.fb-score-block > strong span { margin: 0 4px; color: #8aa093; }
+.fb-score-block > .fb-kickoff { font-size: 13px; }
+.fb-status { color: #7a9182; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-align: center; text-transform: uppercase; }
+.fb-status.is-live { color: #a04f3a; }
+.fb-fixture-meta { display: grid; justify-items: end; gap: 5px; color: #819488; font-size: 10px; text-align: right; }
+.fb-venue { display: inline-flex; max-width: 100%; align-items: center; gap: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-state {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 18px;
+  border: 1px dashed #c9dbce;
+  border-radius: 12px;
+  background: #f8fbf8;
+  color: #617a69;
+  text-align: center;
+}
+.fb-state > svg { color: #387753; }
+.fb-state h2 { margin: 0; color: #244b36; font: 750 17px var(--app-font-sans); }
+.fb-state p { max-width: 520px; margin: 0; font-size: 12px; line-height: 1.6; }
+.fb-state button,.fb-mini-empty button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 5px;
+  padding: 0 12px;
+  border: 1px solid #285b40;
+  border-radius: 8px;
+  background: #194932;
+  color: #fff;
+  font: 700 11px var(--app-font-sans);
+  cursor: pointer;
+}
+.fb-fixture-skeleton {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding: 13px;
+  border: 1px solid var(--fb-border);
+  border-radius: 12px;
+  background: #f7faf7;
+}
+.fb-fixture-skeleton span,.fb-table-skeleton span {
+  height: 12px;
+  border-radius: 9px;
+  background: #dfebe2;
+  animation: football-pulse 1.2s ease-in-out infinite;
+}
+.fb-fixture-skeleton span:nth-child(2) { height: 24px; }
+.fb-lower-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(230px, .8fr); gap: 12px; }
+.fb-table-panel,.fb-news-panel {
+  display: grid;
+  align-content: start;
+  gap: 13px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--fb-border);
+  border-radius: 13px;
+  background: var(--fb-card);
+}
+.fb-panel-heading { align-items: center; }
+.fb-panel-heading h2,.fb-news-panel h2 { margin: 0; color: #203f2e; font: 750 19px var(--app-font-sans); letter-spacing: -.03em; }
+.fb-league-select select {
+  max-width: min(230px, 48vw);
+  min-height: 38px;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--fb-border);
+  border-radius: 8px;
+  background: #f8fbf8;
+  color: #315843;
+  font: 650 11px var(--app-font-sans);
+}
+.fb-table-scroll { min-width: 0; overflow-x: auto; }
+.fb-standings-group { min-width: 430px; }
+.fb-standings-group + .fb-standings-group { margin-top: 16px; }
+.fb-standings-group h3 { margin: 0 0 8px; color: #71887a; font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.fb-standings-group table { width: 100%; border-collapse: collapse; color: #668071; font-size: 11px; text-align: center; }
+.fb-standings-group th,.fb-standings-group td { height: 34px; padding: 4px 7px; border-bottom: 1px solid #edf2ee; white-space: nowrap; }
+.fb-standings-group thead th { color: #90a197; font-size: 9px; font-weight: 800; }
+.fb-standings-group tbody > tr > th { text-align: left; }
+.fb-standings-group tbody tr:hover { background: #f5f9f5; }
+.fb-table-team { display: inline-flex; max-width: 100%; align-items: center; gap: 7px; color: #345c43; font-weight: 700; }
+.fb-table-team img { width: 19px; height: 19px; object-fit: contain; }
+.fb-table-team span { overflow: hidden; text-overflow: ellipsis; }
+.fb-points { color: #194932; font-weight: 850; }
+.fb-attribution { margin: 0; color: #8a9b90; font-size: 10px; }
+.fb-mini-empty { display: grid; min-height: 98px; align-content: center; justify-items: center; gap: 7px; color: #7a9081; text-align: center; }
+.fb-mini-empty p { max-width: 360px; margin: 0; font-size: 11px; line-height: 1.5; }
+.fb-table-skeleton { display: grid; gap: 10px; padding: 6px 0; }
+.fb-news-panel { background: #edf5ee; }
+.fb-news-empty { display: grid; align-content: start; justify-items: start; gap: 9px; padding-top: 4px; }
+.fb-news-mark { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #c9ddce; border-radius: 10px; background: #f8fbf8; color: #3f7653; }
+.fb-news-empty p { margin: 0; color: #315b40; font-size: 13px; font-weight: 750; }
+.fb-news-empty small { max-width: 250px; color: #738a79; font-size: 11px; line-height: 1.55; }
+.fb-dashboard-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding-top: 12px; border-top: 1px solid var(--fb-border); color: #7b9082; font-size: 10px; }
+.fb-dashboard-foot strong { color: #315d42; }
+.football-video-intro { display: grid; gap: 7px; padding: 12px 2px 0; }
+.football-section-kicker { color: #517461; font-size: 10px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+.football-video-intro h2 { margin: 0; color: #173c2b; font: 750 clamp(24px, 4vw, 36px)/1.05 var(--app-font-sans); letter-spacing: -.045em; }
+.football-video-intro h2 em { color: #397957; font-style: normal; }
+.football-video-intro p { margin: 0; color: #688071; font-size: 12px; line-height: 1.5; }
+.football-page .football-hero { border-radius: 13px; }
+@media (max-width: 720px) {
+  .fb-dash-heading { align-items: flex-start; flex-direction: column; }
+  .fb-fixture-row { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 12px; }
+  .fb-fixture-league { grid-column: 1 / -1; }
+  .fb-fixture-match { grid-column: 1 / 2; grid-row: 2; }
+  .fb-fixture-meta { grid-column: 2; grid-row: 2; align-self: center; }
+  .fb-fixture-meta > span:first-child { max-width: 110px; }
+  .fb-lower-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 440px) {
+  .fb-dash-hero { gap: 17px; padding: 18px; }
+  .fb-dash-topline { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .fb-dash-date { font-size: 11px; }
+  .fb-dash-heading h1 { font-size: clamp(30px, 9vw, 42px); }
+  .fb-region-switch { width: 100%; }
+  .fb-region-switch button { flex: 1; }
+  .fb-country-control { flex: 1; }
+  .fb-country-control select { width: 100%; }
+  .fb-view-tabs { flex: 1; }
+  .fb-view-tabs button { min-height: 36px; padding: 0 9px; font-size: 11px; }
+  .fb-match-count { display: none; }
+  .fb-fixture-row { grid-template-columns: minmax(0, 1fr); }
+  .fb-fixture-league,.fb-fixture-match,.fb-fixture-meta { grid-column: 1; grid-row: auto; }
+  .fb-fixture-match { grid-template-columns: minmax(0,1fr) 48px minmax(0,1fr); gap: 4px; }
+  .fb-club { gap: 5px; font-size: 11px; }
+  .fb-club img { width: 21px; height: 21px; }
+  .fb-fixture-meta { display: flex; justify-content: space-between; text-align: left; }
+  .fb-fixture-meta > span:first-child { max-width: none; }
+  .fb-panel-heading { align-items: flex-start; flex-direction: column; }
+  .fb-league-select,.fb-league-select select { width: 100%; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fb-fixture-row { transition: none; }
+  .fb-fixture-skeleton span,.fb-table-skeleton span { animation: none; }
+}
+
+/* Readability pass: top leagues, search, standings */
+.football-live-filters-note { margin: 0; color: var(--fb-mute); font-size: 12px; line-height: 1.5; }
+.fb-country-search input { width: min(200px, 48vw); min-width: 0; border: 0; outline: 0; background: transparent; color: #f5fbf6; font: 650 13px var(--app-font-sans); }
+.fb-country-search input::placeholder { color: #b6d0bf; opacity: 1; }
+.fb-top-leagues { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+.fb-top-leagues button { display: grid; gap: 2px; min-height: 56px; padding: 9px 12px; border: 1px solid var(--fb-border); border-left: 4px solid var(--fb-green); border-radius: 10px; background: #fbfdfb; color: var(--fb-text); text-align: left; cursor: pointer; transition: transform .15s, background-color .15s; }
+.fb-top-leagues button:first-child { border-left-color: var(--fb-forest); }
+.fb-top-leagues button:hover { transform: translateY(-1px); background: #eef6f0; }
+.fb-top-leagues button strong { overflow: hidden; font: 800 13px/1.2 var(--app-font-sans); text-overflow: ellipsis; white-space: nowrap; }
+.fb-top-leagues button span { color: var(--fb-muted); font-size: 11px; font-weight: 650; }
+.fb-top-leagues button[aria-pressed="true"] { border-color: var(--fb-forest); background: var(--fb-forest); color: #fff; }
+.fb-top-leagues button[aria-pressed="true"] span { color: var(--fb-mint); }
+.fb-match-search { display: inline-flex; flex: 1; max-width: 300px; min-height: 44px; align-items: center; gap: 7px; padding: 0 11px; border: 1px solid var(--fb-border); border-radius: 10px; background: #fff; color: var(--fb-muted); }
+.fb-match-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--fb-text); font: 650 13px var(--app-font-sans); }
+.fb-match-search input::placeholder { color: #5f7a6a; opacity: 1; }
+.fb-club { color: #2c4d3b; font-size: 14px; }
+.fb-score-block > strong { font-size: 21px; }
+.fb-status { color: #4f6b5a; font-size: 10px; }
+.fb-fixture-meta { color: #4f6b5a; font-size: 11px; }
+.fb-standings-group { min-width: 0; }
+.fb-standings-group table { border: 1px solid var(--fb-border); border-radius: 10px; border-collapse: separate; border-spacing: 0; overflow: hidden; color: #2c4d3b; font-size: 13px; font-variant-numeric: tabular-nums; }
+.fb-standings-group thead th { height: 38px; background: var(--fb-forest); color: #fff; font-size: 11px; letter-spacing: .06em; }
+.fb-standings-group th,.fb-standings-group td { height: 40px; border-bottom: 1px solid #e3ede6; }
+.fb-standings-group tbody tr:nth-child(even) { background: #f4f9f5; }
+.fb-standings-group tbody tr:hover { background: #e6f2ea; }
+.fb-standings-group tbody tr:last-child > * { border-bottom: 0; }
+.fb-rank { width: 34px; color: var(--fb-forest); font-weight: 800; }
+.fb-standings-group tbody tr:nth-child(-n+4) .fb-rank { box-shadow: inset 3px 0 0 var(--fb-green); }
+.fb-table-team { color: #173c2c; font-size: 13px; }
+.fb-table-team span { max-width: 190px; }
+.fb-points { color: var(--fb-forest); font-size: 14px; font-weight: 900; }
+.fb-attribution,.fb-dashboard-foot { color: #5f7a6a; font-size: 11px; }
+@media (max-width: 900px) { .fb-top-leagues { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .fb-dash-nav { flex-wrap: wrap; } .fb-match-search { max-width: none; flex-basis: 100%; order: 2; } }
+@media (max-width: 480px) {
+  .fb-top-leagues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fb-country-search,.fb-country-search input { width: 100%; }
+  .fb-col-x { display: none; }
+  .fb-standings-group th,.fb-standings-group td { padding: 4px 5px; }
+  .fb-table-team span { max-width: 130px; }
+  .fb-table-team img { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .fb-top-leagues button { transition: none; } }
