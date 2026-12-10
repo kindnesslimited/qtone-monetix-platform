@@ -11,6 +11,7 @@ export type QtoneMembershipMethodId = typeof QtoneMembershipMethodId[keyof typeo
 
 export const QtoneMembershipMethodId = {
   besoft: 'besoft',
+  playpawa: 'playpawa',
   stripe: 'stripe',
   paypal: 'paypal',
 } as const;

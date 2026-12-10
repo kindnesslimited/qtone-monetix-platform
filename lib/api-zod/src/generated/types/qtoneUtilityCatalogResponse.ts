@@ -11,6 +11,7 @@ export interface QtoneUtilityCatalogResponse {
   playpawaAvailable?: boolean;
   paypalAvailable?: boolean;
   besoftAvailable?: boolean;
+  stripeCardAvailable: boolean;
   services: QtoneUtilityService[];
   checkedAt: Date;
 }

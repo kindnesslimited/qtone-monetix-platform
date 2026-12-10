@@ -6,7 +6,7 @@ export const qtoneMembershipOrdersTable = pgTable("qtone_membership_orders", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: text("user_id").notNull(),
   idempotencyKey: uuid("idempotency_key").notNull(),
-  method: text("method").$type<"besoft" | "stripe" | "paypal">().notNull(),
+  method: text("method").$type<"besoft" | "playpawa" | "stripe" | "paypal">().notNull(),
   status: text("status").$type<"pending" | "paid" | "failed" | "refunded" | "review">().notNull().default("pending"),
   localAmountRwf: integer("local_amount_rwf").notNull(),
   amountMinor: integer("amount_minor").notNull(),

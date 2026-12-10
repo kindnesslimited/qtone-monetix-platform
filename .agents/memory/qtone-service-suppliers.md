@@ -3,11 +3,11 @@ name: QTONE service suppliers
 description: Separate PlayPawa utility collection from eFashe service delivery and verify country support.
 ---
 
-Rwanda QTONE customer utility checkout should display and use “Mopay Mobile Money” by default, with Besoft hidden from the primary customer choice. Mopay is the customer label for the PlayPawa API. Preserve legacy BeSoft attempts and their original reconciliation route. Creator-website API payments remain BeSoft unless separately requested. eFashe validates and delivers Rwanda airtime, bundles, and utility purchases.
+Customer-facing QTONE and Monetix Mobile Money checkouts use “B Mobile Money” for BeSoft and “M Mobile Money” for MoPay/PlayPawa. The company administrator controls which options are offered to new checkouts; BeSoft is the default, while MoPay remains off until its recipient-credit route is verified. Preserve each existing attempt's original provider and reconciliation route.
 
-**Why:** The user subsequently requested Mopay as the visible Mobile Money method, asked to hide Besoft, and repeated that customer payments must use the Mopay API.
+**Why:** The user now requested both providers as selectable customer payment options and an admin switch to show either one or both. A live MoPay transfer was reported SUCCESSFUL but had `transferAccountId: 0` and did not reach the wallet.
 
-**How to apply:** Preserve the original provider through reconciliation; never switch providers or invite another debit while a charge is uncertain. Treat sample numbers and the example 98% revenue/2% cashback as illustrative, not configured routing or an authorised business-policy change. Keep payment confirmation separate from transfer settlement and eFashe delivery confirmation. Never vend, unlock purchase-based access, or report a completed utility sale on a collection request alone.
+**How to apply:** Preserve the original provider through reconciliation; never switch providers or invite another debit while a charge is uncertain. For MoPay credits, require the separate transfer GET to match ID, collection, recipient, amount and type, with a funded transfer account and provider reference. A type-2 cashback is not wallet-confirmed without separate recipient evidence; do not send the final utility receipt until every required credit and service delivery are confirmed. Keep BeSoft collection/credit and eFashe delivery confirmation distinct. Treat sample numbers and the example 98% revenue/2% cashback as illustrative, not configured routing or an authorised business-policy change.
 
 For combined Mopay/PlayPawa collections, use the configured airtime and voice/data bundle split, including the same customer cashback. Do not invent the example 2% cashback from sample API payloads. Keep supplier delivery and financial settlement evidence distinct.
 

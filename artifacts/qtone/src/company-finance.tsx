@@ -299,6 +299,29 @@ function PolicyEditor({ view }: { view: CompanyPaymentPolicyView }) {
       </fieldset>
 
       <fieldset disabled={locked || propose.isPending} className="cf-fields">
+        <legend>Customer Mobile Money choices</legend>
+        <div className="cf-switches">
+          {([
+            ["mopay", "M Mobile Money · MoPay / PlayPawa"],
+            ["besoft", "B Mobile Money · BeSoft"],
+          ] as const).map(([key, name]) => <label className="cf-switch" key={key}>
+            <span><strong>{name}</strong></span>
+            <input type="checkbox" role="switch" aria-label={name}
+              checked={shown.customerMobileMoneyProviders?.[key] ?? true}
+              onChange={event => set(policy => {
+                policy.customerMobileMoneyProviders = {
+                  mopay: policy.customerMobileMoneyProviders?.mopay ?? true,
+                  besoft: policy.customerMobileMoneyProviders?.besoft ?? true,
+                  [key]: event.target.checked,
+                };
+              })}
+              data-testid={`switch-customer-provider-${key}`}/>
+          </label>)}
+        </div>
+        <p className="muted-label">M Mobile Money is the default for new Rwanda payments when enabled. B Mobile Money remains an alternative; switch either provider on or off here. Existing payment attempts keep their original provider and status checks. Changes require email OTP approval.</p>
+      </fieldset>
+
+      <fieldset disabled={locked || propose.isPending} className="cf-fields">
         <legend>Supplier product mappings</legend>
         {shown.productMappings.length === 0 && <p className="muted-label">No products mapped. Unmapped products are not covered by the policy.</p>}
         <div className="cf-maps">{shown.productMappings.map((m, i) => <div className="cf-map" key={i}>

@@ -25,6 +25,10 @@ export interface QtoneUtilityAdminReport {
   grossPaidRwf: number;
   /** @minimum 0 */
   confirmedCollectedRwf: number;
+  /** @minimum 0 */
+  debitTotalRwf?: number;
+  /** @minimum 0 */
+  creditTotalRwf?: number;
   orders: QtoneUtilityAdminOrder[];
   /** @minimum 1 */
   page: number;

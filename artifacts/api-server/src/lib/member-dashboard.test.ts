@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { db, pool, qtoneMembershipOrdersTable, monetixCardPassesTable, monetixMobilePassesTable } from "@workspace/db";
 import { memberTransactionPage, makeMemberPaymentReceipt, isConfirmedMemberPayment } from "./member-dashboard";
+import { initMonetixMobilePasses } from "./monetix-mobile-passes";
+import { formatMonetixReceiptNumber } from "./monetix-receipt-numbers";
 
 test("only verified success statuses can produce a confirmed receipt", () => {
   for (const status of ["paid", "succeeded", "completed"]) assert.equal(isConfirmedMemberPayment(status), true);
@@ -21,7 +23,21 @@ test("generated receipts are real PDFs with escaped references and no invoice cl
   const xref = Number(pdf.toString().match(/startxref\n(\d+)/)?.[1]);
   assert.equal(pdf.subarray(xref, xref + 4).toString(), "xref");
 });
+test("Monetix Rwanda membership receipts use the requested BEPAY POCHI partnership and five-digit number", () => {
+  const pdf = makeMemberPaymentReceipt("BEPAY POCHI APP", {
+    id: randomUUID(), kind: "mobile", label: "30-day membership", amount: 1500, currency: "RWF",
+    method: "Mobile Money", status: "paid", reference: "provider-ref",
+    createdAt: "2026-11-26T09:10:00.000Z", expiresAt: null,
+  }, formatMonetixReceiptNumber(7)).toString();
+  assert.match(pdf, /BEPAY POCHI APP/);
+  assert.match(pdf, /Partnership with EJOHEZA/);
+  assert.match(pdf, /Receipt number: 00007/);
+  assert.match(pdf, /Mobile Money/);
+  assert.match(pdf, /26 Nov 2026 11:10/);
+  assert.match(pdf, /inyemezabuguzi y'umusoro ya EBM/);
+});
 test("activity preserves ownership, separate markets/currencies, pagination and old receipts", async () => {
+  await initMonetixMobilePasses();
   const rollback = new Error("intentional-fixture-rollback");
   try {
     await db.transaction(async tx => {

@@ -1,0 +1,78 @@
+.cbk { --cbk-ink:#0c3c2d; --cbk-line:#cfe0d6; --cbk-soft:#f1f8f4; }
+.cbk-block,.cbk-detail { margin:14px 0; padding:14px; border:1px solid var(--cbk-line); border-radius:12px; background:var(--cbk-soft); color:var(--cbk-ink); }
+.cbk-detail { background:#fbfdfb; border-color:#9cc3ae; box-shadow:0 8px 22px #0c3c2d14; animation:rise .25s ease-out both; }
+.cbk-block-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+.cbk-block-head strong { display:flex; align-items:center; gap:6px; font-size:13px; }
+.cbk-block-head small { font-weight:500; color:#4a6c5d; font-size:11px; }
+.cbk-rates { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; }
+.cbk-rate { display:grid; gap:4px; padding:9px; border:1px solid var(--cbk-line); border-radius:9px; background:#fff; font-size:11px; }
+.cbk-rate-diff { border-color:#135b40; box-shadow:inset 3px 0 0 #135b40; }
+.cbk-rate>span { font-weight:700; }
+.cbk-rate div { display:flex; align-items:center; gap:4px; }
+.cbk-rate input { width:100%; min-height:32px; padding:0 8px; border:1px solid #b5cfc1; border-radius:6px; font:600 14px ui-monospace,monospace; color:var(--cbk-ink); background:#fafdfb; }
+.cbk-rate em { font-style:normal; color:#6b8a7c; font-size:10px; }
+.cbk-rate small { color:#4a6c5d; }
+.cbk-row,.cbk-row-tight { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.cbk-row { justify-content:space-between; margin-top:10px; }
+.cbk-note { margin:0; font-size:11px; color:#4a6c5d; line-height:1.5; }
+.cbk-approve { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; padding:10px; border:1px dashed #135b40; border-radius:9px; background:#fff; font-size:12px; }
+.cbk-approve p { margin:0; flex:1 1 100%; }
+.cbk-approve input { width:120px; min-height:34px; padding:0 8px; border:1px solid #9cb9ab; border-radius:6px; font:600 15px ui-monospace,monospace; letter-spacing:.2em; }
+.cbk-flash { margin:8px 0; padding:8px 10px; border-radius:8px; background:#e1f1e7; color:#0c3c2d; font-size:12px; }
+.cbk-flash-bad { background:#fbe9e4; color:#8f321e; }
+.cbk-filters { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin:12px 0; }
+.cbk-filters label { display:grid; gap:3px; font-size:10px; font-weight:700; color:#4a6c5d; text-transform:uppercase; letter-spacing:.05em; }
+.cbk-filters :is(select,input) { min-height:34px; padding:0 8px; border:1px solid #b5cfc1; border-radius:7px; background:#fff; color:#0c3c2d; font-size:12px; text-transform:none; }
+.cbk-grow { flex:1 1 160px; }
+.cbk-search { display:flex; align-items:center; gap:6px; padding-left:8px; border:1px solid #b5cfc1; border-radius:7px; background:#fff; }
+.cbk-search input { border:0!important; flex:1; min-width:0; }
+.cbk-kpis { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:1px; margin:10px 0; border:1px solid var(--cbk-line); border-radius:10px; overflow:hidden; background:var(--cbk-line); }
+.cbk-kpis>div { display:grid; gap:2px; padding:9px 11px; background:#fff; }
+.cbk-kpis span { font-size:10px; color:#4a6c5d; text-transform:uppercase; letter-spacing:.05em; }
+.cbk-kpis strong { font:700 17px ui-monospace,monospace; color:#0c3c2d; }
+.cbk-kpi-alert { background:#fdf3e6!important; } .cbk-kpi-alert strong { color:#9a4a12; }
+@media (max-width:760px) { .cbk-kpis { grid-template-columns:repeat(2,1fr); } }
+.cbk-alert { display:flex; align-items:center; gap:6px; margin:8px 0; padding:8px 10px; border:1px solid #e6b98a; border-radius:8px; background:#fdf3e6; color:#7c3a0c; font-size:12px; }
+.cbk-alert-btn { width:100%; cursor:pointer; text-align:left; font-weight:600; }
+.cbk-alert-text { display:inline-flex; gap:4px; color:#7c3a0c; font-size:11px; }
+.cbk-table { font-size:11px; }
+.cbk-table td small { display:block; color:#5d7a6d; font-size:10px; }
+.cbk-num { text-align:right; font-variant-numeric:tabular-nums; }
+.cbk-mono { font-family:ui-monospace,monospace; font-size:10px; overflow-wrap:anywhere; }
+.cbk-row-alert td:first-child { box-shadow:inset 3px 0 0 #d07a2c; }
+.cbk-pill { display:inline-block; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:700; text-transform:capitalize; white-space:nowrap; }
+.cbk-ok { background:#dcefe3; color:#0f5135; } .cbk-bad { background:#f8dcd4; color:#8f321e; }
+.cbk-warn { background:#fbe7cc; color:#7c3a0c; } .cbk-wait { background:#e5ebe8; color:#3f5a4e; }
+.cbk-kv { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:6px 14px; margin:10px 0; font-size:12px; }
+.cbk-kv div { display:grid; gap:1px; padding-bottom:5px; border-bottom:1px solid #e3eee7; }
+.cbk-kv dt { font-size:10px; color:#5d7a6d; text-transform:uppercase; letter-spacing:.05em; }
+.cbk-kv dd { margin:0; }
+.cbk-detail h4 { margin:12px 0 6px; font-size:12px; }
+.cbk-events { margin:0; padding:0; list-style:none; display:grid; gap:4px; font-size:11px; }
+.cbk-events li { display:flex; gap:8px; align-items:center; }
+.cbk-events time { min-width:160px; color:#5d7a6d; }
+.cbk-skel,.cbk-skel-row>div { height:34px; margin:6px 0; border-radius:8px; background:linear-gradient(90deg,#e3eee7,#f1f8f4,#e3eee7); background-size:200% 100%; animation:cbkShim 1.2s linear infinite; }
+.cbk-skel-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; } .cbk-skel-row>div { height:66px; }
+@keyframes cbkShim { to { background-position:-200% 0; } }
+
+/* Cashback dashboard follows the Monetix dark-green palette on every surface.
+   The shared brand rule keeps foreground contrast consistent on its controls. */
+html[data-platform="monetix"] #root .cbk,
+html[data-platform="monetix"] #root .cbk :is(.cbk-block,.cbk-detail,.cbk-rate,.cbk-approve,.cbk-search,.cbk-kpis>div,.cbk-filters select,.cbk-filters input,.cbk-table) {
+  background-color:var(--monetix-surface,#174f39) !important;
+  color:#fff !important;
+  border-color:var(--monetix-line,#ffffff44) !important;
+}
+html[data-platform="monetix"] #root .cbk :is(.cbk-block-head small,.cbk-rate small,.cbk-note,.cbk-filters label,.cbk-kpis span,.cbk-table td small,.cbk-kv dt,.cbk-events time,.cbk-alert-text) {
+  color:#fff !important;
+}
+html[data-platform="monetix"] #root .cbk :is(.cbk-rate input,.cbk-approve input,.cbk-search input) {
+  background-color:var(--monetix-deep-green,#0a3022) !important;
+  color:#fff !important;
+  border-color:var(--monetix-line,#ffffff44) !important;
+}
+html[data-platform="monetix"] #root .cbk :is(.cbk-pill,.cbk-flash,.cbk-alert) {
+  background-color:var(--monetix-deep-green,#0a3022) !important;
+  color:#fff !important;
+  border-color:var(--monetix-line,#ffffff44) !important;
+}

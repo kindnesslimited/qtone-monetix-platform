@@ -39,6 +39,7 @@ video{display:block;width:100%;height:100%;object-fit:contain;touch-action:none;
 </main><script>
 (()=>{
 const sessionId=${JSON.stringify(config.sessionId)},ticket=${JSON.stringify(config.ticket)},types=${JSON.stringify([...VIDEO_MIME_TYPES, MP4_MIME])};
+parent.postMessage({type:'qtone:browser-loaded',sessionId},location.origin);
 const root='/api/qtone/social-browser/sessions/'+sessionId, video=document.getElementById('video'),area=document.getElementById('screen'),hint=document.getElementById('hint'),address=document.getElementById('address'),keyboard=document.getElementById('keyboard'),menu=document.getElementById('menu');
 const Source=window.ManagedMediaSource||window.MediaSource, supported=Source?types.filter(t=>Source.isTypeSupported(t)):[];
 let ws,source,buffer,objectUrl='',pending=[],pendingBytes=0,width=390,height=700,resizeTimer,reconnectTimer,ended=false,fields=[],pageError='';

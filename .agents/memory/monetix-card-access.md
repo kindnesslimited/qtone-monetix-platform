@@ -11,9 +11,9 @@ Keep an explicit stable card-only checkout API contract rather than assuming the
 
 **How to apply:** Never rotate keys for an ambiguous timeout or missing local session ID. Recover/replay the original request first. Preserve any recovered session; only a definitive provider rejection allows a separately idempotent corrected request on the same local order. Do not raise the approved price silently.
 
-Monetix collects card-access payments through the existing BESOFT IT Stripe account. The approved offer is €0.50 for thirty days, one time, without automatic renewal. PayPal is also an available method when its readiness checks pass. BeSoft Mobile Money costs 500 TZS in Tanzania or 1,500 RWF in Rwanda for thirty days.
+Monetix collects card-access payments through the existing BESOFT IT Stripe account. The approved offer is €0.50 for thirty days, one time, without automatic renewal. PayPal is also an available method when its readiness checks pass. BeSoft Mobile Money costs 500 TZS in Tanzania; Rwanda uses Mopay Mobile Money for 100 RWF per thirty-day pass.
 
-**Why:** On 2026-11-03 the user approved €0.50 for one thirty-day period after the account's EUR settlement minimum rejected US$0.50; the user also confirmed 500 TZS for thirty days.
+**Why:** On 2026-11-03 the user approved €0.50 for one thirty-day period after the account's EUR settlement minimum rejected US$0.50; the user also confirmed 500 TZS for thirty days. On 2026-11-26, they set Rwanda mobile access to 100 RWF permanently and requested Mopay collection.
 
 The BESOFT IT Stripe account settles in EUR. Stripe rejected nominal US$0.50 as `amount_too_small`, because minimums apply after settlement-currency conversion.
 

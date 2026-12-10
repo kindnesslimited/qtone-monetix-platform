@@ -7,7 +7,7 @@
  */
 
 /**
- * Selected Rwanda provider. Mopay Mobile Money is the QTONE checkout default.
+ * Selected payment method. Monetix supports Mobile Money and hosted Stripe card checkout; QTONE methods remain unchanged.
  */
 export type QtoneUtilityOrderInputPaymentProvider = typeof QtoneUtilityOrderInputPaymentProvider[keyof typeof QtoneUtilityOrderInputPaymentProvider];
 
@@ -17,4 +17,5 @@ export const QtoneUtilityOrderInputPaymentProvider = {
   besoft: 'besoft',
   playpawa: 'playpawa',
   paypal: 'paypal',
+  stripe: 'stripe',
 } as const;

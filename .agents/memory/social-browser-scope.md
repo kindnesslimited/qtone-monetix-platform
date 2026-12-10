@@ -3,6 +3,8 @@ name: Social browser scope
 description: User's repeated scope boundary and acceptance requirements for QTONE and Monetix social browsing.
 ---
 
+**Historical, superseded:** Follow [Native creator platform direction](native-creator-platform-direction.md). External creator links now open the actual external browser/application; the older in-app browser scope below is not current authorization.
+
 Change the social-media access module only. Preserve the existing QTONE/Monetix website/PWA across phones and computers. Use its responsive browser on web, and hand off to the in-workspace native browser on phones when installed. Do not change dashboards, authentication, memberships, subscriptions, payments, creator management, monetisation, database, or other live functionality.
 
 **Why:** The user clarified that the website/PWA is the primary product, then specified a hybrid browser with native iOS/Android surfaces and a web iframe fallback.

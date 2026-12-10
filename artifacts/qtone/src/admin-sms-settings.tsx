@@ -25,9 +25,9 @@ export function AdminSmsSettings() {
       emailOtpTemplate: query.data.emailOtpTemplate,
     });
   }, [query.data]);
-  if (query.isLoading) return <p>Loading receipt SMS settings…</p>;
+  if (query.isLoading) return <p>Loading customer OTP settings…</p>;
   if (query.isError || !query.data) return <div className="notice" role="alert">
-    SMS settings could not be loaded. <button type="button" onClick={() => void query.refetch()}>Retry</button>
+    OTP settings could not be loaded. <button type="button" onClick={() => void query.refetch()}>Retry</button>
   </div>;
   const data = query.data;
   if (!draft) return <p>Loading customer OTP settings…</p>;
@@ -38,11 +38,11 @@ export function AdminSmsSettings() {
     draft.phoneOtpSmsTemplate !== data.phoneOtpSmsTemplate ||
     draft.emailOtpSubject !== data.emailOtpSubject ||
     draft.emailOtpTemplate !== data.emailOtpTemplate;
-  return <section className="admin-communication-form" aria-label="QTONE receipt SMS settings">
-    <h3>QTONE receipt SMS</h3>
-    <p>IZERE uses Galaxy. BEPAY uses Swiftcome. Earlier requests keep their original sender and provider.</p>
+  return <section className="admin-communication-form" aria-label="QTONE OTP settings">
+    <h3>QTONE customer OTP settings</h3>
+    <p>SMS is used only for phone verification codes. Utility receipt SMS is disabled; previous receipt requests below are historical records.</p>
     <div className="ut-row">
-      <label className="field"><span>Sender ID</span>
+      <label className="field"><span>OTP SMS sender ID</span>
         <select value={draft.senderId} onChange={event => setDraft({ ...draft, senderId: event.target.value as "IZERE" | "BEPAY" })}>
           <option value="IZERE">IZERE · Galaxy</option><option value="BEPAY">BEPAY · Swiftcome</option>
         </select>
@@ -95,8 +95,8 @@ export function AdminSmsSettings() {
             setNotice("Customer OTP settings saved and recorded in the admin audit log.");
           },
           onError: () => setNotice("OTP settings could not be confirmed. Refresh before trying again."),
-        })}>{update.isPending ? "Saving…" : "Save OTP and SMS settings"}</button>
-      <span>Current receipt sender: <strong>{data.senderId}</strong></span>
+       })}>{update.isPending ? "Saving…" : "Save OTP settings"}</button>
+       <span>Current OTP sender: <strong>{data.senderId}</strong></span>
     </div>
     {notice && <p className="notice" role="status">{notice}</p>}
     <p role="status"><strong>{data.configured ? "Gateway configured." : "Setup incomplete."}</strong> {data.configurationMessage}</p>
@@ -108,13 +108,13 @@ export function AdminSmsSettings() {
       ? "Galaxy uses HTTP: the gateway credential, destination and message are sent unencrypted, as approved by the system owner."
       : "Swiftcome uses its configured HTTPS endpoint."} Outbound only; received SMS and delivery confirmations are not verified.</small></p>
     <div className="admin-communication-stats">
-      <article><span>Receipt requests</span><strong>{data.totals.requests}</strong><small>{data.totals.attempts} sending attempts</small></article>
+      <article><span>Historical receipt requests</span><strong>{data.totals.requests}</strong><small>Not sent by current checkout</small></article>
       <article><span>Submitted</span><strong>{data.totals.submitted}</strong><small>Delivery not verified</small></article>
       <article><span>Rejected</span><strong>{data.totals.failed}</strong><small>{data.totals.sending} in progress</small></article>
       <article><span>Needs review</span><strong>{data.totals.unknown}</strong><small>Do not resend automatically</small></article>
     </div>
     {data.recent.length > 0 && <div style={{ overflowX: "auto", maxWidth: "100%" }}>
-      <table><caption>Latest receipt SMS requests</caption><thead><tr>
+      <table><caption>Historical utility receipt SMS requests</caption><thead><tr>
         <th>Order</th><th>Sender</th><th>Provider</th><th>Request status</th><th>Attempts</th><th>Gateway HTTP</th><th>Updated</th>
       </tr></thead><tbody>{data.recent.map(row => <tr key={row.id}>
         <td title={row.orderId}>{row.orderId.slice(0, 8)}</td><td>{row.senderId}</td>

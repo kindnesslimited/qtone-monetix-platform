@@ -11,14 +11,27 @@ import type { QtoneUtilityQuoteResponsePricingType } from './qtoneUtilityQuoteRe
 
 export interface QtoneUtilityQuoteResponse {
   quoteId: string;
+  /**
+     * Returned only to the signed internal Monetix utility-channel service; store encrypted and use only inside a secure receipt link, never as a standalone value.
+     * @minLength 40
+     * @maxLength 60
+     * @pattern ^[A-Za-z0-9_-]+$
+     */
+  receiptToken?: string;
   serviceName: string;
   providerName: string;
   productName: string;
   /** @nullable */
   recipientName: string | null;
+  /** @maxLength 24 */
+  maskedServiceAccount?: string;
   mtnRecipientVerified?: boolean;
   /** @nullable */
   mtnRecipientPhone?: string | null;
+  /** True only when Airtel returned a successful registered-name lookup for this recipient. */
+  airtelRecipientVerified?: boolean;
+  /** @nullable */
+  airtelRecipientPhone?: string | null;
   pricingType: QtoneUtilityQuoteResponsePricingType;
   /** @minimum 0 */
   minAmount: number;

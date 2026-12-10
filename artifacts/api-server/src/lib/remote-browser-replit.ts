@@ -15,6 +15,10 @@ import { sealBrowserLaunch, openBrowserLaunch, browserLaunchSocketTicket, validB
 import { logger } from "./logger";
 import { browserNavigationFeedback } from "./browser-navigation-feedback";
 import { BrowserInputQueue, browserMotionKey } from "./browser-input-queue";
+import type { CentralOperatorAuthorization } from "./browser-launch-ticket";
+import { authorizeCentralOperator, centralBrowserControl } from "./central-social-browser";
+import { browserRenderDensity } from "./browser-render-density";
+import { centralOperatorProfileScope, isCentralSocialNavigation, isCentralSocialDocumentNavigation } from "./central-social-policy";
 export { isPublicIpAddress, isSafeRemoteBrowserRequest, validateRemoteBrowserAddress, normalizeNavigationAddress } from "./remote-browser-address";
 export { remoteBrowserCapacity, REMOTE_BROWSER_MAX_CONCURRENT_SESSIONS } from "./remote-browser-capacity";
 
@@ -46,6 +50,11 @@ type ActiveSession = RemoteBrowserSession & {
   closing?: Promise<void>; inputQueue: BrowserInputQueue; mimeTypes: string[]; pixelRatio: number;
   saving?: Promise<void>; mobile: boolean;
   navigationError?: string;
+  centralOperator?: CentralOperatorAuthorization;
+  operatorAuthorizationCheck?: () => Promise<boolean>;
+  operatorTimer?: ReturnType<typeof setInterval>;
+  discardProfile?: boolean;
+  skipFinalSave?: boolean;
 };
 const sessionsByOwner = new Map<string, ActiveSession>(), sessionsById = new Map<string, ActiveSession>();
 const ownerQueues = new Map<string, Promise<unknown>>();
@@ -93,6 +102,7 @@ function disconnectedCleanup(session: ActiveSession) {
 }
 async function checkpoint(session: ActiveSession) {
   if (session.saving || session.closing) return;
+  if (!await validateOperatorSession(session)) return;
   session.saving = session.profile.checkpoint(session.context);
   try { await session.saving; }
   catch {
@@ -101,6 +111,21 @@ async function checkpoint(session: ActiveSession) {
     void closeActiveSession(session);
   }
   finally { session.saving = undefined; }
+}
+async function validateOperatorSession(session: ActiveSession): Promise<boolean> {
+  if (!session.centralOperator) return true;
+  try {
+    if ((await centralBrowserControl()).revision !== session.centralOperator.revision) {
+      session.discardProfile = true;
+      session.skipFinalSave = true;
+      void closeActiveSession(session);
+      return false;
+    }
+    if (await session.operatorAuthorizationCheck?.()) return true;
+  } catch { /* Lost authorization/storage must close the operator viewer. */ }
+  session.skipFinalSave = true;
+  void closeActiveSession(session);
+  return false;
 }
 function scheduleCheckpoint(session: ActiveSession) {
   clearTimeout(session.saveTimer);
@@ -156,13 +181,30 @@ function wirePage(session: ActiveSession, page: Page) {
   };
   page.on("domcontentloaded", () => void updated());
   page.on("response", response => {
-    if (!response.request().isNavigationRequest() || response.frame() !== page.mainFrame() || session.page !== page) return;
+    if (!response.request().isNavigationRequest() || session.page !== page) return;
+    if (response.frame() !== page.mainFrame()) {
+      if (session.centralOperator && response.status() >= 400) {
+        const origin = new URL(response.url()).origin;
+        session.navigationError = `An embedded sign-in page from ${origin} did not load. ${browserNavigationFeedback(response.status())}`;
+        state(session);
+      }
+      return;
+    }
     session.navigationError = response.status() >= 400 ? browserNavigationFeedback(response.status()) : undefined;
     state(session);
   });
   page.on("requestfailed", request => {
-    if (!request.isNavigationRequest() || request.frame() !== page.mainFrame() || session.page !== page ||
+    if (!request.isNavigationRequest() || session.page !== page ||
       request.failure()?.errorText === "net::ERR_ABORTED") return;
+    if (request.frame() !== page.mainFrame()) {
+      if (!session.centralOperator) return;
+      // Report only the origin, never verification URLs, codes or tokens.
+      let origin: string;
+      try { origin = new URL(request.url()).origin; } catch { return; }
+      session.navigationError = `An embedded sign-in page from ${origin} did not load. ${browserNavigationFeedback(undefined, request.failure()?.errorText)}`;
+      state(session);
+      return;
+    }
     if (!session.navigationError) session.navigationError = browserNavigationFeedback(undefined, request.failure()?.errorText);
     state(session);
   });
@@ -195,6 +237,7 @@ function wirePage(session: ActiveSession, page: Page) {
 const pendingDialogs = new Map<string, { sessionId: string; dialog: import("playwright-core").Dialog }>();
 
 async function navigate(session: ActiveSession, url: string) {
+  if (session.centralOperator && !isCentralSocialNavigation(url)) throw new RemoteBrowserError("unsafe_url");
   if (!(await isSafeRemoteBrowserRequest(url))) throw new RemoteBrowserError("unsafe_url");
   session.currentUrl = url;
   session.navigationError = undefined;
@@ -296,8 +339,7 @@ async function input(session: ActiveSession, data: Record<string, any>) {
       const size = viewport({ width: data.width, height: data.height }), previous = session.page.viewportSize();
       const mobile = data.mobile === true || size.width <= 600;
       // Preserve aspect ratio while keeping high-density capture within a UHD-sized frame budget.
-      const ratio = Math.min(Math.max(1, Math.min(mobile ? 2 : 3, Number(data.pixelRatio) || 1)),
-        3840 / size.width, 4096 / size.height, Math.sqrt(3840 * 2160 / (size.width * size.height)));
+      const ratio = browserRenderDensity(size, data.pixelRatio);
       if (data.type === "resize" && previous?.width === size.width && previous.height === size.height && session.pixelRatio === ratio && session.mobile === mobile) return;
       session.pixelRatio = ratio;
       session.mobile = mobile;
@@ -322,7 +364,7 @@ async function input(session: ActiveSession, data: Record<string, any>) {
     case "reload": await session.page.reload({ waitUntil: "commit", timeout: 25_000 }); state(session); break;
     case "tab-open": {
       const page = await session.context.newPage(); wirePage(session, page);
-      await selectTab(session, page, false); await navigate(session, "https://www.google.com/"); await streamVideo(session); break;
+      await selectTab(session, page, false); await navigate(session, session.centralOperator ? "https://www.instagram.com/" : "https://www.google.com/"); await streamVideo(session); break;
     }
     case "tab-select": { const page = session.tabs.get(data.id)?.page; if (page) await selectTab(session, page); break; }
     case "tab-close": { const page = session.tabs.get(data.id)?.page; if (page) await page.close(); break; }
@@ -347,7 +389,7 @@ async function input(session: ActiveSession, data: Record<string, any>) {
       await session.cdp.send("Network.clearBrowserCache");
       await session.context.setStorageState({ cookies: [], origins: [] });
       await session.profile.checkpoint(session.context);
-      await navigate(session, "https://www.google.com/"); await streamVideo(session); break;
+      await navigate(session, session.centralOperator ? "https://www.instagram.com/" : "https://www.google.com/"); await streamVideo(session); break;
     }
     case "touch": {
       if (!["start", "move", "end", "cancel"].includes(data.action) || !Array.isArray(data.points) || data.points.length > 5) return;
@@ -393,7 +435,7 @@ async function closeActiveSession(session: ActiveSession): Promise<void> {
   if (session.closing) return session.closing;
   session.closing = (async () => {
     closing++;
-    clearTimeout(session.timeout); clearTimeout(session.saveTimer); clearTimeout(session.inputRectTimer); clearInterval(session.checkpointTimer);
+    clearTimeout(session.timeout); clearTimeout(session.saveTimer); clearTimeout(session.inputRectTimer); clearInterval(session.checkpointTimer); clearInterval(session.operatorTimer);
     sessionsById.delete(session.sessionId); sessionsByOwner.delete(session.ownerKey);
     session.viewer?.close(1000, "Browser closed");
     for (const [id, pending] of pendingDialogs) if (pending.sessionId === session.sessionId) {
@@ -402,7 +444,8 @@ async function closeActiveSession(session: ActiveSession): Promise<void> {
     }
     try {
       await session.video.stop().catch(() => undefined);
-      await session.profile.checkpoint(session.context).catch(() => undefined);
+      if (!session.skipFinalSave) await session.profile.checkpoint(session.context).catch(() => undefined);
+      if (session.discardProfile) await session.profile.erase().catch(() => undefined);
       await session.cleanup().catch(() => undefined);
     } finally {
       await session.profile.release().catch(() => undefined);
@@ -415,13 +458,15 @@ async function closeActiveSession(session: ActiveSession): Promise<void> {
 /** Authorize a launch without binding the following HTTP requests to this node. */
 export async function prepareRemoteBrowserSession(ownerId: string, rawUrl: string, requested: RemoteBrowserViewport, appOrigin: string,
   market: "qtone" | "monetix",
+  centralOperator?: CentralOperatorAuthorization,
 ): Promise<{ session: RemoteBrowserSession; viewerToken: string; reused: boolean }> {
   const url = normalizeNavigationAddress(rawUrl);
   if (!url || !(await isSafeRemoteBrowserRequest(url))) throw new RemoteBrowserError("unsafe_url");
   const origin = new URL(appOrigin);
   if (!["http:", "https:"].includes(origin.protocol) || origin.origin !== appOrigin) throw new RemoteBrowserError("unsafe_url");
   const sessionId = randomUUID();
-  const viewerToken = sealBrowserLaunch({ sessionId, ownerId, url, origin: appOrigin, market,
+  if (centralOperator && !isCentralSocialNavigation(url)) throw new RemoteBrowserError("unsafe_url");
+  const viewerToken = sealBrowserLaunch({ sessionId, ownerId, url, origin: appOrigin, market, centralOperator,
     viewport: { ...viewport(requested), mobile: requested.mobile },
     expires: Date.now() + 365 * 24 * 60 * 60_000 });
   if (viewerToken.length > 3800) throw new RemoteBrowserError("unsafe_url");
@@ -430,17 +475,25 @@ export async function prepareRemoteBrowserSession(ownerId: string, rawUrl: strin
 }
 
 export async function startRemoteBrowserSession(ownerId: string, rawUrl: string, requested: RemoteBrowserViewport, appOrigin: string,
-  requestedMarket?: "qtone" | "monetix", launch?: { sessionId: string; viewerToken: string },
+  requestedMarket?: "qtone" | "monetix", launch?: {
+    sessionId: string; viewerToken: string; centralOperator?: CentralOperatorAuthorization;
+    operatorAuthorizationCheck?: () => Promise<boolean>;
+  },
 ): Promise<{ session: RemoteBrowserSession; viewerToken: string; reused: boolean }> {
   const url = normalizeNavigationAddress(rawUrl);
   if (!url || !(await isSafeRemoteBrowserRequest(url))) throw new RemoteBrowserError("unsafe_url");
   try { const origin = new URL(appOrigin); if (!["https:", "http:"].includes(origin.protocol) || origin.origin !== appOrigin) throw new Error(); }
   catch { throw new RemoteBrowserError("unsafe_url"); }
   const market = requestedMarket ?? (new URL(appOrigin).hostname.includes("monetix") ? "monetix" : "qtone");
-  const ownerKey = `${market}:${ownerId}`;
+  const central = launch?.centralOperator;
+  if (central && (!isCentralSocialNavigation(url) || !await launch?.operatorAuthorizationCheck?.())) {
+    throw new RemoteBrowserError("provider", "prepare", "provider_auth");
+  }
+  const ownerKey = central ? centralOperatorProfileScope(central.revision) : `${market}:${ownerId}`;
   return serializeOwner(ownerKey, async () => {
     if (shuttingDown) throw new RemoteBrowserError("provider", "connect", "connection");
     const previous = sessionsByOwner.get(ownerKey);
+    if (central && previous && previous.ownerId !== ownerId) throw new RemoteBrowserError("profile_busy", "prepare");
     if (previous) await closeActiveSession(previous);
     if (sessionsById.size + starting + closing >= REMOTE_BROWSER_MAX_CONCURRENT_SESSIONS || availableBrowserMemory() < 1536 * 1024 * 1024)
       throw new RemoteBrowserError("capacity");
@@ -451,6 +504,24 @@ export async function startRemoteBrowserSession(ownerId: string, rawUrl: string,
       profile = await acquireBrowserProfile(ownerKey);
       worker = await launchVideoBrowser(executable(), viewport(requested), isPublicIpAddress);
       await profile.restore(worker.context);
+      if (central && !await launch?.operatorAuthorizationCheck?.()) {
+        throw new RemoteBrowserError("provider", "prepare", "provider_auth");
+      }
+      if (central) {
+        // Operator-only browsing, NOT a member read-only boundary. Restrict
+        // top-level documents including redirects and popups. Embedded
+        // verification pages retain the public-IP egress boundary, like other
+        // provider resources; they are not address-bar navigation.
+        await worker.context.route("**/*", async route => {
+          const request = route.request();
+          if (request.isNavigationRequest() && /^https?:/i.test(request.url()) &&
+            !isCentralSocialDocumentNavigation(request.url(), request.frame().parentFrame() === null)) {
+            await route.abort("blockedbyclient");
+            return;
+          }
+          await route.continue();
+        });
+      }
       // The authenticated egress proxy validates and pins EVERY connection's
       // public IP, including service workers and WebSockets. Do not duplicate
       // that with Playwright routing: routing disables Chromium's HTTP cache.
@@ -464,6 +535,7 @@ export async function startRemoteBrowserSession(ownerId: string, rawUrl: string,
         cleanup: worker.cleanup, profile, video, tabs: new Map(), downloads: new Map(), activeDownloads: new Set(),
         inputQueue: new BrowserInputQueue(() => send(session, { type: "error", message: session.navigationError ?? "Browser action failed. Try again or enter another address." })),
         mimeTypes: [], pixelRatio: 1, mobile: requested.mobile ?? requested.width <= 600,
+        centralOperator: central, operatorAuthorizationCheck: launch?.operatorAuthorizationCheck,
       };
       await video.bind();
       video.onFailure = message => send(session, { type: "error", message });
@@ -474,6 +546,12 @@ export async function startRemoteBrowserSession(ownerId: string, rawUrl: string,
         enqueue(session, () => selectTab(session, popup));
       });
       sessionsByOwner.set(ownerKey, session); sessionsById.set(sessionId, session);
+      if (central) {
+        session.operatorTimer = setInterval(() => {
+          if (!session.closing) void validateOperatorSession(session);
+        }, 5000);
+        session.operatorTimer.unref();
+      }
       session.checkpointTimer = setInterval(() => { if (!session.closing) void checkpoint(session); }, 20_000);
       session.checkpointTimer.unref();
       disconnectedCleanup(session);
@@ -483,8 +561,13 @@ export async function startRemoteBrowserSession(ownerId: string, rawUrl: string,
         session.currentUrl = url;
       }
       if (session.closing) throw new RemoteBrowserError("provider", "prepare", "provider_error");
+      if (!await validateOperatorSession(session)) throw new RemoteBrowserError("provider", "prepare", "provider_auth");
       return { session: { sessionId, liveUrl: session.liveUrl, currentUrl: session.currentUrl, expiresAt: session.expiresAt }, viewerToken: session.viewerToken, reused: false };
     } catch (error) {
+      if (central && profile) {
+        const current = await centralBrowserControl().catch(() => null);
+        if (current && current.revision !== central.revision) await profile.erase().catch(() => undefined);
+      }
       await worker?.cleanup().catch(() => undefined); await profile?.release().catch(() => undefined);
       if (error instanceof RemoteBrowserError) throw error;
       // Log a safe category, never exception text containing visited URLs,
@@ -521,6 +604,10 @@ export async function getRemoteBrowserViewerHtml(sessionId: string, cookie: stri
   const ticket = randomBytes(32).toString("base64url");
   session.socketTicket = { value: ticket, expires: Date.now() + 60_000 };
   return renderVideoViewer({ sessionId, ticket, market: session.market });
+}
+/** Internal authorization metadata only; never serialize the launch to clients. */
+export function getRemoteBrowserLaunch(sessionId: string, cookie: string | undefined, origin?: string) {
+  return openBrowserLaunch(viewerCookie(sessionId, cookie), sessionId, origin);
 }
 export async function getRemoteBrowserDownload(sessionId: string, downloadId: string, cookie: string | undefined, ownerId: string) {
   const session = sessionsById.get(sessionId);
@@ -568,6 +655,10 @@ export async function handleRemoteBrowserWebSocketUpgrade(request: IncomingMessa
   const launch = openBrowserLaunch(value, match[1], request.headers.origin);
   if (launch && request.headers.origin === launch.origin && ticket &&
       validBrowserLaunchSocketTicket(ticket, value, launch.origin)) {
+    if (launch.centralOperator &&
+      !await authorizeCentralOperator(launch.centralOperator, request, launch.market).catch(() => false)) {
+      socket.write("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n"); socket.destroy(); return true;
+    }
     viewerServer.handleUpgrade(request, socket, head, viewer => {
       let streamRequest: Record<string, any> | undefined;
       const awaitingStream = (raw: import("ws").RawData, binary: boolean) => {
@@ -586,7 +677,10 @@ export async function handleRemoteBrowserWebSocketUpgrade(request: IncomingMessa
           // accepted socket, regardless of which instance served POST/HTML.
           if (viewer.readyState !== WebSocket.OPEN) return;
           await startRemoteBrowserSession(launch.ownerId, launch.url, launch.viewport, launch.origin, launch.market,
-            { sessionId: launch.sessionId, viewerToken: value });
+            { sessionId: launch.sessionId, viewerToken: value, centralOperator: launch.centralOperator,
+              operatorAuthorizationCheck: launch.centralOperator
+                ? () => authorizeCentralOperator(launch.centralOperator!, request, launch.market)
+                : undefined });
           const active = sessionsById.get(launch.sessionId);
           if (!active) throw new RemoteBrowserError("provider", "prepare", "connection");
           if (viewer.readyState !== WebSocket.OPEN) { await closeActiveSession(active); return; }
@@ -611,6 +705,9 @@ export async function handleRemoteBrowserWebSocketUpgrade(request: IncomingMessa
   }
   if (!session || request.headers.origin !== session.appOrigin || !validViewer(session, request.headers.cookie) ||
     !ticket || !session.socketTicket || session.socketTicket.expires < Date.now() || !equal(ticket, session.socketTicket.value)) {
+    socket.write("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n"); socket.destroy(); return true;
+  }
+  if (!await validateOperatorSession(session)) {
     socket.write("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n"); socket.destroy(); return true;
   }
   session.socketTicket = undefined;

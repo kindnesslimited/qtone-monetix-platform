@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="70" y1="64" x2="1000" y2="1290" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0C3C2D"/>
+      <stop offset="1" stop-color="#06271F"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="130" y1="546" x2="950" y2="1174" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#155441"/>
+      <stop offset="1" stop-color="#0A3428"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="140" y1="432" x2="931" y2="432" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A9E2C4"/>
+      <stop offset="1" stop-color="#E5C77D"/>
+    </linearGradient>
+    <pattern id="dots" width="34" height="34" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.5" fill="#D9F5E6" fill-opacity=".11"/>
+    </pattern>
+    <filter id="shadow" x="80" y="476" width="920" height="744" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="18"/>
+      <feGaussianBlur stdDeviation="20"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .24 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+  </defs>
+
+  <rect width="1080" height="1350" fill="url(#bg)"/>
+  <rect width="1080" height="1350" fill="url(#dots)"/>
+  <circle cx="1017" cy="79" r="212" fill="#48A67A" fill-opacity=".08"/>
+  <circle cx="45" cy="1234" r="238" fill="#D0B35F" fill-opacity=".06"/>
+  <path d="M0 416C218 371 418 458 621 411C796 371 931 316 1080 331V0H0V416Z" fill="#FFFFFF" fill-opacity=".025"/>
+
+  <g font-family="DejaVu Sans, Arial, sans-serif">
+    <text x="82" y="156" fill="#C8E2D2" font-size="21" font-weight="700" letter-spacing="4">THE UTILITY &amp; SAVINGS APP</text>
+    <text x="78" y="278" fill="#FFFFFF" font-size="96" font-weight="700" letter-spacing="-4">Bepay Pochi</text>
+    <text x="82" y="354" fill="#FFFFFF" font-size="39" font-weight="700" letter-spacing="-1">Utilities plus savings with Ejoheza</text>
+    <rect x="82" y="394" width="680" height="7" rx="3.5" fill="url(#accent)"/>
+    <text x="82" y="461" fill="#D9E9DF" font-size="23" font-weight="400">Airtime · voice &amp; data bundles · electricity</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="106" y="508" width="868" height="652" rx="36" fill="url(#panel)" stroke="#A8D7BC" stroke-opacity=".36" stroke-width="2"/>
+  </g>
+
+  <g font-family="DejaVu Sans, Arial, sans-serif">
+    <text x="153" y="638" fill="#D5E9DC" font-size="18" font-weight="700" letter-spacing="3">CHOOSE WHAT YOU NEED</text>
+
+    <!-- Airtime -->
+    <g transform="translate(154 686)">
+      <rect width="360" height="110" rx="22" fill="#F5FAF6" fill-opacity=".08" stroke="#D4E9DB" stroke-opacity=".17"/>
+      <circle cx="55" cy="55" r="31" fill="#DDF0E4"/>
+      <path d="M63 31 43 57h15l-4 22 22-30H60l3-18Z" fill="#0C3C2D"/>
+      <text x="105" y="51" fill="#FFFFFF" font-size="24" font-weight="700">Airtime</text>
+      <text x="105" y="79" fill="#C7DFD0" font-size="16">Top up your phone</text>
+    </g>
+
+    <!-- Voice and data -->
+    <g transform="translate(538 686)">
+      <rect width="388" height="110" rx="22" fill="#F5FAF6" fill-opacity=".08" stroke="#D4E9DB" stroke-opacity=".17"/>
+      <circle cx="55" cy="55" r="31" fill="#E9D9A8"/>
+      <path d="M36 65h9V47h-9v18Zm15 0h9V38h-9v27Zm15 0h9V28h-9v37Z" fill="#0C3C2D"/>
+      <text x="105" y="51" fill="#FFFFFF" font-size="23" font-weight="700">Voice &amp; data</text>
+      <text x="105" y="79" fill="#C7DFD0" font-size="16">Bundles for your line</text>
+    </g>
+
+    <!-- Electricity -->
+    <g transform="translate(154 821)">
+      <rect width="360" height="110" rx="22" fill="#F5FAF6" fill-opacity=".08" stroke="#D4E9DB" stroke-opacity=".17"/>
+      <circle cx="55" cy="55" r="31" fill="#E9D9A8"/>
+      <path d="M57 29 41 56h13l-3 25 20-34H57l4-18Z" fill="#0C3C2D"/>
+      <text x="105" y="51" fill="#FFFFFF" font-size="24" font-weight="700">Electricity</text>
+      <text x="105" y="79" fill="#C7DFD0" font-size="16">Pay your power bill</text>
+    </g>
+
+    <!-- Phone / WhatsApp action -->
+    <g transform="translate(538 821)">
+      <rect width="388" height="110" rx="22" fill="#F5FAF6" fill-opacity=".08" stroke="#D4E9DB" stroke-opacity=".17"/>
+      <circle cx="55" cy="55" r="31" fill="#DDF0E4"/>
+      <circle cx="55" cy="55" r="18" stroke="#0C3C2D" stroke-width="4"/>
+      <path d="M47 56l6 6 12-14" stroke="#0C3C2D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="105" y="51" fill="#FFFFFF" font-size="20" font-weight="700">Savings with Ejoheza</text>
+      <text x="105" y="79" fill="#C7DFD0" font-size="16">Choose the savings option</text>
+    </g>
+
+    <rect x="154" y="980" width="772" height="112" rx="24" fill="#F4F8F4"/>
+    <text x="192" y="1026" fill="#0C3C2D" font-size="18" font-weight="700" letter-spacing="2">GET STARTED</text>
+    <text x="192" y="1064" fill="#173C2F" font-size="24" font-weight="700">Tap the WhatsApp link in this post.</text>
+    <circle cx="869" cy="1036" r="28" fill="#0C3C2D"/>
+    <path d="M857 1036h22m-9-9 9 9-9 9" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <path d="M82 1215H998" stroke="#D8E8DE" stroke-opacity=".24"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+    <text x="540" y="1267" fill="#FFFFFF" font-size="25" font-weight="700" letter-spacing="1.8">BEPAY POCHI APP</text>
+    <text x="540" y="1302" fill="#C9DFD1" font-size="16" letter-spacing="1.6">UTILITIES  ·  EJOHEZA SAVINGS  ·  RWANDA</text>
+  </g>
+</svg>

@@ -32,16 +32,16 @@ export function buildCompactQtoneReceiptLink(input: Parameters<typeof buildQtone
 
 export function qtoneReceiptLinkSms(link: string, electricity?: {
   amount: number; voucher: string | null;
-}): { smsMessage: string; smsCharacters: number } | null {
+}, brand: "QTONE" | "MONETIX" = "QTONE"): { smsMessage: string; smsCharacters: number } | null {
   if (electricity && !electricity.voucher?.trim()) return null;
   let smsMessage = electricity
-    ? `QTONE Power ${electricity.amount}RWF Token:${electricity.voucher} ${link}`
-    : `QTONE receipt: ${link}`;
+    ? `${brand} Power ${electricity.amount}RWF Token:${electricity.voucher} ${link}`
+    : `${brand} receipt: ${link}`;
   const limit = electricity ? 150 : 160;
   if (electricity && (gsmSmsLength(smsMessage) ?? Infinity) > limit) {
     // Long development/custom domains cannot always fit a link and a full token.
     // Preserve the token; never link a development purchase to a different database.
-    smsMessage = `QTONE Power ${electricity.amount}RWF Token:${electricity.voucher} PDF: Utilities > My purchases.`;
+    smsMessage = `${brand} Power ${electricity.amount}RWF Token:${electricity.voucher} PDF: Utilities > My purchases.`;
   }
   const smsCharacters = gsmSmsLength(smsMessage);
   return smsCharacters !== null && smsCharacters <= limit && [...smsMessage].length <= limit ? { smsMessage, smsCharacters } : null;

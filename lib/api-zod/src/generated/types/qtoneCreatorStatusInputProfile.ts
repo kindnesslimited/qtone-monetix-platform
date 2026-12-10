@@ -36,6 +36,6 @@ export type QtoneCreatorStatusInputProfile = {
      * @nullable
      */
   avatarUrl: string | null;
-  /** @maxItems 10 */
+  /** @maxItems 20 */
   socialLinks: QtoneSocialLink[];
 };

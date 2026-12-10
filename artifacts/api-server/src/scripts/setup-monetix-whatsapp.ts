@@ -2,7 +2,7 @@
 // startup or deployment. Does not modify any other app or unsubscribe any WABA.
 import { randomUUID } from "node:crypto";
 import { monetixWhatsAppAssets, readMonetixWhatsAppProvider } from "../lib/monetix-whatsapp-cloud";
-import { monetixWebhookVerifyToken } from "../lib/monetix-whatsapp-webhook";
+import { monetixWebhookVerifyToken } from "../lib/monetix-whatsapp-verify-token";
 
 async function setup() {
   const origin = new URL(process.argv[2] ?? "");

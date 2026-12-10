@@ -69,6 +69,30 @@ test('a copied own-workspace development mapping creates a separate production c
   assert.equal(f.created[0].body.url, url);
   assert.equal(f.updated.length, 0, 'the disabled development endpoint must remain untouched');
 });
+test('an exact approved legacy endpoint can be replaced without reactivating the disabled endpoint', async () => {
+  const legacyUrl = 'https://e103d750-65bd-45e8-90ae-8e5111dec6db-00-2uoudsrbehzk9.archer.replit.dev/api/monetix/card/webhook';
+  const f = fixture(undefined, {
+    url: legacyUrl, status: 'disabled', metadata: { product: 'monetix_card_access' },
+  });
+  const result = await recoverMonetixWebhook(f.endpoints, saved, saved.stripeAccountId, url, undefined, {
+    endpointId: saved.endpointId, url: legacyUrl,
+  });
+  assert.ok(result);
+  assert.equal(f.created.length, 1);
+  assert.equal(f.created[0].body.url, url);
+  assert.equal(f.updated.length, 0, 'the disabled legacy endpoint must remain untouched');
+});
+test('the approved legacy migration does not accept a different endpoint id', async () => {
+  const legacyUrl = 'https://e103d750-65bd-45e8-90ae-8e5111dec6db-00-2uoudsrbehzk9.archer.replit.dev/api/monetix/card/webhook';
+  const f = fixture(undefined, {
+    url: legacyUrl, status: 'disabled', metadata: { product: 'monetix_card_access' },
+  });
+  await assert.rejects(recoverMonetixWebhook(f.endpoints, saved, saved.stripeAccountId, url, undefined, {
+    endpointId: 'we_other_endpoint', url: legacyUrl,
+  }));
+  assert.equal(f.created.length, 0);
+  assert.equal(f.updated.length, 0);
+});
 test('development mapping repair requires the same workspace, exact callback path and product tag', async () => {
   for (const overrides of [
     { url: 'https://other-workspace-00.archer.replit.dev/api/monetix/card/webhook', metadata: { product: 'monetix_card_access' } },

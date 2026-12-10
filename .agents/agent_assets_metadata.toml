@@ -309,3 +309,87 @@ mtime_ms = 1794381283959
 storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/e8ff1835-1de6-4496-8868-55ea3e9cc42a/83427ddd-5303-4810-980b-b8b0c78f6ced"
 storage_version_token = "1794381345445710"
 content_type = "image/png"
+
+[[outputs]]
+id = "eUyn1E4Nwr10llOuFqusv"
+uri = "file://docs/central-social-browser-assessment.md"
+type = "text"
+title = "Central social browsing assessment"
+description = "Verified provider rules, shared-account security risks, supported alternatives and the acceptance tests that remain unmet."
+logical_id = "3f3c07d5-369b-455c-b08a-82254050e372"
+content_hash = "sha256:413fa9e3a79b65f1b085bb61ab2846eaf45fbd593b9faeddadf864319108b680"
+size = 8513
+mtime_ms = 1795360531636
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/3f3c07d5-369b-455c-b08a-82254050e372/e85667aa-8f25-4d65-b392-099a86fb5edf"
+storage_version_token = "1795360578034025"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "-sEdlns-jjuVdTAfTDjVg"
+uri = "file://attached_assets/generated_images/bepay-pochi-channel-promo.png"
+type = "image"
+title = "Bepay Pochi utilities and savings post"
+description = "Revised portrait WhatsApp promo: Bepay Pochi is the lead brand, with airtime, voice/data bundles, electricity, and Savings with Ejoheza. Monetix branding removed."
+logical_id = "b4065903-6974-476a-b3a8-663852d97d48"
+content_hash = "sha256:21df461542fc54cb130ad6f3f4713b5fab41ffd51d01f3c20a8fd5aa27b5e66e"
+size = 198544
+mtime_ms = 1796092915388
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/b4065903-6974-476a-b3a8-663852d97d48/2b8ae341-6194-4930-b300-0f189b7c2460"
+storage_version_token = "1796092933144025"
+content_type = "image/png"
+
+[[outputs]]
+id = "0PtsxTse8xUZvYWu60DEB"
+uri = "file://generated-artifacts/qtone-payment-options.png"
+type = "image"
+title = "QTONE Membership Payment Guide"
+description = "High-resolution customer guide showing the supplied USD 2.99 membership fee estimates and one-time versus auto-renewal options."
+logical_id = "2626b723-ee04-4133-9d23-5ce7c6478623"
+content_hash = "sha256:c43fc909955d050daf8def59876e97494c31363050c99822f81cda0ca87909aa"
+size = 2290827
+mtime_ms = 1796284454200
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/2626b723-ee04-4133-9d23-5ce7c6478623/fa0bc008-28a1-459a-974c-cd1a99389397"
+storage_version_token = "1796284516788824"
+content_type = "image/png"
+
+[[outputs]]
+id = "c9nFUwjF253MCgngftm13"
+uri = "file://generated-artifacts/qtone-payment-options-clean.jpg"
+type = "image"
+title = "QTONE payment guide — JPG"
+description = "Cleaned image with the requested heading removed."
+logical_id = "238dc78a-af3b-4279-a51c-04ccd707f0df"
+content_hash = "sha256:c325edbf971e2bc6a63d59b97ed0acc78d9fe2d210c7db7adfaf64e8c0e952c8"
+size = 596539
+mtime_ms = 1796298579398
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/238dc78a-af3b-4279-a51c-04ccd707f0df/34c155f6-1513-4aee-b537-415b52ca2df0"
+storage_version_token = "1796298596439280"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "uMrrHP57lZ6ooWyjaBTbc"
+uri = "file://generated-artifacts/qtone-payment-options-clean.pdf"
+type = "pdf"
+title = "QTONE payment guide — PDF"
+description = "One-page PDF of the cleaned payment guide."
+logical_id = "907f8ca1-d57e-499d-9289-ad7c144ce39b"
+content_hash = "sha256:30baab4f1996fe68093961da5ea61ba9dc91e2d8487ea59eeaaa511d1d12afd1"
+size = 519333
+mtime_ms = 1796298579490
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/907f8ca1-d57e-499d-9289-ad7c144ce39b/6bda251c-807f-48e2-a968-86d1818acd8a"
+storage_version_token = "1796298597140405"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "719Sgzh06tAZUU2sqh6S9"
+uri = "file://generated-artifacts/bepay-pochi-investment-proposal.pdf"
+type = "pdf"
+title = "BEPAY POCHI Six-Month Investment Projection"
+description = "Updated two-page proposal with a RWF 5 million daily sales target, RWF 900 million six-month target, and service-specific cashback and allocation scenarios."
+logical_id = "0dc693b4-6a6f-43e2-9289-74f44a0e06b0"
+content_hash = "sha256:cee6dc99d867b6159941cc9785d286459a7120d21b86424146e87c37b55f502d"
+size = 9431
+mtime_ms = 1796448447175
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:e103d750-65bd-45e8-90ae-8e5111dec6db/0dc693b4-6a6f-43e2-9289-74f44a0e06b0/39e1e7f0-fe0b-42fe-9046-4b2e7538ed9b"
+storage_version_token = "1796448465955122"
+content_type = "application/pdf"

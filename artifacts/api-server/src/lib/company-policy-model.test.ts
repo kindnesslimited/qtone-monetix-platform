@@ -8,6 +8,13 @@ const policy = () => ({
   sigaShareBps: 5000, besoftShareBps: 5000, creatorShareBps: 0,
   accounts: { siga: "250780000000", besoft: "250780000000", main: "250790000000", creator: "250780000000" },
 });
+test("both approved providers are enabled and admin choices remain independently configurable", () => {
+  const defaults = defaultCompanyPolicy();
+  assert.deepEqual(defaults.customerMobileMoneyProviders, { mopay: true, besoft: true });
+  const changed = policy();
+  changed.customerMobileMoneyProviders = { mopay: true, besoft: false };
+  assert.doesNotThrow(() => validateCompanyPolicy(changed));
+});
 test("confirmed company percentages and no additional creator contribution", () => {
   const p = policy(); validateCompanyPolicy(p);
   assert.deepEqual(p.utilityCommissionBps, { electricity: 150, mtnAirtime: 420, airtelAirtime: 550, startimes: 300 });

@@ -11,6 +11,7 @@ export type CompanyPaymentPolicy = {
   sigaShareBps: number; besoftShareBps: number; creatorShareBps?: number; creatorContributionBps: number;
   subscriptionCreatorShareBps?: number;
   membershipPaymentMethods?: { besoft: boolean; stripe: boolean; paypal: boolean };
+  customerMobileMoneyProviders?: { mopay: boolean; besoft: boolean };
   companyFundingMethod: "merchant_balance" | "payer_funded";
   productMappings: Array<{ productId: string; category: UtilityCategory }>;
   rraBands: Array<{ min: number; max: number | null; serviceCharge: number; agentEarning: number }>;
@@ -28,6 +29,8 @@ export function defaultCompanyPolicy(): CompanyPaymentPolicy {
     sigaShareBps: 3000, besoftShareBps: 3000, creatorShareBps: 4000, creatorContributionBps: 0,
     subscriptionCreatorShareBps: 4000,
     membershipPaymentMethods: { besoft: true, stripe: true, paypal: true },
+    // Both routes are approved; Rwanda checkouts prefer MoPay for new payments.
+    customerMobileMoneyProviders: { mopay: true, besoft: true },
     companyFundingMethod: "payer_funded", productMappings: [],
     rraBands: ([
       [1, 1000, 160, 80], [1001, 10000, 300, 150], [10001, 40000, 500, 250],
@@ -41,6 +44,10 @@ export function validateCompanyPolicy(policy: CompanyPaymentPolicy): void {
     Object.keys(policy.membershipPaymentMethods).length !== 3 ||
     Object.values(policy.membershipPaymentMethods).some(value => typeof value !== "boolean")
   )) throw new Error("Choose enabled membership payment methods.");
+  if (policy.customerMobileMoneyProviders && (
+    Object.keys(policy.customerMobileMoneyProviders).length !== 2 ||
+    Object.values(policy.customerMobileMoneyProviders).some(value => typeof value !== "boolean")
+  )) throw new Error("Choose which customer Mobile Money providers are enabled.");
   const bps = [policy.sigaShareBps, policy.besoftShareBps, policy.creatorShareBps ?? 0, policy.subscriptionCreatorShareBps ?? 4000, policy.creatorContributionBps, ...Object.values(policy.utilityCommissionBps)];
   const airtimeBps = Object.values(policy.airtimeAllocationBps ?? { customerCashback: 100, siga: 50, besoft: 75, creator: 100 });
   const directAllocations = policy.utilityDirectAllocationBps ?? {

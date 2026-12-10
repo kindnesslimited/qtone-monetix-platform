@@ -46,11 +46,12 @@ test("transactional clicks, playback deduplication and audited fund release", {
     assert.equal((await recordContentClick(tx, { ...input, viewId: clickId })).counted, false);
     assert.equal((await recordContentClick(tx, { ...input, viewId: randomUUID() })).counted, false);
     const [totals] = await tx.select().from(qtoneContentTable).where(eq(qtoneContentTable.id, content.id));
-    assert.equal(totals.views, 1);
+    assert.equal(totals.views, 2);
     assert.equal(totals.qualifiedViews, 1);
     const events = await tx.select().from(qtoneViewEventsTable).where(eq(qtoneViewEventsTable.contentId, content.id));
-    assert.equal(events.length, 1);
-    assert.equal(events[0].rewardQualified, true);
+    assert.equal(events.length, 2);
+    assert.equal(events.filter(event => event.rewardQualified).length, 1);
+    assert.equal(events.filter(event => !event.rewardQualified).length, 1);
     // Another item earns independently; videos/photos/text all use this ledger.
     const [photo] = await tx.insert(qtoneContentTable).values({
       creatorId: creator.id, title: "Rollback-only photo", category: "music", contentType: "image",
@@ -67,7 +68,7 @@ test("transactional clicks, playback deduplication and audited fund release", {
     })).counted, true);
     // After the existing repeat window, a new visit can qualify again.
     await tx.update(qtoneViewEventsTable).set({ createdAt: new Date(Date.now() - 31 * 86_400_000) })
-      .where(eq(qtoneViewEventsTable.id, events[0].id));
+      .where(eq(qtoneViewEventsTable.contentId, content.id));
     assert.equal((await recordContentClick(tx, { ...input, viewId: randomUUID() })).counted, true);
     const live = await liveCreatorRewards(tx);
     assert.equal(live.allocations.find(row => row.creatorId === creator.id)?.views, 3);
@@ -94,6 +95,16 @@ test("transactional clicks, playback deduplication and audited fund release", {
       eq(qtoneAdminAuditTable.action, "creator_click_rewards_released"),
     ));
     assert.equal(audit.length, 1);
+    const [previewPost] = await tx.insert(qtoneContentTable).values({
+      creatorId: creator.id, title: "Preview-only visit test", category: "music",
+      contentType: "video", status: "published",
+    }).returning();
+    assert.equal((await recordContentClick(tx, {
+      ...input, contentId: previewPost.id, viewId: randomUUID(), rewardEligible: false,
+    })).counted, false);
+    assert.equal((await recordContentClick(tx, {
+      ...input, contentId: previewPost.id, viewId: randomUUID(), rewardEligible: true,
+    })).counted, true);
     throw rollback;
   }), error => error === rollback);
   assert.equal((await db.select().from(qtoneCreatorsTable).where(eq(qtoneCreatorsTable.id, fixtureCreatorId))).length, 0);

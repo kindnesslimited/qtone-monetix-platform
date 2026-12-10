@@ -52,8 +52,13 @@ import {
   requireQtoneCreator,
 } from "../lib/qtone-auth";
 import { toQtoneCreatorProfile } from "../lib/qtone-mappers";
+import { approvedDirectoryLinks } from "../lib/creator-directory";
+import { recordProfileOrChannelVisit } from "../lib/qtone-channel-visit";
+import { LEGACY_CHANNEL_PLATFORMS } from "../lib/qtone-directory-referrals";
+import { publicCreatorMarketFilter } from "../lib/monetix-broadcaster-profiles";
 import { isCountryInPlatformMarket, resolvePlatformMarket } from "../lib/platform-market";
 import { activeCreatorPageAccessExpiresAt } from "../lib/creator-page-access";
+import { getQtonePreviewState } from "../lib/qtone-preview";
 import { recordContentClick } from "../lib/qtone-click-rewards";
 import {
   createQtoneLiveGameStream,
@@ -180,8 +185,10 @@ router.post("/qtone/views", requireQtoneAuth, async (req, res): Promise<void> =>
       res.json({ counted: false, views: 0, qualifiedViews: 0 });
       return;
     }
-    if (target.targetType !== "event" &&
-        !await activeCreatorPageAccessExpiresAt(userId, resolvePlatformMarket(req))) {
+    const hasPaidPageAccess = target.targetType === "event"
+      ? false
+      : Boolean(await activeCreatorPageAccessExpiresAt(userId, resolvePlatformMarket(req)));
+    if (target.targetType !== "event" && !hasPaidPageAccess && !getQtonePreviewState(req)?.canPlay) {
       res.status(403).json({
         error: resolvePlatformMarket(req) === "qtone"
           ? "Buy and receive any QTONE utility to earn qualified creator-page visits for 30 days."
@@ -249,60 +256,28 @@ router.post("/qtone/views", requireQtoneAuth, async (req, res): Promise<void> =>
         .where(and(
           eq(qtoneCreatorsTable.handle, handle),
           eq(qtoneCreatorsTable.status, "active"),
+          await publicCreatorMarketFilter(resolvePlatformMarket(req)),
         ))
         .limit(1);
       if (!creator) {
         res.status(404).json({ error: "Creator profile not found." });
         return;
       }
-      if (target.targetType === "channel" && !creator.socialLinks.some(link => link.platform === channel && link.url)) {
+      if (target.targetType === "channel" && !approvedDirectoryLinks(creator.socialLinks).some(link => link.platform === channel && link.url)) {
         res.status(404).json({ error: "This channel is not listed on the creator profile." });
         return;
       }
-      const storedTarget = target.targetType === "channel" ? `${creator.id}:${channel}` : creator.id;
+      if (target.targetType === "channel" && !LEGACY_CHANNEL_PLATFORMS.has(channel)) {
+        res.json({ counted: false, views: creator.profileViews, qualifiedViews: 0 }); return;
+      }
       if (creator.userId === userId) {
         res.json({ counted: false, views: creator.profileViews, qualifiedViews: 0 });
         return;
       }
-      const result = await db.transaction(async (tx) => {
-        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`qtone-view-30d:${userId}:${storedTarget}`}))`);
-        const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-        const [recentView] = await tx.select({ id: qtoneViewEventsTable.id })
-          .from(qtoneViewEventsTable)
-          .where(and(
-            eq(qtoneViewEventsTable.targetType, target.targetType),
-            eq(qtoneViewEventsTable.targetId, storedTarget),
-            eq(qtoneViewEventsTable.viewerUserId, userId),
-            gte(qtoneViewEventsTable.createdAt, thirtyDaysAgo),
-          ))
-          .limit(1);
-        if (recentView) {
-          const [latest] = await tx.select({ views: qtoneCreatorsTable.profileViews })
-            .from(qtoneCreatorsTable)
-            .where(eq(qtoneCreatorsTable.id, creator.id))
-            .limit(1);
-          return { counted: false, views: latest?.views ?? creator.profileViews, qualifiedViews: 0 };
-        }
-        const [inserted] = await tx.insert(qtoneViewEventsTable).values({
-          viewId: target.viewId,
-          targetType: target.targetType,
-          targetId: storedTarget,
-          creatorId: creator.id,
-          rewardQualified: true,
-          contentId: null,
-          viewerUserId: userId,
-        }).onConflictDoNothing({ target: qtoneViewEventsTable.viewId }).returning({ id: qtoneViewEventsTable.id });
-        if (inserted && target.targetType === "creator") {
-          await tx.update(qtoneCreatorsTable)
-            .set({ profileViews: sql`${qtoneCreatorsTable.profileViews} + 1` })
-            .where(eq(qtoneCreatorsTable.id, creator.id));
-        }
-        const [latest] = await tx.select({ views: qtoneCreatorsTable.profileViews })
-          .from(qtoneCreatorsTable)
-          .where(eq(qtoneCreatorsTable.id, creator.id))
-          .limit(1);
-        return { counted: Boolean(inserted), views: latest?.views ?? 0, qualifiedViews: inserted ? 1 : 0 };
-      });
+      const result = await db.transaction(tx => recordProfileOrChannelVisit(tx, {
+        userId, creatorId: creator.id, channel: target.targetType === "channel" ? channel : undefined,
+        viewId: target.viewId, rewardEligible: hasPaidPageAccess,
+      }));
       res.setHeader("Cache-Control", "private, no-store");
       res.json(RecordQtoneViewResponse.parse(result));
       return;
@@ -333,7 +308,8 @@ router.post("/qtone/views", requireQtoneAuth, async (req, res): Promise<void> =>
       return;
     }
     const result = await db.transaction(tx => recordContentClick(tx, {
-      userId, contentId: content.content.id, creatorId: content.creator.id, viewId: target.viewId,
+      userId, contentId: content.content.id, creatorId: content.creator.id,
+      viewId: target.viewId, rewardEligible: hasPaidPageAccess,
     }));
     res.setHeader("Cache-Control", "private, no-store");
     res.json(RecordQtoneViewResponse.parse(result));

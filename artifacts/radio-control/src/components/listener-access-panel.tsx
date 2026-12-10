@@ -27,6 +27,7 @@ function errorMessage(error: unknown): string {
 
 export function ListenerAccessPanel({ station, access, onAccessChange }: Props) {
   const [phone, setPhone] = useState('');
+  const [provider, setProvider] = useState<'besoft' | 'playpawa'>(station.mopayAvailable ? 'playpawa' : 'besoft');
   const [payerEmail, setPayerEmail] = useState('');
   const [code, setCode] = useState('');
   const [checkout, setCheckout] = useState<ListenerCheckout | null>(null);
@@ -44,6 +45,10 @@ export function ListenerAccessPanel({ station, access, onAccessChange }: Props) 
   const [recoveryError, setRecoveryError] = useState('');
   const [copiedRecovery, setCopiedRecovery] = useState('');
   const polling = useRef(false);
+  useEffect(() => {
+    if (provider === 'besoft' && !station.besoftAvailable && station.mopayAvailable) setProvider('playpawa');
+    if (provider === 'playpawa' && !station.mopayAvailable && station.besoftAvailable) setProvider('besoft');
+  }, [provider, station.besoftAvailable, station.mopayAvailable]);
 
   const refreshAccess = useCallback(async () => {
     try {
@@ -92,6 +97,7 @@ export function ListenerAccessPanel({ station, access, onAccessChange }: Props) 
         payerMsisdn: phone.trim(),
         payerEmail: payerEmail.trim(),
         idempotencyKey: crypto.randomUUID(),
+        provider,
       }, { credentials: 'include' });
       setCheckout(result);
       if (result.status === 'succeeded' && result.accessCode) {
@@ -227,7 +233,9 @@ export function ListenerAccessPanel({ station, access, onAccessChange }: Props) 
     }
   };
 
-  const method = station.paymentMethod === 'azam_pay_collection' ? 'Azam Pesa' : 'MTN Mobile Money';
+  const method = station.currency === 'TZS' ? 'B Mobile Money · Azam Pesa' :
+    [station.besoftAvailable, station.mopayAvailable].filter(Boolean).length > 1 ? 'M or B Mobile Money' :
+      station.besoftAvailable ? 'B Mobile Money' : 'M Mobile Money';
   const amount = `${station.price.toLocaleString()} ${station.currency}`;
   const pending = checkout?.status === 'pending';
 
@@ -245,11 +253,15 @@ export function ListenerAccessPanel({ station, access, onAccessChange }: Props) 
     {!access?.authorized && station.checkoutEnabled && <form className="access-form" onSubmit={startPayment}>
       <label htmlFor="payer-phone">Your mobile-money number</label>
       <div className="access-phone-row"><Smartphone size={17} aria-hidden="true" /><input id="payer-phone" value={phone} onChange={event => setPhone(event.target.value)} autoComplete="tel" inputMode="tel" placeholder={station.currency === 'RWF' ? '250788123456' : '255712345678'} required disabled={pending || loading} /></div>
+      {station.currency === 'RWF' && station.besoftAvailable && station.mopayAvailable && <label htmlFor="payment-provider">Mobile Money provider</label>}
+      {station.currency === 'RWF' && station.besoftAvailable && station.mopayAvailable && <select id="payment-provider" value={provider} onChange={event => setProvider(event.target.value as 'besoft' | 'playpawa')} disabled={pending || loading}>
+        <option value="playpawa">M Mobile Money</option><option value="besoft">B Mobile Money</option>
+      </select>}
       <label htmlFor="payer-email">Email for access-code recovery</label>
       <input id="payer-email" className="access-recovery-email" type="email" autoComplete="email" maxLength={320} value={payerEmail} onChange={event => setPayerEmail(event.target.value)} placeholder="you@example.com" required disabled={pending || loading} />
       <button className="button button-primary access-pay-button" type="submit" disabled={loading || pending}>
         {loading ? <LoaderCircle size={16} className="spin" /> : <img src={assetUrl('/monetix-logo-light.svg')} alt="" className="access-pay-logo" />}
-        {pending ? 'Payment awaiting confirmation' : `Pay ${amount} with Monetix`}
+        {pending ? 'Payment awaiting confirmation' : `Pay ${amount} with ${provider === 'playpawa' ? 'M' : 'B'} Mobile Money`}
       </button>
       <p className="access-security-note">We use this email only for payment-code recovery. Approve the prompt on your phone; Monetix never asks for your mobile-money PIN.</p>
     </form>}
@@ -257,7 +269,7 @@ export function ListenerAccessPanel({ station, access, onAccessChange }: Props) 
 
     {checkout && <div className={`access-payment-state access-payment-${checkout.status}`} role="status">
       {checkout.status === 'pending' ? <LoaderCircle className="spin" size={16} /> : checkout.status === 'succeeded' ? <Check size={16} /> : <CircleAlert size={16} />}
-      <div><strong>{checkout.status === 'pending' ? 'Check your phone' : checkout.status === 'succeeded' ? 'Payment confirmed' : 'Payment not completed'}</strong><span>{checkout.message}</span></div>
+      <div><strong>{checkout.status === 'pending' ? 'Check your phone' : checkout.status === 'succeeded' ? 'Payment confirmed' : 'Payment not completed'}</strong><span>{checkout.provider === 'playpawa' ? 'M Mobile Money · ' : 'B Mobile Money · '}{checkout.message}</span></div>
       {checkout.status === 'pending' && <button type="button" className="access-text-button" onClick={() => {
         void getListenerCheckout(checkout.id, { credentials: 'include' }).then(setCheckout).catch(() => setError('Status check failed; try again shortly.'));
       }}>Check status</button>}

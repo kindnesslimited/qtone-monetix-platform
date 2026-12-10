@@ -6,8 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { QtoneContentInputContentType } from './qtoneContentInputContentType';
+import type { QtoneOriginalRelease } from './qtoneOriginalRelease';
 
 export interface QtoneContentInput {
+  release?: QtoneOriginalRelease | null;
   /**
      * @minLength 2
      * @maxLength 180

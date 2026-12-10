@@ -32,9 +32,10 @@ import {
   qtonePlaybackSessionsTable,
 } from "@workspace/db";
 import { getQtoneCreatorForUser, getQtoneUserId, requireQtoneAdmin, requireQtoneAuth, requireQtoneCreator } from "../lib/qtone-auth";
+import { reconcileDirectoryLinks, safeDirectoryUrl } from "../lib/creator-directory";
+import { canPublishOriginalRelease, ensureOriginalReleaseSchema, readOriginalReleases, writeOriginalRelease } from "../lib/qtone-original-releases";
 import { toQtoneCreatorProfile, toQtoneManagedContent } from "../lib/qtone-mappers";
 import { QtoneObjectStorage } from "../lib/qtone-object-storage";
-import { importPublicYoutubeFeed } from "../lib/qtone-youtube-feed";
 import { isCountryInPlatformMarket, resolvePlatformMarket } from "../lib/platform-market";
 import { creatorFundCashoutAvailableRwf } from "../lib/qtone-creator-fund";
 import { liveCreatorRewards } from "../lib/qtone-live-rewards";
@@ -168,8 +169,8 @@ router.put("/qtone/me/creator-profile", requireQtoneAuth, async (req, res): Prom
     });
     return;
   }
-  if (!isSafeProfileAvatarUrl(body.avatarUrl) || body.socialLinks.some((link) => !isSafeWebUrl(link.url))) {
-    res.status(400).json({ error: "Each channel link must be a valid HTTP or HTTPS URL." });
+  if (!isSafeProfileAvatarUrl(body.avatarUrl) || body.socialLinks.some((link) => !safeDirectoryUrl(link.platform, link.url))) {
+    res.status(400).json({ error: "Use a secure public URL that matches each channel type." });
     return;
   }
   const avatarAssetId = profileImageAssetId(body.avatarUrl);
@@ -191,11 +192,17 @@ router.put("/qtone/me/creator-profile", requireQtoneAuth, async (req, res): Prom
       countryCode: body.countryCode.toUpperCase(),
       primaryCategory: body.primaryCategory.trim(),
       avatarUrl: body.avatarUrl ?? null,
-      socialLinks: body.socialLinks,
+      socialLinks: reconcileDirectoryLinks(existing?.socialLinks ?? [], body.socialLinks),
       status: "active" as const,
     };
-    const [creator] = await db.insert(qtoneCreatorsTable)
-      .values(values)
+    const creator = await db.transaction(async tx => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`qtone-profile-save:${userId}`}))`);
+      const [locked] = await tx.select().from(qtoneCreatorsTable)
+        .where(eq(qtoneCreatorsTable.userId, userId)).for("update");
+      if (locked && locked.status !== "active") return null;
+      const links = reconcileDirectoryLinks(locked?.socialLinks ?? [], body.socialLinks);
+      const [saved] = await tx.insert(qtoneCreatorsTable)
+      .values({ ...values, socialLinks: links })
       .onConflictDoUpdate({
         target: qtoneCreatorsTable.userId,
         set: {
@@ -205,21 +212,21 @@ router.put("/qtone/me/creator-profile", requireQtoneAuth, async (req, res): Prom
           countryCode: values.countryCode,
           primaryCategory: values.primaryCategory,
           avatarUrl: values.avatarUrl,
-          socialLinks: values.socialLinks,
+          socialLinks: links,
           updatedAt: new Date(),
         },
       })
       .returning();
+      return saved;
+    });
+    if (!creator) { res.status(403).json({ error: "This creator profile is restricted." }); return; }
     await db.insert(qtoneUsersTable)
       .values({ clerkUserId: userId, role: "creator" })
       .onConflictDoUpdate({
         target: qtoneUsersTable.clerkUserId,
         set: { role: "creator", updatedAt: new Date() },
       });
-    if (creator.socialLinks.some(link => link.platform === "youtube")) {
-      void importPublicYoutubeFeed(creator).catch(error =>
-        req.log.warn({ err: error, creatorId: creator.id }, "Initial YouTube channel import needs retry"));
-    }
+    // Saving a directory link is not authorization to import or publish external content.
     res.json(SaveQtoneMyCreatorProfileResponse.parse(await toQtoneCreatorProfile(creator)));
   } catch (error) {
     const code = (error as { code?: string }).code;
@@ -272,7 +279,10 @@ router.get("/qtone/me/content", requireQtoneCreator, async (req, res): Promise<v
       .orderBy(desc(qtoneContentTable.updatedAt))
       .limit(250);
     res.setHeader("Cache-Control", "private, no-store");
-    res.json(ListQtoneMyContentResponse.parse(rows.map(toQtoneManagedContent)));
+    const releases = await readOriginalReleases(rows.filter(row => row.contentType === "audio").map(row => row.id));
+    res.json(ListQtoneMyContentResponse.parse(rows.map(row => ({
+      ...toQtoneManagedContent(row), release: releases.get(row.id) ?? null,
+    }))));
   } catch (error) {
     req.log.error({ err: error }, "Unable to load QTONE creator content");
     res.status(503).json({ error: "Creator content could not be loaded." });
@@ -288,6 +298,9 @@ router.post("/qtone/me/content", requireQtoneCreator, async (req, res): Promise<
     return;
   }
   const body = parsed.data;
+  if (body.release && body.contentType !== "audio") {
+    res.status(400).json({ error: "Release details belong to music or podcast audio." }); return;
+  }
   if (body.contentType === "text" && body.mediaAssetId) {
     res.status(400).json({ error: "Text posts cannot have a media upload. Choose photo, video, or audio instead." });
     return;
@@ -305,7 +318,9 @@ router.post("/qtone/me/content", requireQtoneCreator, async (req, res): Promise<
     return;
   }
   try {
-    const [content] = await db.insert(qtoneContentTable).values({
+    await ensureOriginalReleaseSchema();
+    const content = await db.transaction(async tx => {
+      const [created] = await tx.insert(qtoneContentTable).values({
       creatorId: creator.id,
       title: body.title.trim(),
       description: body.description.trim(),
@@ -314,8 +329,11 @@ router.post("/qtone/me/content", requireQtoneCreator, async (req, res): Promise<
       mediaAssetId: body.mediaAssetId ?? null,
       thumbnailAssetId: body.thumbnailAssetId ?? null,
       status: "draft",
-    }).returning();
-    res.status(201).json(CreateQtoneContentResponse.parse(toQtoneManagedContent(content)));
+      }).returning();
+      if (body.release) await writeOriginalRelease(tx, created.id, body.release);
+      return created;
+    });
+    res.status(201).json(CreateQtoneContentResponse.parse({ ...toQtoneManagedContent(content), release: body.release ?? null }));
   } catch (error) {
     req.log.error({ err: error }, "Unable to create QTONE content draft");
     res.status(503).json({ error: "The content draft could not be saved." });
@@ -344,6 +362,12 @@ router.patch("/qtone/me/content/:contentId", requireQtoneCreator, async (req, re
     }
 
     const nextType = parsed.data.contentType ?? current.contentType;
+    if (parsed.data.release && nextType !== "audio") {
+      res.status(400).json({ error: "Release details belong to music or podcast audio." }); return;
+    }
+    const savedRelease = nextType === "audio" ? (await readOriginalReleases([current.id])).get(current.id) : null;
+    const nextRelease = nextType !== "audio" ? null :
+      parsed.data.release === undefined ? savedRelease ?? null : parsed.data.release;
     const nextAssetId = parsed.data.mediaAssetId === undefined
       ? current.mediaAssetId
       : parsed.data.mediaAssetId;
@@ -362,8 +386,11 @@ router.patch("/qtone/me/content/:contentId", requireQtoneCreator, async (req, re
       res.status(400).json({ error: "The selected thumbnail is not ready or does not belong to this creator." });
       return;
     }
-    const hasImportedSource = Boolean(current.sourcePlatform && current.sourceUrl);
+    const hasImportedSource = !nextAssetId && Boolean(current.sourcePlatform && current.sourceUrl);
     const publishRequested = parsed.data.status === "pending_review" || parsed.data.status === "published";
+    if ((publishRequested || current.status === "published" && !parsed.data.status) && nextType === "audio" && !hasImportedSource && !canPublishOriginalRelease(nextRelease)) {
+      res.status(400).json({ error: "Add the artist, release title and rights declaration, then confirm your permission to publish this audio." }); return;
+    }
     if (publishRequested && nextType !== "text" && !nextAssetId && !hasImportedSource) {
       res.status(400).json({ error: "Attach and verify original media before publishing." });
       return;
@@ -388,11 +415,16 @@ router.patch("/qtone/me/content/:contentId", requireQtoneCreator, async (req, re
       moderationNote: moderationHold ? current.moderationNote : null,
       updatedAt: new Date(),
     };
-    const [content] = await db.update(qtoneContentTable)
-      .set(update)
-      .where(eq(qtoneContentTable.id, current.id))
-      .returning();
-    res.json(UpdateQtoneContentResponse.parse(toQtoneManagedContent(content)));
+    await ensureOriginalReleaseSchema();
+    const content = await db.transaction(async tx => {
+      const [saved] = await tx.update(qtoneContentTable).set(update)
+        .where(eq(qtoneContentTable.id, current.id)).returning();
+      if (parsed.data.release !== undefined || nextType !== current.contentType) {
+        await writeOriginalRelease(tx, current.id, nextRelease);
+      }
+      return saved;
+    });
+    res.json(UpdateQtoneContentResponse.parse({ ...toQtoneManagedContent(content), release: nextRelease }));
   } catch (error) {
     req.log.error({ err: error }, "Unable to update QTONE content");
     res.status(503).json({ error: "Content could not be updated. Please retry." });
@@ -447,7 +479,6 @@ router.get("/qtone/me/dashboard", requireQtoneCreator, async (req, res): Promise
       content: sql<number>`count(distinct ${qtoneViewEventsTable.viewerUserId}) filter (where ${qtoneViewEventsTable.targetType} = 'content')`,
       profile: sql<number>`count(distinct ${qtoneViewEventsTable.viewerUserId}) filter (where ${qtoneViewEventsTable.targetType} = 'creator')`,
     }).from(qtoneViewEventsTable).where(and(eq(qtoneViewEventsTable.creatorId, creator.id),
-      eq(qtoneViewEventsTable.rewardQualified, true),
       sql`${qtoneViewEventsTable.viewerUserId} <> ${creator.userId}`));
     const [qualifiedMembers] = await db.select({
       members: sql<number>`count(distinct ${qtoneViewEventsTable.viewerUserId})`,
@@ -461,7 +492,6 @@ router.get("/qtone/me/dashboard", requireQtoneCreator, async (req, res): Promise
       members: sql<number>`count(distinct ${qtoneViewEventsTable.viewerUserId})`,
     }).from(qtoneViewEventsTable).where(and(eq(qtoneViewEventsTable.creatorId, creator.id),
       eq(qtoneViewEventsTable.targetType, "content"),
-      eq(qtoneViewEventsTable.rewardQualified, true),
       sql`${qtoneViewEventsTable.viewerUserId} <> ${creator.userId}`,
       sql`${qtoneViewEventsTable.createdAt} >= ${dayStart.toISOString()}`)).groupBy(viewDay);
     const qualifiedDay = viewDay;
@@ -490,10 +520,10 @@ router.get("/qtone/me/dashboard", requireQtoneCreator, async (req, res): Promise
       .where(and(eq(qtoneContentTable.creatorId, creator.id), eq(qtoneContentTable.status, "pending_review")));
     const [viewTotals] = await db.select({
       views: count(),
+      qualified: sql<number>`count(*) filter (where ${qtoneViewEventsTable.rewardQualified})::int`,
     }).from(qtoneViewEventsTable).where(and(
       eq(qtoneViewEventsTable.creatorId, creator.id),
       inArray(qtoneViewEventsTable.targetType, ["creator", "channel", "content"]),
-      eq(qtoneViewEventsTable.rewardQualified, true),
       sql`${qtoneViewEventsTable.viewerUserId} <> ${creator.userId}`,
     ));
     const [enabledMarket] = await db.select({ countryCode: qtoneMarketRulesTable.countryCode })
@@ -593,8 +623,8 @@ router.get("/qtone/me/dashboard", requireQtoneCreator, async (req, res): Promise
       totalContent: Number(total?.value ?? 0),
       publishedContent: Number(published?.value ?? 0),
       pendingReview: Number(pending?.value ?? 0),
-      totalViews: Number(viewTotals?.views ?? 0),
-      qualifiedViews: Number(viewTotals?.views ?? 0),
+       totalViews: Number(viewTotals?.views ?? 0),
+       qualifiedViews: Number(viewTotals?.qualified ?? 0),
       earnings: [...earningsByCurrency.values()],
       rewardPeriods: rewardRows.map(reward => ({
         id: reward.id,

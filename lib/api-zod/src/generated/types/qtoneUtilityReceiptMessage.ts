@@ -5,21 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { QtoneUtilityReceiptMessageProvider } from './qtoneUtilityReceiptMessageProvider';
-import type { QtoneUtilityReceiptMessageSenderId } from './qtoneUtilityReceiptMessageSenderId';
-import type { QtoneUtilityReceiptMessageSmsStatus } from './qtoneUtilityReceiptMessageSmsStatus';
 
 export interface QtoneUtilityReceiptMessage {
-  provider: QtoneUtilityReceiptMessageProvider;
-  senderId: QtoneUtilityReceiptMessageSenderId;
-  smsStatus: QtoneUtilityReceiptMessageSmsStatus;
-  statusMessage: string;
   fullMessage: string;
-  /** @nullable */
-  smsMessage: string | null;
-  /** @nullable */
-  smsCharacters: number | null;
-  smsAvailable: boolean;
-  /** @nullable */
-  unavailableReason: string | null;
 }

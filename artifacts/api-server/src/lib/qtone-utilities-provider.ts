@@ -1,5 +1,6 @@
 type JsonRecord = Record<string, unknown>;
 import { readEfasheEbmInvoice, type EfasheEbmInvoice } from "./qtone-electricity-invoice";
+import { isSafeUtilityExtraInfoKey, isStarTimesService } from "./qtone-utility-rules";
 
 export type EfasheAmountOption = {
   amount: number;
@@ -189,6 +190,7 @@ export function parseEfasheValidation(body: unknown): EfasheValidation {
   const vendMax = finiteNumber(data.vendMax);
   const availableBalance = finiteNumber(data.availTrxBalance);
   type ListedAmount = EfasheAmountOption;
+  const isStarTimes = isStarTimesService(data.verticalId as string, data.pdtName as string, data.svcProviderName as string);
   const selectAmounts: ListedAmount[] = Array.isArray(data.selectAmount)
     ? data.selectAmount.flatMap((option) => {
       if (!record(option)) return [];
@@ -199,7 +201,8 @@ export function parseEfasheValidation(body: unknown): EfasheValidation {
       const duration = safeString(option.duration, 80);
       const category = safeString(option.category, 80);
       const description = safeString(option.description, 300);
-      const extraInfoKey = safeString(option.extraInfoKey, 64) || (bundleId ? safeString(data.stockExtraInfoKey, 64) : "");
+      const suppliedKey = safeString(option.extraInfoKey, 64) || (bundleId ? safeString(data.stockExtraInfoKey, 64) : "");
+      const extraInfoKey = isSafeUtilityExtraInfoKey(suppliedKey) ? suppliedKey : "";
       return amount !== null && amount > 0 && currency === "RWF"
         ? [{ amount, currency, ...(name ? { name } : {}), ...(bundleId ? { bundleId } : {}),
           ...(category ? { category } : {}), ...(duration ? { duration } : {}),
@@ -208,7 +211,8 @@ export function parseEfasheValidation(body: unknown): EfasheValidation {
     })
     : [];
   const stockAmounts: ListedAmount[] = [];
-  const extraInfoKey = safeString(data.stockExtraInfoKey, 64);
+  const suppliedStockExtraInfoKey = safeString(data.stockExtraInfoKey, 64);
+  const extraInfoKey = isSafeUtilityExtraInfoKey(suppliedStockExtraInfoKey) ? suppliedStockExtraInfoKey : "";
   function readStock(items: unknown, category = "", duration = "", depth = 0) {
     if (!Array.isArray(items) || depth > 8) return;
     for (const item of items.slice(0, 1000)) {
@@ -224,20 +228,35 @@ export function parseEfasheValidation(body: unknown): EfasheValidation {
         const amount = finiteNumber(item.price);
         const bundleId = safeString(item.id, 100);
         const name = safeString(item.label, 120);
+        const itemKey = safeString(item.extraInfoKey, 64) || extraInfoKey;
         if (amount === null || !Number.isSafeInteger(amount) || amount <= 0 ||
-          !bundleId || !name || item.currency !== "RWF" || extraInfoKey !== "bundle_id") continue;
-        stockAmounts.push({ amount, currency: "RWF", name, bundleId, extraInfoKey,
+          !bundleId || !name || item.currency !== "RWF" ||
+          !(isStarTimes ? isSafeUtilityExtraInfoKey(itemKey) : itemKey === "bundle_id")) continue;
+        stockAmounts.push({ amount, currency: "RWF", name, bundleId, extraInfoKey: itemKey,
           category, duration, description: safeString(item.description, 300) });
         continue;
       }
       const amount = finiteNumber(item.worth);
       const name = safeString(item.skuName, 120).trim();
-      if (amount !== null && amount > 0) stockAmounts.push({ amount, currency: "RWF", ...(name ? { name } : {}) });
+      const skuId = isStarTimes ? safeString(item.skuId, 100) : "";
+      const itemKey = safeString(item.extraInfoKey, 64) || extraInfoKey;
+      if (isStarTimes && amount !== null && Number.isSafeInteger(amount) && amount > 0 &&
+        skuId && name && isSafeUtilityExtraInfoKey(itemKey) &&
+        (!item.currency || safeString(item.currency, 3).toUpperCase() === "RWF")) {
+        stockAmounts.push({ amount, currency: "RWF", name, bundleId: skuId, extraInfoKey: itemKey,
+          category: safeString(item.category, 80), duration: safeString(item.duration, 80),
+          description: safeString(item.description, 300) });
+      } else if (amount !== null && amount > 0) {
+        stockAmounts.push({ amount, currency: "RWF", ...(name ? { name } : {}) });
+      }
     }
   }
   readStock(data.stock);
   const amountOptionMap = new Map<string, ListedAmount>();
-  for (const option of selectAmounts) amountOptionMap.set(`${option.currency}:${option.amount}`, option);
+  for (const option of selectAmounts) {
+    const key = option.bundleId ? `bundle:${option.bundleId}` : `${option.currency}:${option.amount}`;
+    amountOptionMap.set(key, option);
+  }
   for (const option of stockAmounts) {
     const key = option.bundleId ? `bundle:${option.bundleId}` : `${option.currency}:${option.amount}`;
     if (!amountOptionMap.has(key) || option.name) amountOptionMap.set(key, option);

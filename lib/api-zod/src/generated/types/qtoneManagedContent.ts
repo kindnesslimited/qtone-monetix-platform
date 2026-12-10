@@ -8,8 +8,10 @@
 import type { QtoneContentSourcePlatform } from './qtoneContentSourcePlatform';
 import type { QtoneManagedContentContentType } from './qtoneManagedContentContentType';
 import type { QtoneManagedContentStatus } from './qtoneManagedContentStatus';
+import type { QtoneOriginalRelease } from './qtoneOriginalRelease';
 
 export interface QtoneManagedContent {
+  release?: QtoneOriginalRelease | null;
   id: string;
   title: string;
   description: string;

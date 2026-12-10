@@ -3,6 +3,9 @@ import { and, count, desc, eq, gte, ilike, lt, ne, or, sql } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
 import { Router, type IRouter, type Request } from "express";
 import {
+  GetQtoneAdminAyrshareReportResponse,
+  RefreshQtoneAdminAyrshareMetricsBody,
+  RefreshQtoneAdminAyrshareMetricsResponse,
   GetQtoneAdminDashboardResponse,
   GetQtoneAdminContentViewsQueryParams,
   GetQtoneAdminContentViewsResponse,
@@ -34,12 +37,16 @@ import {
   qtoneCreatorPayoutFeeRulesTable,
   qtoneMarketRulesTable,
   qtoneUsersTable,
+  ayrsharePublicationsTable,
 } from "@workspace/db";
 import { requireQtoneAdmin, getQtoneUserId } from "../lib/qtone-auth";
+import { ayrshareDeletePost } from "../lib/ayrshare";
+import { ensureAyrshareSchema, existingAyrshareProfile, profileKey, refreshAyrshareCreatorMetrics } from "../lib/ayrshare-store";
 import { publicCreatorMarketFilter } from "../lib/monetix-broadcaster-profiles";
 import { importPublicYoutubeFeed } from "../lib/qtone-youtube-feed";
 import { resolvePlatformMarket } from "../lib/platform-market";
 import { toQtoneAdminCreator, toQtoneManagedContent } from "../lib/qtone-mappers";
+import { reconcileDirectoryLinks, safeDirectoryUrl } from "../lib/creator-directory";
 import { getBeSoftConnection } from "../lib/besoft";
 import {
   DEFAULT_QTONE_PAYOUT_FEE_RULES,
@@ -48,6 +55,7 @@ import {
 } from "../lib/qtone-payout-fees";
 
 const router: IRouter = Router();
+const socialReportPageSize = 50;
 function creatorMarketFilter(req: Request) {
   return resolvePlatformMarket(req) === "qtone"
     ? eq(qtoneCreatorsTable.countryCode, "RW")
@@ -72,6 +80,168 @@ function profileImageAssetId(value: string | null | undefined): string | null {
   if (!value) return null;
   return /^\/api\/qtone\/media\/([0-9a-f-]{36})$/i.exec(value)?.[1] ?? null;
 }
+
+router.get("/qtone/admin/ayrshare", requireQtoneAdmin, async (req, res): Promise<void> => {
+  const today = new Date();
+  const defaultTo = today.toISOString().slice(0, 10);
+  const start = new Date(today);
+  start.setUTCDate(start.getUTCDate() - 29);
+  const defaultFrom = start.toISOString().slice(0, 10);
+  const fromText = typeof req.query.from === "string" ? req.query.from : defaultFrom;
+  const toText = typeof req.query.to === "string" ? req.query.to : defaultTo;
+  const search = typeof req.query.search === "string" ? req.query.search.trim().slice(0, 120) : "";
+  const page = Math.max(1, Math.min(10_000, Number.parseInt(String(req.query.page ?? "1"), 10) || 1));
+  const validDate = (value: string | undefined) => {
+    if (!value) return true;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const parsed = new Date(`${value}T00:00:00.000Z`);
+    return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+  };
+  if (!validDate(fromText) || !validDate(toText) || fromText > toText ||
+    new Date(`${toText}T00:00:00.000Z`).getTime() - new Date(`${fromText}T00:00:00.000Z`).getTime() > 366 * 24 * 60 * 60_000) {
+    res.status(400).json({ error: "Choose a valid publication date range." }); return;
+  }
+  try {
+    await ensureAyrshareSchema();
+    const filters = [creatorMarketFilter(req)];
+    if (fromText) filters.push(gte(ayrsharePublicationsTable.createdAt, new Date(`${fromText}T00:00:00.000Z`)));
+    if (toText) {
+      const end = new Date(`${toText}T00:00:00.000Z`);
+      end.setUTCDate(end.getUTCDate() + 1);
+      filters.push(lt(ayrsharePublicationsTable.createdAt, end));
+    }
+    if (search) {
+      const term = `%${search}%`;
+      filters.push(or(
+        ilike(qtoneContentTable.title, term),
+        ilike(qtoneCreatorsTable.displayName, term),
+        ilike(qtoneCreatorsTable.handle, term),
+        ilike(ayrsharePublicationsTable.platformsKey, term),
+        ilike(ayrsharePublicationsTable.state, term),
+      )!);
+    }
+    const where = and(...filters);
+    const [totals] = await db.select({
+      total: count(),
+      scheduled: sql<number>`count(*) filter (where ${ayrsharePublicationsTable.state} = 'scheduled')`,
+      published: sql<number>`count(*) filter (where ${ayrsharePublicationsTable.state} in ('submitted', 'published'))`,
+      failed: sql<number>`count(*) filter (where ${ayrsharePublicationsTable.state} = 'failed')`,
+      views: sql<number>`coalesce(sum(${ayrsharePublicationsTable.viewCount}), 0)`,
+      impressions: sql<number>`coalesce(sum(${ayrsharePublicationsTable.impressionCount}), 0)`,
+    }).from(ayrsharePublicationsTable)
+      .innerJoin(qtoneCreatorsTable, eq(qtoneCreatorsTable.id, ayrsharePublicationsTable.creatorId))
+      .innerJoin(qtoneContentTable, eq(qtoneContentTable.id, ayrsharePublicationsTable.contentId))
+      .where(where);
+    const totalPosts = Number(totals?.total ?? 0);
+    const totalPages = Math.max(1, Math.ceil(totalPosts / socialReportPageSize));
+    const reportPage = Math.min(page, totalPages);
+    const rows = await db.select({
+      id: ayrsharePublicationsTable.id,
+      contentId: ayrsharePublicationsTable.contentId,
+      title: qtoneContentTable.title,
+      platform: ayrsharePublicationsTable.platformsKey,
+      state: ayrsharePublicationsTable.state,
+      message: ayrsharePublicationsTable.message,
+      scheduledAt: ayrsharePublicationsTable.scheduledAt,
+      viewCount: ayrsharePublicationsTable.viewCount,
+      impressionCount: ayrsharePublicationsTable.impressionCount,
+      reachCount: ayrsharePublicationsTable.reachCount,
+      likeCount: ayrsharePublicationsTable.likeCount,
+      commentCount: ayrsharePublicationsTable.commentCount,
+      shareCount: ayrsharePublicationsTable.shareCount,
+      metricsState: ayrsharePublicationsTable.metricsState,
+      metricsUpdatedAt: ayrsharePublicationsTable.metricsUpdatedAt,
+      createdAt: ayrsharePublicationsTable.createdAt,
+      creatorId: qtoneCreatorsTable.id,
+      creatorName: qtoneCreatorsTable.displayName,
+      creatorHandle: qtoneCreatorsTable.handle,
+    }).from(ayrsharePublicationsTable)
+      .innerJoin(qtoneCreatorsTable, eq(qtoneCreatorsTable.id, ayrsharePublicationsTable.creatorId))
+      .innerJoin(qtoneContentTable, eq(qtoneContentTable.id, ayrsharePublicationsTable.contentId))
+      .where(where)
+      .orderBy(desc(ayrsharePublicationsTable.createdAt))
+      .limit(socialReportPageSize)
+      .offset((reportPage - 1) * socialReportPageSize);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json(GetQtoneAdminAyrshareReportResponse.parse({
+      generatedAt: new Date(), totalPosts,
+      scheduledPosts: Number(totals?.scheduled ?? 0),
+      publishedPosts: Number(totals?.published ?? 0),
+      failedPosts: Number(totals?.failed ?? 0),
+      viewCount: Number(totals?.views ?? 0),
+      impressionCount: Number(totals?.impressions ?? 0),
+      page: reportPage, totalPages, rows,
+    }));
+  } catch (error) {
+    req.log.error({ err: error }, "Unable to load social publishing report");
+    res.status(503).json({ error: "Social publishing report could not be loaded." });
+  }
+});
+
+router.post("/qtone/admin/ayrshare/metrics", requireQtoneAdmin, async (req, res): Promise<void> => {
+  const input = RefreshQtoneAdminAyrshareMetricsBody.safeParse(req.body);
+  if (!input.success) { res.status(400).json({ error: "Choose a valid creator." }); return; }
+  try {
+    const [creator] = await db.select({ id: qtoneCreatorsTable.id })
+      .from(qtoneCreatorsTable)
+      .where(and(eq(qtoneCreatorsTable.id, input.data.creatorId), creatorMarketFilter(req)))
+      .limit(1);
+    if (!creator) { res.status(404).json({ error: "Creator not found." }); return; }
+    const result = await refreshAyrshareCreatorMetrics(creator.id);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json(RefreshQtoneAdminAyrshareMetricsResponse.parse(result));
+  } catch (error) {
+    req.log.warn({ provider: "ayrshare" }, "Unable to refresh social metrics");
+    res.status(error instanceof Error && error.name === "AyrshareReconciliationError" ? 409 : 503)
+      .json({ error: "Social metrics could not be refreshed. Existing reports are unchanged." });
+  }
+});
+
+router.delete("/qtone/admin/ayrshare/:publicationId", requireQtoneAdmin, async (req, res): Promise<void> => {
+  const publicationId = Array.isArray(req.params.publicationId) ? req.params.publicationId[0] : req.params.publicationId;
+  if (!publicationId || !/^[0-9a-f-]{36}$/i.test(publicationId)) {
+    res.status(404).json({ error: "Scheduled post not found." }); return;
+  }
+  try {
+    await ensureAyrshareSchema();
+    const [row] = await db.select({
+      id: ayrsharePublicationsTable.id,
+      creatorId: ayrsharePublicationsTable.creatorId,
+      state: ayrsharePublicationsTable.state,
+      ayrsharePostId: ayrsharePublicationsTable.ayrsharePostId,
+    }).from(ayrsharePublicationsTable)
+      .innerJoin(qtoneCreatorsTable, eq(qtoneCreatorsTable.id, ayrsharePublicationsTable.creatorId))
+      .where(and(eq(ayrsharePublicationsTable.id, publicationId), creatorMarketFilter(req)))
+      .limit(1);
+    if (!row) { res.status(404).json({ error: "Scheduled post not found." }); return; }
+    if (row.state !== "scheduled" || !row.ayrsharePostId) {
+      res.status(409).json({ error: "This post is no longer scheduled." }); return;
+    }
+    const scheduledPostId = row.ayrsharePostId;
+    const profile = await existingAyrshareProfile(row.creatorId);
+    if (!profile) { res.status(503).json({ error: "The creator's connected profile is not available." }); return; }
+    await ayrshareDeletePost(profileKey(profile), scheduledPostId);
+    const actorId = await getQtoneUserId(req) ?? "unknown";
+    await db.transaction(async tx => {
+      await tx.update(ayrsharePublicationsTable)
+        .set({ state: "cancelled", message: "Scheduled post cancelled by an administrator." })
+        .where(and(
+          eq(ayrsharePublicationsTable.creatorId, row.creatorId),
+          eq(ayrsharePublicationsTable.ayrsharePostId, scheduledPostId),
+          eq(ayrsharePublicationsTable.state, "scheduled"),
+        ));
+      await tx.insert(qtoneAdminAuditTable).values({
+        actorId, action: "social_publication_cancelled", entityType: "social_publication",
+        entityId: row.id, beforeState: { state: "scheduled" }, afterState: { state: "cancelled" },
+        note: "Ayrshare scheduled post cancelled by an administrator.",
+      });
+    });
+    res.json({ state: "cancelled" });
+  } catch (error) {
+    req.log.warn({ provider: "ayrshare" }, "Unable to cancel scheduled social post");
+    res.status(503).json({ error: "The provider did not confirm cancellation. Check the social account before retrying." });
+  }
+});
 
 const MARKET_DEFAULT = {
   countryCode: "RW",
@@ -327,8 +497,8 @@ router.patch("/qtone/admin/creators/:creatorId", requireQtoneAdmin, async (req, 
         res.status(400).json({ error: "Use a valid QTONE handle and a two-letter country code." });
         return;
       }
-      if ((profile.avatarUrl && !imageAssetId && !safeHttpUrl(profile.avatarUrl)) || profile.socialLinks.some((link) => !safeHttpUrl(link.url))) {
-        res.status(400).json({ error: "Profile images and social links must use valid HTTP or HTTPS URLs." });
+      if ((profile.avatarUrl && !imageAssetId && !safeHttpUrl(profile.avatarUrl)) || profile.socialLinks.some((link) => !safeDirectoryUrl(link.platform, link.url))) {
+        res.status(400).json({ error: "Use a valid profile image and secure public URL for each channel type." });
         return;
       }
       const [handleOwner] = await db.select({ id: qtoneCreatorsTable.id })
@@ -359,11 +529,14 @@ router.patch("/qtone/admin/creators/:creatorId", requireQtoneAdmin, async (req, 
         countryCode,
         primaryCategory: profile.primaryCategory.trim(),
         avatarUrl: profile.avatarUrl,
-        socialLinks: profile.socialLinks,
+        socialLinks: reconcileDirectoryLinks(existing.socialLinks, profile.socialLinks),
       };
       const [updated] = await db.transaction(async (tx) => {
+        const [locked] = await tx.select().from(qtoneCreatorsTable)
+          .where(eq(qtoneCreatorsTable.id, existing.id)).for("update");
+        if (!locked) throw new Error("Creator changed before profile save");
         const [creator] = await tx.update(qtoneCreatorsTable)
-          .set({ ...nextProfile, updatedAt: new Date() })
+          .set({ ...nextProfile, socialLinks: reconcileDirectoryLinks(locked.socialLinks, profile.socialLinks), updatedAt: new Date() })
           .where(eq(qtoneCreatorsTable.id, existing.id))
           .returning();
         await tx.insert(qtoneAdminAuditTable).values({

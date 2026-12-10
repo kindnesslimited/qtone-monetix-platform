@@ -4,6 +4,11 @@ import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes, ti
  * Any API instance can render the viewer. Chromium starts only on the instance
  * which accepts its WebSocket, removing the need for load-balancer affinity.
  */
+export interface CentralOperatorAuthorization {
+  revision: string;
+  administratorId: string;
+  administratorSessionId: string;
+}
 export interface BrowserLaunchTicket {
   sessionId: string;
   ownerId: string;
@@ -12,6 +17,7 @@ export interface BrowserLaunchTicket {
   url: string;
   viewport: { width: number; height: number; mobile?: boolean };
   expires: number;
+  centralOperator?: CentralOperatorAuthorization;
 }
 function key(secret = process.env.SESSION_SECRET) {
   if (!secret) throw new Error("Private browser encryption is not configured");
@@ -42,6 +48,14 @@ export function openBrowserLaunch(value: string, sessionId: string, origin?: str
     const app = new URL(ticket.origin), url = new URL(ticket.url);
     if (!["http:", "https:"].includes(app.protocol) || app.origin !== ticket.origin ||
       !["http:", "https:"].includes(url.protocol) || url.username || url.password) return null;
+    if (ticket.centralOperator !== undefined) {
+      const central = ticket.centralOperator;
+      if (!central || typeof central !== "object" ||
+        typeof central.revision !== "string" || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(central.revision) ||
+        ![central.administratorId, central.administratorSessionId].every(
+          value => typeof value === "string" && value.length > 0 && value.length <= 200) ||
+        ticket.ownerId !== `central-admin:${central.administratorSessionId}`) return null;
+    }
     return ticket as BrowserLaunchTicket;
   } catch { return null; }
 }

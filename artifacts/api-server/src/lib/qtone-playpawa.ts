@@ -98,8 +98,9 @@ export function requiresMtnAirtimeAccountVerification(input: {
   const description = [input.verticalId, input.serviceName, input.productName, input.providerName]
     .filter((part): part is string => typeof part === "string")
     .join(" ")
-    .toLowerCase();
-  if (!/\b(airtime|top[\s-]*up|recharge)\b/.test(description)) return false;
+    .toLowerCase()
+    .replace(/[_-]+/g, " ");
+  if (!/\b(airtime|top\s*up|recharge|voice|data|bundle|internet)\b/.test(description)) return false;
   if (/\b(airtel|tigo)\b/.test(description)) return false;
   return /\bmtn\b/.test(description) || normalizePlayPawaMtnPhone(input.recipientPhone) !== null;
 }
@@ -193,6 +194,7 @@ export function classifyPlayPawaStatus(body: unknown, expectedTransactionId: str
     getPath(body, ["collection", "transactionId"]) ?? getPath(body, ["data", "collection", "transactionId"]);
   const transactionId = safeString(reportedReference, 120) ?? reference;
   const providerStatus = playPawaStatusName(body);
+  const normalizedStatus = providerStatus?.replace(/[\s-]+/g, "_");
   const dataAmount = getPath(body, ["amount"]) ?? getPath(body, ["data", "amount"]) ??
     getPath(body, ["collection", "amount"]) ?? getPath(body, ["data", "collection", "amount"]);
   const collectedAmount = safeAmount(dataAmount);
@@ -203,13 +205,13 @@ export function classifyPlayPawaStatus(body: unknown, expectedTransactionId: str
   if (!providerStatus) {
     return { state: "review", transactionId, providerStatus, collectedAmount };
   }
-  if (["SUCCESS", "SUCCEEDED", "SUCCESSFUL", "COMPLETED", "PAID"].includes(providerStatus)) {
+  if (["SUCCESS", "SUCCEEDED", "SUCCESSFUL", "COMPLETED", "PAID", "PAYMENT_SUCCESS", "PAYMENT_SUCCEEDED", "PAYMENT_SUCCESSFUL"].includes(normalizedStatus ?? "")) {
     return { state: "succeeded", transactionId, providerStatus, collectedAmount };
   }
-  if (["FAILED", "REJECTED", "DECLINED", "CANCELLED", "CANCELED"].includes(providerStatus)) {
+  if (["FAILED", "REJECTED", "DECLINED", "CANCELLED", "CANCELED", "PAYMENT_FAILED", "COLLECTION_FAILED"].includes(normalizedStatus ?? "")) {
     return { state: "failed", transactionId, providerStatus, collectedAmount };
   }
-  if (["PENDING", "PROCESSING", "INITIATED", "ACCEPTED"].includes(providerStatus)) {
+  if (["PENDING", "PROCESSING", "INITIATED", "ACCEPTED", "PAYMENT_PENDING"].includes(normalizedStatus ?? "")) {
     return { state: "pending", transactionId, providerStatus, collectedAmount };
   }
   return { state: "review", transactionId, providerStatus, collectedAmount };
@@ -256,12 +258,18 @@ export async function getPlayPawaAccountBasicInfo(phoneNumber: string): Promise<
 export type PlayPawaTransferEvidence = {
   id: string | null;
   transactionId: string | null;
+  mobileMoneyTransactionId?: string | null;
+  providerTransferReference?: string | null;
   state: PlayPawaPaymentState;
   providerStatus: string | null;
   expectedPhone?: string;
   expectedAmount?: number;
   expectedTypeId?: 1 | 2;
   expectedBeneficiary?: string;
+  recipientWalletConfirmed?: boolean;
+  providerDisbursementConfirmed?: boolean;
+  recordedAt?: string;
+  confirmedAt?: string | null;
 };
 export type PlayPawaTransferRequest = {
   phoneNumber: string;
@@ -305,6 +313,7 @@ export function playPawaTransferEvidence(body: unknown): PlayPawaTransferEvidenc
   return transfers.map(value => ({
     id: numericCollectionId(getPath(value, ["id"])),
     transactionId: safeString(getPath(value, ["transactionId"]), 120),
+    providerTransferReference: safeString(getPath(value, ["financialReferenceId"]), 120),
     state: "pending" as const,
     providerStatus: playPawaStatusName(value),
   }));
@@ -312,16 +321,34 @@ export function playPawaTransferEvidence(body: unknown): PlayPawaTransferEvidenc
 
 export function classifyPlayPawaTransfer(body: unknown, expected: {
   id: string; transactionId: string | null; phone: string; amount: number; typeId?: 1 | 2;
+  collectionId?: string | null;
 }): PlayPawaTransferEvidence {
   const result = classifyPlayPawaStatus(body, expected.id);
   const phone = getPath(body, ["payee", "payeeNumber"]) ?? getPath(body, ["data", "payee", "payeeNumber"]);
   const typeId = getPath(body, ["type", "id"]) ?? getPath(body, ["data", "type", "id"]);
   const expectedTypeId = expected.typeId ?? 1;
+  const parent = getPath(body, ["collection", "id"]) ?? getPath(body, ["data", "collection", "id"]) ??
+    getPath(body, ["collectionId"]) ?? getPath(body, ["data", "collectionId"]);
   const mismatch = result.collectedAmount !== expected.amount ||
     String(phone ?? "").replace(/^\+/, "") !== expected.phone || Number(typeId) !== expectedTypeId ||
-    (expected.transactionId !== null && result.transactionId !== expected.transactionId);
+    (expected.transactionId !== null && result.transactionId !== expected.transactionId) ||
+     (expected.collectionId != null && (
+       parent != null ? String(parent) !== expected.collectionId : expected.transactionId === null
+     ));
+  const state = mismatch ? "review" as const : result.state;
+   // MoPay's financialReferenceId is not a wallet network reference.
+   // Live recipient-confirmed transfers can have transferAccountId=0 and no
+   // parent field. Bind their separate GET to the original ID + transaction
+   // reference, recipient, amount and type; never claim independent wallet proof.
+  const providerReference = safeString(getPath(body, ["transactionId"]) ??
+    getPath(body, ["data", "transactionId"]), 120);
+  const providerFinancialReference = safeString(getPath(body, ["financialReferenceId"]) ??
+    getPath(body, ["data", "financialReferenceId"]), 120);
   return { id: expected.id, transactionId: result.transactionId, providerStatus: result.providerStatus,
-    state: mismatch ? "review" : result.state };
+    state, mobileMoneyTransactionId: null,
+    providerTransferReference: providerFinancialReference,
+     providerDisbursementConfirmed: state === "succeeded" &&
+      !!providerReference?.trim() && !!providerFinancialReference?.trim() };
 }
 
 export function playPawaCollectionPayer(body: unknown): string | null {

@@ -4,7 +4,8 @@ import { GetQtoneCreatorDashboardResponse } from "@workspace/api-zod";
 import {
   UTILITY_UNAVAILABLE_MESSAGE, utilitySupplierBalanceAvailable, utilityAmountAllowed,
   utilityCollectionStatus, utilityRecipientNameChanged, utilitySelectedBundle,
-  isStarTimesService, isStarTimesBouquetOption, normalizeStarTimesDuration,
+  isStarTimesService, isStarTimesBouquetOption, normalizeStarTimesDuration, starTimesBouquetDuration,
+  isSafeUtilityExtraInfoKey,
   utilityRequiresBundleSelection,
 } from "./qtone-utility-rules";
 test("supplier float must cover the exact requested service before any debit", () => {
@@ -135,7 +136,7 @@ test("unknown bundle-selection metadata cannot become purchasable options", () =
   assert.equal(parseEfasheValidation({ data: { ...nestedCatalog, stockExtraInfoKey: "__proto__" } }).selectAmount.length, 0);
   assert.equal(parseEfasheValidation({ data: { ...nestedCatalog, stockStale: true } }).stockStale, true);
 });
-test("StarTimes requires an explicitly identified daily, weekly or monthly bouquet", () => {
+test("StarTimes keeps named supplier bouquets with other validity periods selectable", () => {
   assert.equal(isStarTimesService("startimes", ""), true);
   assert.equal(isStarTimesService("television", "Star Times Rwanda"), true);
   assert.equal(utilityRequiresBundleSelection("tv", "StarTimes"), true);
@@ -146,9 +147,16 @@ test("StarTimes requires an explicitly identified daily, weekly or monthly bouqu
   assert.equal(normalizeStarTimesDuration("7 day(s)"), "weekly");
   assert.equal(normalizeStarTimesDuration("14 days"), null);
   assert.equal(isStarTimesBouquetOption({ bundleId: "bouquet-1", label: "Family", duration: "monthly", extraInfoKey: "bundle_id" }), true);
-  assert.equal(isStarTimesBouquetOption({ bundleId: "bouquet-1", label: "Family", duration: "monthly", extraInfoKey: "other" }), false);
-  assert.equal(isStarTimesBouquetOption({ bundleId: "bouquet-1", label: "Family", duration: "unknown", extraInfoKey: "bundle_id" }), false);
+  assert.equal(isStarTimesBouquetOption({ bundleId: "bouquet-1", label: "Family", duration: "monthly", extraInfoKey: "sku_id" }), true);
+  assert.equal(isStarTimesBouquetOption({ bundleId: "bouquet-1", label: "Family", duration: "other", extraInfoKey: "bundle_id" }), true);
+  assert.equal(isStarTimesBouquetOption({ bundleId: "bouquet-1", label: "Family", duration: "monthly", extraInfoKey: "__proto__" }), false);
   assert.equal(isStarTimesBouquetOption({ bundleId: "bouquet-1", duration: "monthly", extraInfoKey: "bundle_id" }), false);
+  assert.equal(isSafeUtilityExtraInfoKey("sku_id"), true);
+  assert.equal(isSafeUtilityExtraInfoKey("__proto__"), false);
+  assert.equal(isSafeUtilityExtraInfoKey("bad-key"), false);
+  assert.equal(starTimesBouquetDuration({ duration: "quarterly", label: "Family" }), "other");
+  assert.equal(starTimesBouquetDuration({ description: "Valid 30 days", label: "Family" }), "monthly");
+  assert.equal(starTimesBouquetDuration({ label: "Family" }), "other");
 });
 test("supplier bouquet ids and provider extra-info metadata are preserved", () => {
   const parsed = parseEfasheValidation({
@@ -167,6 +175,48 @@ test("supplier bouquet ids and provider extra-info metadata are preserved", () =
   });
   assert.deepEqual(parsed.selectAmount.map(o => [o.bundleId, o.duration, o.extraInfoKey]),
     [["day-500", "daily", "bundle_id"], ["week-1200", "weekly", "bundle_id"], ["month-3000", "monthly", "bundle_id"]]);
+});
+test("equal-priced StarTimes packages keep each supplier ID and remain individually selectable", () => {
+  const parsed = parseEfasheValidation({
+    data: {
+      pdtId: "startimes", pdtName: "StarTimes", svcProviderName: "StarTimes", verticalId: "startimes",
+      customerAccountNumber: "decoder-1", vendUnitId: "fixed", vendMin: 1000, vendMax: 1000,
+      selectAmount: [
+        { amount: 1000, currency: "RWF", name: "Nova", bundleId: "antenna-nova", duration: "monthly" },
+        { amount: 1000, currency: "RWF", name: "Nova Dish", bundleId: "dish-nova", duration: "monthly" },
+      ],
+      stockExtraInfoKey: "bundle_id", localStockMgt: false, stockedPdts: 0,
+      trxResult: "direct_topup", trxId: "startimes-equal-price", availTrxBalance: 10000,
+      deliveryMethods: [{ id: "direct_topup", name: "Direct top-up" }],
+    },
+  });
+  assert.equal(parsed.selectAmount.length, 2);
+  assert.deepEqual(parsed.selectAmount.map(o => o.bundleId), ["antenna-nova", "dish-nova"]);
+  assert.equal(utilitySelectedBundle(parsed.selectAmount, "antenna-nova", 1000)?.name, "Nova");
+  assert.equal(utilitySelectedBundle(parsed.selectAmount, "dish-nova", 1000)?.name, "Nova Dish");
+});
+test("StarTimes stock catalog keeps every named SKU, its duration and its provider key", () => {
+  const parsed = parseEfasheValidation({
+    data: {
+      pdtId: "startimes", pdtName: "StarTimes", svcProviderName: "StarTimes", verticalId: "startimes",
+      customerAccountNumber: "decoder-1", vendUnitId: "fixed", vendMin: 1200, vendMax: 1200,
+      selectAmount: null, stockExtraInfoKey: "sku_id", stockStale: false,
+      stock: [
+        { skuId: "nova-monthly", skuName: "Nova", worth: 1200, duration: "monthly", currency: "RWF" },
+        { skuId: "unique-special", skuName: "Unique Special", worth: 1200, duration: "quarterly", currency: "RWF" },
+      ],
+      localStockMgt: false, stockedPdts: 2, trxResult: "direct_topup", trxId: "startimes-stock",
+      availTrxBalance: 10000, deliveryMethods: [{ id: "direct_topup", name: "Direct top-up" }],
+    },
+  });
+  assert.deepEqual(parsed.selectAmount.map(o => [o.name, o.amount, o.bundleId, o.duration, o.extraInfoKey]), [
+    ["Nova", 1200, "nova-monthly", "monthly", "sku_id"],
+    ["Unique Special", 1200, "unique-special", "quarterly", "sku_id"],
+  ]);
+  assert.ok(parsed.selectAmount.every(option => isStarTimesBouquetOption({
+    bundleId: option.bundleId, label: option.name,
+    duration: starTimesBouquetDuration(option), extraInfoKey: option.extraInfoKey,
+  })));
 });
 test("creator dashboard response omits internal fund totals and allocation percentages", () => {
   const response = GetQtoneCreatorDashboardResponse.parse({
@@ -191,6 +241,11 @@ test("vend payload carries the selected bundle identifier, not just its price", 
     amount: 500, deliveryMethodId: "direct_topup", deliverTo: "", extraInfo: { bundle_id: "week-1" },
   });
   assert.deepEqual(payload.extraInfo, { bundle_id: "week-1" });
+  const stockSkuPayload = efasheVendPayload({
+    trxId: "quoted-stock-transaction", verticalId: "startimes", customerAccountNumber: "decoder-1",
+    amount: 1200, deliveryMethodId: "direct_topup", deliverTo: "", extraInfo: { sku_id: "nova-monthly" },
+  });
+  assert.deepEqual(stockSkuPayload.extraInfo, { sku_id: "nova-monthly" });
   assert.equal(payload.amount, 500);
 });
 test("zero, negative, fractional and unsafe amounts are rejected", () => {

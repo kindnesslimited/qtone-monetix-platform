@@ -1,4 +1,4 @@
-import { brandText } from '@/lib/platform-brand';
+import { brandName, brandText, isMonetixBrand } from '@/lib/platform-brand';
 import { createContext, type FormEvent, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { MutationCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, SignIn, SignUp, useAuth, useClerk } from '@clerk/react';
@@ -15,7 +15,12 @@ import { FootballPage } from './football/FootballPage';
 import { RadioStudioPanel } from './components/RadioStudioPanel';
 import { BroadcastChannels, BroadcastIconButton, InlineRadioPlayer, InlineTvPlayer, InlineTvUnavailable, useCreatorBroadcast, useRadioOnAir } from './components/BroadcastChannels';
 import { AdminCommunications } from './admin-communications';
-import { AdminContentViews, AdminUtilityPayments } from './admin-reports';
+import { AdminAyrshareDashboard, AdminContentViews, AdminUtilityPayments, AdminMonetixUtilityChannels } from './admin-reports';
+import { AdminMonetixEjoheza } from './monetix-ejoheza';
+import { AdminRraPanel } from './rra-admin';
+import { AdminMonetixCashback } from './monetix-cashback';
+import { AdminMonetixChatCopy } from './monetix-chat-copy';
+import { adminSectionIssue, adminSectionSources, initialAdminSection, type AdminSection } from './lib/admin-section-state';
 import { AdminQtoneCashouts, CreatorCashoutPanel } from './qtone-cashouts';
 import CreatorEarningsOverview from './components/CreatorEarningsOverview';
 import { CompanyFinancePanel } from './company-finance';
@@ -63,6 +68,9 @@ import {
   useCloseQtoneRewardPeriod, useGetQtoneRewardPeriodReport,
   useListQtoneAdminAudit, useStartQtonePlayback, useHeartbeatQtonePlayback,
   getListQtoneAdminAuditQueryKey,
+  getGetQtoneDirectoryQueryKey,
+  useVisitQtoneDirectory,
+  useRecordQtoneCreatorPresence,
 } from '@workspace/api-client-react';
 import type {
   QtoneCreatorProfileInput, QtoneManagedContent, QtoneContentInput, QtoneMarketRuleInput,
@@ -75,24 +83,43 @@ import type {
   QtoneCreatorStatusInputProfile,
 } from '@workspace/api-client-react';
 import { ImportControls } from '@/import-controls';
+import { AyrsharePanel } from '@/components/AyrsharePanel';
 import { PwaInstallButton } from './pwa-install';
 import { FacebookPagePicker } from '@/components/FacebookPagePicker';
-import SocialBrowser, { type SocialBrowserPlatform } from '@/components/SocialBrowser';
-import SocialBrowserPage from '@/components/SocialBrowserPage';
+import { type SocialBrowserPlatform } from '@/components/SocialBrowser';
 import { useCreatorCatalog } from '@/use-creator-catalog';
+import { useCreatorDirectory } from '@/use-creator-directory';
 import { useDiscoveryFeed } from '@/use-discovery-feed';
-import CreatorVideoFeed from '@/components/CreatorVideoFeed';
+import CreatorVideoFeed, { type CreatorVideoContentRow } from '@/components/CreatorVideoFeed';
+import { creatorsWithoutPublishedPosts } from '@/lib/creator-profile-fallback';
+import { CreatorCameraCapture } from '@/components/CreatorCameraCapture';
 import FullscreenChannel from '@/components/FullscreenChannel';
 import { WorkspaceShell, useWorkspace, scrollWorkspaceTop } from '@/workspace/Workspace';
-import { MonetixCardAccessPage, MonetixCardOption } from '@/card-access';
+import { MonetixCardAccessPage } from '@/card-access';
 import { EngagementBar, CommentsSection, FollowButton, MessagesPage, CreatorCommunicationsPage } from '@/social';
 import { CreatorLogin, PayoutPanel, AdminCreatorTools } from '@/creator-auth';
 import { MemberProfileSettings, PhoneRequiredGate } from './phone-account';
 import { CompactUtilityReceipt, SharedUtilityReceiptEntry } from './utility-receipt-pdf';
 import { AdminAccounts } from './admin-accounts';
+import { AdminDiscovery } from '@/workspace/AdminDiscovery';
+import { announceCreatorPickerOpen, creatorNavigationLabel } from '@/workspace/creator-navigation';
 import { flagForCountry, QTONE_COUNTRIES } from '@/lib/country-options';
 import { getQtoneSocialEmbedUrl } from '@/lib/social-embed';
-import { resolveCreatorBrowserLink } from '@/lib/social-browser';
+import { resolveCreatorSocialContent } from '@/lib/social-link-resolver';
+import { resolveCreatorBrowserLink, resolveCreatorWebsiteEmbedUrl } from '@/lib/social-browser';
+import { prioritizeCreatorChannelPosts } from '@/lib/creator-channel-feed';
+import { creatorFirstFeed } from '@/lib/creator-feed-order';
+import OfficialSocialPost from '@/components/OfficialSocialPost';
+import { SocialBrowser } from '@/components/SocialBrowser';
+import { CreatorWebsiteEmbed } from '@/components/CreatorWebsiteEmbed';
+import { CreatorDirectoryReview } from '@/components/CreatorDirectoryReview';
+import { CreatorPlatformIcon } from '@/components/CreatorPlatformIcon';
+import { CreatorActivityReport } from '@/components/CreatorActivityReport';
+import { MusicAccessInfo } from '@/components/MusicAccessInfo';
+import { AdminMainLiveGame, MainLiveGamePage } from './main-live-game';
+import { OriginalReleaseFields, emptyOriginalRelease } from '@/components/OriginalReleaseFields';
+import { useNativeMediaObservation } from '@/lib/use-native-media-observation';
+import '@/components/official-social-post.css';
 import { useShareQtoneAdminExternalPost } from '@workspace/api-client-react';
 import {
   Route, Switch, Link, useLocation, Router as WouterRouter,
@@ -106,7 +133,7 @@ import {
   RefreshCw, ExternalLink, Copy, Compass, CalendarDays, MapPin,
   TicketCheck, Bookmark, Mail, MessageCircle, PenSquare, FileText,
   Settings2, Calculator, Banknote, ShieldAlert, LayoutDashboard,
-  Radio,
+  Radio, Ellipsis, Share2,
   ChartNoAxesCombined, ReceiptText,
 } from 'lucide-react';
 
@@ -325,37 +352,15 @@ function PublicCreatorSocialLinks({ links, handle, displayName }: {
   handle: string;
   displayName: string;
 }) {
-  const [open, setOpen] = useState<QtoneCreatorProfileInput['socialLinks'][number] | null>(null);
   return <div className="creator-public-social-browser">
     <div className="creator-public-social-browser__heading"><h3>{displayName}</h3><small>@{handle}</small></div>
-    <nav className="creator-public-social-browser__links" aria-label={`Public social channels for @${handle}`}>
-      {links.map(link => <button
-        key={`${link.platform}:${link.url}`}
-        type="button"
-        className="creator-channel-pill creator-channel-link"
-        onClick={() => setOpen(link)}
-        data-testid={`guest-social-link-${link.platform}`}
-      >{socialProviderName(link.platform)}</button>)}
-    </nav>
-    {open && <FullscreenChannel
-      label={`${displayName} ${socialProviderName(open.platform)}`}
-      title={`${displayName} · ${socialProviderName(open.platform)}`}
-      onClose={() => setOpen(null)}
-    >
-      <CreatorSocialBrowser
-        platform={open.platform as SocialBrowserPlatform}
-        initialUrl={open.url}
-        close={() => setOpen(null)}
-        creator={{ handle, displayName }}
-      />
-    </FullscreenChannel>}
+    <CreatorOfficialLinks links={links} handle={handle} displayName={displayName}/>
   </div>;
 }
 
 function AccessPaymentOptions() {
   return monetixMarket ? <>
-    <button className="button button-gold" disabled>Mobile money · unavailable</button>
-    <MonetixCardOption/>
+    <Link href="/access" className="button button-gold" data-testid="button-monetix-mobile-option">Pay by mobile money</Link>
   </> : <>
     <Link href="/access" className="button button-gold" data-testid="button-access-membership">RWF1500 · 30 days</Link>
     <Link href="/utilities" className="button button-outline" data-testid="button-access-utilities">Buy utilities</Link>
@@ -487,6 +492,17 @@ const creatorSocialPlatforms: Array<{
   { platform: 'facebook', label: 'Facebook', placeholder: 'https://facebook.com/yourpage' },
   { platform: 'x', label: 'X', placeholder: 'https://x.com/yourprofile' },
   { platform: 'snapchat', label: 'Snapchat', placeholder: 'https://www.snapchat.com/add/yourusername' },
+  { platform: 'vimeo', label: 'Vimeo', placeholder: 'https://vimeo.com/yourname' },
+  { platform: 'dailymotion', label: 'Dailymotion', placeholder: 'https://dailymotion.com/yourname' },
+  { platform: 'spotify', label: 'Spotify', placeholder: 'https://open.spotify.com/artist/…' },
+  { platform: 'apple_music', label: 'Apple Music', placeholder: 'https://music.apple.com/artist/…' },
+  { platform: 'youtube_music', label: 'YouTube Music', placeholder: 'https://music.youtube.com/channel/…' },
+  { platform: 'amazon_music', label: 'Amazon Music', placeholder: 'https://music.amazon.com/artists/…' },
+  { platform: 'deezer', label: 'Deezer', placeholder: 'https://www.deezer.com/artist/…' },
+  { platform: 'soundcloud', label: 'SoundCloud', placeholder: 'https://soundcloud.com/yourname' },
+  { platform: 'tidal', label: 'TIDAL', placeholder: 'https://tidal.com/artist/…' },
+  { platform: 'pandora', label: 'Pandora', placeholder: 'https://www.pandora.com/artist/…' },
+  { platform: 'audiomack', label: 'Audiomack', placeholder: 'https://audiomack.com/yourname' },
   { platform: 'website', label: 'Website', placeholder: 'https://yourwebsite.com' },
   { platform: 'other', label: 'Other channel / live website', placeholder: 'https://yourwebsite.com/live' },
 ];
@@ -498,9 +514,9 @@ function CreatorSocialLinkFields({
   links: QtoneCreatorProfileInput['socialLinks'];
   onChange: (links: QtoneCreatorProfileInput['socialLinks']) => void;
 }) {
-  return <div className="field full-field social-links-editor" id="creator-social-links">
-    <span>Social links first · add the channels you use</span>
-    <p>Add at least one official social profile so members can find your work. Add more anytime; website links are optional.</p>
+  return <details className="field full-field social-links-editor" id="creator-social-links">
+    <summary>Social and music links · {links.length}</summary>
+    <p>Links appear on your profile after admin approval. Publish your original work here in QTONE too.</p>
     <div className="social-links-grid">
       {creatorSocialPlatforms.map(({ platform, label, placeholder }) => <label key={platform}>
         <span>{label}</span>
@@ -517,79 +533,83 @@ function CreatorSocialLinkFields({
         />
       </label>)}
     </div>
-  </div>;
+  </details>;
 }
 
-function CreatorOfficialLinks({ links, handle, displayName, activePlatform, onSelectPlatform, liveStream, renderChannel }: {
+function CreatorOfficialLinks({ links, handle, displayName, liveStream, onSelectSocialChannel }: {
   links: QtoneCreatorProfileInput['socialLinks'];
   handle: string;
   displayName: string;
-  activePlatform: string;
-  onSelectPlatform: (platform: string) => void;
   liveStream?: LiveStreamSummary;
-  renderChannel?: (platform: string, sourceUrl: string, close: () => void) => ReactNode;
+  onSelectSocialChannel?: (platform: string) => void;
 }) {
   const preview = usePreviewSession();
-  const { data: member } = useGetQtoneCurrentUser();
-  const { mutate: recordChannelView } = useRecordQtoneView();
   const queryClient = useQueryClient();
-  const [fullChannel, setFullChannel] = useState<string | null>(() => {
-    const params = new URLSearchParams(window.location.search);
-    const provider = params.get('provider');
-    const supported = ['youtube', 'instagram', 'tiktok', 'facebook', 'x', 'snapchat'];
-    return provider && supported.includes(provider) && params.get('connection') ? provider : null;
-  });
-  const [fullChannelUrl, setFullChannelUrl] = useState<string | null>(() => {
-    const provider = new URLSearchParams(window.location.search).get('provider');
-    return links.find(link => link.platform === provider)?.url ?? null;
-  });
-  const previousHandle = useRef(handle);
-  useEffect(() => {
-    if (previousHandle.current !== handle) {
-      previousHandle.current = handle;
-      setFullChannel(null);
-      setFullChannelUrl(null);
-    }
-  }, [handle]);
+  const directoryVisit = useVisitQtoneDirectory();
+  const [visitError, setVisitError] = useState('');
+  const [inAppLink, setInAppLink] = useState<{ url: string; platform: SocialBrowserPlatform; embedded: boolean } | null>(null);
   const { station, onAir, tvPlayer, tvConfigured } = useCreatorBroadcast({ handle, displayName });
   const [media, setMedia] = useState<'radio' | 'tv' | 'live' | null>(null);
   useEffect(() => setMedia(null), [handle]);
-  useEffect(() => { if (!preview.canPlay) setMedia(current => current === 'live' ? current : null); }, [preview.canPlay]);
-  const toggle = (next: 'radio' | 'tv' | 'live') => { setFullChannel(null); setFullChannelUrl(null); setMedia(current => current === next ? null : next); };
   const selectSocial = (link: QtoneCreatorProfileInput['socialLinks'][number]) => {
-    if (member && canOpenCreatorPages(member) && member.memberId && member.role !== 'admin' && member.creatorProfile?.handle !== handle) {
-      recordChannelView({ data: { viewId: crypto.randomUUID(), targetType: 'channel', targetId: `${handle}:${link.platform}` } }, {
-        onSuccess: () => { void queryClient.invalidateQueries({ queryKey: getGetQtoneCreatorDashboardQueryKey() }); },
-      });
+    const externalSocialPlatforms = new Set(['youtube', 'instagram', 'facebook', 'tiktok', 'x', 'snapchat']);
+    const opensExternally = externalSocialPlatforms.has(link.platform);
+    const popup = opensExternally ? window.open('about:blank', '_blank') : null;
+    if (opensExternally && !popup) { setVisitError('Allow this social link to open in a new tab, then retry.'); return; }
+    if (popup) {
+      popup.opener = null;
+      popup.document.body.textContent = `Opening ${socialProviderName(link.platform)}…`;
+      popup.document.body.style.cssText = 'background:#321b12;color:#fff7ed;font:16px sans-serif;padding:24px';
     }
-    setMedia(null);
-    setFullChannel(link.platform);
-    setFullChannelUrl(link.url);
-    onSelectPlatform(link.platform);
+    setVisitError('');
+    directoryVisit.mutate({ handle, data: { platform: link.platform, url: link.url, eventId: crypto.randomUUID() } }, {
+      onSuccess: async result => {
+        if (popup) popup.location.replace(result.url);
+        else {
+          const target = resolveCreatorBrowserLink(link.platform, result.url);
+          if (!target) {
+            setVisitError('This approved link is not a valid secure destination.');
+            await queryClient.invalidateQueries({ queryKey: getGetQtoneDirectoryQueryKey(handle) });
+            return;
+          }
+          const embedded = link.platform === 'website';
+          const url = embedded ? resolveCreatorWebsiteEmbedUrl(target.url) : target.url;
+          if (!url) {
+            setVisitError('This website must use a public HTTPS address to open inside QTONE.');
+            await queryClient.invalidateQueries({ queryKey: getGetQtoneDirectoryQueryKey(handle) });
+            return;
+          }
+          setInAppLink({ ...target, url, embedded });
+        }
+        await queryClient.invalidateQueries({ queryKey: getGetQtoneDirectoryQueryKey(handle) });
+      },
+      onError: () => { popup?.close(); setVisitError('Could not record or open this approved link. Refresh and retry.'); },
+    });
   };
   if (!links.length && !station && !liveStream) return null;
   const gated = media === 'radio' || media === 'live' || (media === 'tv' && !!tvPlayer);
-  return <nav className="creator-official-links" aria-label={`Channels for @${handle}`}>
+  return <nav className="creator-official-links" aria-label={`Approved links for @${handle}`}>
     <div className="creator-channel-row">
-      {liveStream && <button type="button" className={`creator-channel-icon on-air${media === 'live' ? ' active' : ''}`} onClick={() => toggle('live')} aria-pressed={media === 'live'} aria-label={`Live on ${socialProviderName(liveStream.platform)}: ${liveStream.title}`} title={`Live on ${socialProviderName(liveStream.platform)}`} data-testid="button-creator-social-live"><span className="creator-channel-live-text">LIVE</span></button>}
-      {station && <BroadcastIconButton kind="radio" label={station.stationName} active={media === 'radio'} onAir={onAir} onClick={() => toggle('radio')}/>}
-      {station && tvConfigured && <BroadcastIconButton kind="tv" label={station.stationName} active={media === 'tv'} onClick={() => toggle('tv')}/>}
+      {liveStream && <a className="creator-channel-icon on-air" href={liveStream.embedUrl ?? liveStream.sourceUrl} target="_blank" rel="noreferrer" aria-label={`Open live ${socialProviderName(liveStream.platform)} stream`}>LIVE</a>}
+      {station && <BroadcastIconButton kind="radio" label={station.stationName} active={media === 'radio'} onAir={onAir} onClick={() => setMedia(current => current === 'radio' ? null : 'radio')}/>}
+      {station && tvConfigured && <BroadcastIconButton kind="tv" label={station.stationName} active={media === 'tv'} onClick={() => setMedia(current => current === 'tv' ? null : 'tv')}/>}
       {links.map(link => {
+        const socialProfile = ['youtube', 'instagram', 'facebook', 'tiktok', 'x', 'snapchat'].includes(link.platform);
         return <span className="creator-channel-item" key={`${link.platform}-${link.url}`}>
           <button
             type="button"
-            className={`creator-channel-pill creator-channel-link${activePlatform === link.platform ? ' active' : ''}`}
-            onClick={() => selectSocial(link)}
-            aria-label={`Browse ${socialProviderName(link.platform)} content for @${handle}`}
-            aria-pressed={activePlatform === link.platform}
+            className="creator-channel-pill creator-channel-link"
+            onClick={() => socialProfile && onSelectSocialChannel
+              ? onSelectSocialChannel(link.platform)
+              : selectSocial(link)}
+            aria-label={`Open @${handle}'s ${socialProviderName(link.platform)} link`}
+            title={socialProviderName(link.platform)}
             data-testid={`creator-social-link-${link.platform}`}
-          >{socialProviderName(link.platform)}</button>
+          ><CreatorPlatformIcon platform={link.platform} size={18}/></button>
         </span>;
       })}
     </div>
-    {fullChannel && renderChannel && <FullscreenChannel label={`${displayName} ${socialProviderName(fullChannel)}`} title={`${displayName} · ${socialProviderName(fullChannel)}`} onClose={() => { setFullChannel(null); setFullChannelUrl(null); }}>
-      {renderChannel(fullChannel, fullChannelUrl ?? '', () => { setFullChannel(null); setFullChannelUrl(null); })}
-    </FullscreenChannel>}
+    {visitError && <p role="alert" className="creator-directory-error">{visitError}</p>}
     {gated && !preview.canPlay && <div className="creator-inline-access">{preview.state === null ? <span>Checking access…</span> : <AccessPaymentOptions/>}</div>}
     {media === 'radio' && station && preview.canPlay && <InlineRadioPlayer key={station.slug} slug={station.slug} name={station.stationName} onClose={() => setMedia(null)}/>}
     {media === 'tv' && station && tvPlayer && preview.canPlay && <InlineTvPlayer src={tvPlayer} name={station.stationName} onClose={() => setMedia(null)}/>}
@@ -599,7 +619,67 @@ function CreatorOfficialLinks({ links, handle, displayName, activePlatform, onSe
         ? <iframe src={liveStream.embedUrl} title={`${displayName}: ${liveStream.title}`} loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>
         : <p role="status">This stream can’t be embedded here.</p>}
     </div>}
+    {inAppLink && <FullscreenChannel
+      label={`${displayName} ${socialProviderName(inAppLink.platform)}`}
+      title={`${displayName} · ${socialProviderName(inAppLink.platform)}`}
+      onClose={() => setInAppLink(null)}
+      actions={inAppLink.embedded && <a className="qtone-fullchannel__ext" href={inAppLink.url} target="_blank" rel="noopener noreferrer" aria-label="Open creator website in a new tab"><span>Open site</span><ExternalLink size={15}/></a>}
+    >
+      {inAppLink.embedded
+        ? <CreatorWebsiteEmbed url={inAppLink.url} creatorName={displayName}/>
+        : <SocialBrowser
+            platform={inAppLink.platform}
+            initialUrl={inAppLink.url}
+            creatorLabel={displayName}
+            showHeader={false}
+            onClose={() => setInAppLink(null)}
+          />}
+    </FullscreenChannel>}
   </nav>;
+}
+
+function CreatorChannelJoinButton({
+  handle,
+  link,
+}: {
+  handle: string;
+  link: QtoneCreatorProfileInput['socialLinks'][number] | undefined;
+}) {
+  const queryClient = useQueryClient();
+  const directoryVisit = useVisitQtoneDirectory();
+  const [error, setError] = useState('');
+  if (!link || !['youtube', 'instagram', 'facebook', 'tiktok', 'x', 'snapchat'].includes(link.platform)) return null;
+  const label = socialProviderName(link.platform);
+  const openVerifiedLink = () => {
+    const popup = window.open('about:blank', '_blank');
+    if (!popup) {
+      setError('Allow this link to open in a new tab, then retry.');
+      return;
+    }
+    popup.opener = null;
+    setError('');
+    directoryVisit.mutate({
+      handle,
+      data: { platform: link.platform, url: link.url, eventId: crypto.randomUUID() },
+    }, {
+      onSuccess: async result => {
+        popup.location.replace(result.url);
+        await queryClient.invalidateQueries({ queryKey: getGetQtoneDirectoryQueryKey(handle) });
+      },
+      onError: () => {
+        popup.close();
+      setError('The creator link could not be opened. Retry.');
+      },
+    });
+  };
+  return <div className="creator-channel-join">
+    <button type="button" className="creator-channel-join__button" onClick={openVerifiedLink}
+      disabled={directoryVisit.isPending} aria-label={`Open @${handle}'s ${label} profile`}
+      data-testid={`button-join-creator-${link.platform}`}>
+      {directoryVisit.isPending ? 'Opening…' : `Join us on ${label}`} <ArrowUpRight size={14}/>
+    </button>
+    {error && <span role="alert" data-testid="status-creator-channel-link">{error}</span>}
+  </div>;
 }
 
 function OnAirBadge({ live }: { live: boolean }) {
@@ -654,12 +734,11 @@ function Shell({ children }: { children: ReactNode }) {
     document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content', monetixMarket ? '#0b3526' : '#3b2318');
   }, []);
   const links = [
-    { href: '/', label: 'Discover' },
-    { href: '/browser', label: 'Social browser' },
+    { href: '/utilities', label: 'Utilities' },
+    { href: '/', label: creatorNavigationLabel(brandName) },
     { href: '/events', label: 'Events' },
     { href: '/football', label: 'Football' },
     { href: '/brochure', label: 'Brochure' },
-    ...(!monetixMarket ? [{ href: '/utilities', label: 'Utilities' }] : []),
     ...(user?.signedIn && (user.role !== 'admin' || !!user.creatorProfile) ? [{ href: '/studio', label: 'Create post' }] : []),
     ...(user?.signedIn && user.creatorProfile?.status === 'active' ? [{ href: '/communications', label: 'Communication' }] : []),
     ...(user?.signedIn && user.creatorProfile?.status === 'active' ? [{ href: '/payment-api', label: 'Creator API' }] : []),
@@ -672,7 +751,12 @@ function Shell({ children }: { children: ReactNode }) {
     <header className="site-header">
       <div className="header-inner">
         <button className="mobile-menu icon-button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} data-testid="button-menu" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
-        <Link href="/" className="brand" data-testid="link-home" aria-label={monetixMarket ? 'Monetix home' : undefined}><img src={platformLogoOnDark} alt="" /><span>{platformName}</span></Link>
+        <div className="brand-stack">
+          <Link href="/" className="brand" data-testid="link-home" aria-label={monetixMarket ? 'Monetix home' : undefined}><img src={platformLogoOnDark} alt="" /><span>{platformName}</span></Link>
+          <Link href="/live-game" className={`brand-live-game-link${path === '/live-game' ? ' active' : ''}`} data-testid="link-main-live-game" aria-label={`${platformName} main Live Game`}>
+            <span className="brand-live-game-dot" aria-hidden="true"/><span>LIVE GAME</span>
+          </Link>
+        </div>
         <HeaderSearch/>
         <nav className={`main-nav ${open ? 'is-open' : ''}`} aria-label="Main navigation">
           {links.map((item) => <Link key={item.href} href={item.href} onClick={() => setOpen(false)} aria-current={path === item.href || (item.href !== '/' && path.startsWith(item.href)) ? 'page' : undefined} className={`${path === item.href || (item.href !== '/' && path.startsWith(item.href)) ? 'nav-link active' : 'nav-link'}`} data-testid={`link-nav-${item.label.toLowerCase().replaceAll(' ', '-')}`}>{item.label}</Link>)}
@@ -735,12 +819,12 @@ function Shell({ children }: { children: ReactNode }) {
         </div>
       </div>
     </header>
-    <main><WorkspaceShell platformName={platformName} logo={platformLogoOnDark} navigationLinks={links}>
+    <main><WorkspaceShell platformName={platformName} logo={platformLogoOnDark} navigationLinks={links} feed={<Discovery/>}>
       {(studio || admin) && <div className="subnav"><span>{studio ? 'CREATOR WORKSPACE' : 'PLATFORM ADMIN'}</span><span className="subnav-dot"/><span>{studio ? 'Your work, in one place' : 'Configuration & review'}</span></div>}
       {children}
     </WorkspaceShell></main>
     {!authRoute && <nav className="app-tabbar" aria-label="Primary">
-      <Link href="/" className={discoverWorkspace ? 'active' : ''} aria-current={discoverWorkspace ? 'page' : undefined} data-testid="tab-discover"><Compass size={20}/><span>Discover</span></Link>
+      <Link href="/" className={discoverWorkspace ? 'active' : ''} aria-current={discoverWorkspace ? 'page' : undefined} onClick={() => announceCreatorPickerOpen(event => window.dispatchEvent(event))} data-testid="tab-discover"><Compass size={20}/><span>{creatorNavigationLabel(brandName)}</span></Link>
       <Link href="/events" className={path.startsWith('/events') ? 'active' : ''} data-testid="tab-events"><CalendarDays size={20}/><span>Events</span></Link>
       <Link href={user?.signedIn ? '/studio' : '/sign-up'} className={studio ? 'active' : ''} data-testid="tab-create"><PenSquare size={20}/><span>Create</span></Link>
       {user?.signedIn
@@ -771,8 +855,12 @@ function Loading({ label = 'Loading platform data' }: { label?: string }) {
 function Failure({ retry, label = 'We could not load this information.' }: { retry: () => void; label?: string }) {
   return <div className="state-panel error-state" data-testid="status-error"><AlertCircle size={22}/><strong>{label}</strong><button className="button button-outline" onClick={retry} data-testid="button-retry">Try again</button></div>;
 }
-function Empty({ title, body }: { title: string; body: string }) {
-  return <div className="empty-panel" data-testid="state-empty"><span className="empty-mark">{platformName.slice(0, 1)}</span><h3>{title}</h3><p>{body}</p></div>;
+function Empty({ title, body, compact = false }: { title: string; body: string; compact?: boolean }) {
+  return <div className={`empty-panel${compact ? ' public-empty-panel' : ''}`} data-testid="state-empty">
+    {!compact && <span className="empty-mark">{platformName.slice(0, 1)}</span>}
+    <h3>{title}</h3>
+    {body && (compact ? <details className="public-page-details"><summary>Details</summary><p>{body}</p></details> : <p>{body}</p>)}
+  </div>;
 }
 function SignInPrompt() {
   return <div className="signin-callout" data-testid="status-sign-in-required"><UserRound/><div><strong>Sign in to continue</strong><span>Your account and creator tools will appear here.</span></div><Link href="/sign-in" className="button button-gold" data-testid="link-sign-in-required">Sign in or create account <ArrowUpRight size={15}/></Link></div>;
@@ -954,18 +1042,18 @@ function ImportedChannelReader({ platform, close, creator, query }: {
     const selectPage = connectionState === 'select_page';
     const connectedNotSynced = connectionState === 'connected_not_synced';
     return <div className="qtone-fullchannel__empty provider-channel-empty" role="status" data-testid={`status-channel-${platform}`}>
-      {unconnected
-        ? <><strong>This account has not been activated by its owner yet.</strong><span>The owner must authorize {socialProviderName(platform)} before eligible public posts can be shown here. Only provider-approved public content and supported official embeds appear inside {platformName}.</span></>
-        : reconnect
-          ? <><strong>This {socialProviderName(platform)} connection needs attention from its owner.</strong><span>The owner must reconnect the authorized account before public posts can be synchronized.</span></>
-          : selectPage
-            ? <><strong>The owner needs to choose a Facebook Page.</strong><span>Facebook authorization is not complete until the owner selects a Page they manage in Channel connections in Studio.</span></>
-            : connectedNotSynced
-              ? <><strong>{socialProviderName(platform)} is connected but has not been imported yet.</strong><span>The owner can open Channel connections in Studio and start a first import. X imports are always manual.</span></>
-            : <><strong>{socialProviderName(platform)} is connected, but no public posts were returned.</strong><span>{providerEmptyLimit(platform)} The owner can review access and use manual import in Studio.</span></>}
+      <strong>{query.hasNextPage ? `No ${socialProviderName(platform)} posts in this page.` : `No public ${socialProviderName(platform)} posts yet.`}</strong>
+      <details className="approved-channel-details"><summary>Details</summary>
+        <p>{unconnected ? `The creator needs to connect ${socialProviderName(platform)}.`
+          : reconnect ? 'The creator needs to reconnect this account.'
+          : selectPage ? 'The creator needs to select a managed Facebook Page in Studio.'
+          : connectedNotSynced ? 'The creator can import eligible posts from Studio.'
+          : providerEmptyLimit(platform)}</p>
+        <p>Only public content permitted by the platform appears here. X imports require a separate spending review.</p>
+      </details>
       {activationMessage && <span>{activationMessage}</span>}
       {(unconnected || reconnect) && owner && <button type="button" className="button button-gold small-button" onClick={startOwnerLogin} disabled={startConnection.isPending} data-testid={`button-${platform}-owner-login`}>
-        {startConnection.isPending ? `Opening ${socialProviderName(platform)}…` : reconnect ? `Reconnect ${socialProviderName(platform)}` : 'Login as Account Owner'}
+        {startConnection.isPending ? `Opening ${socialProviderName(platform)}…` : reconnect ? `Reconnect ${socialProviderName(platform)}` : `Connect ${socialProviderName(platform)}`}
       </button>}
       {(owner && (connectionState === 'active' || connectedNotSynced || selectPage)) && <button type="button" className="button button-outline small-button" onClick={() => navigate('/studio')} data-testid={`button-${platform}-owner-studio`}>{selectPage ? 'Choose Page in Studio' : platform === 'x' ? 'Review import in Studio' : 'Import posts in Studio'}</button>}
       {query.hasNextPage && <button type="button" className="button button-outline small-button" onClick={() => void query.fetchNextPage()} disabled={query.isFetchingNextPage} data-testid={`button-${platform}-load-more`}>{query.isFetchingNextPage ? 'Loading more posts…' : `Check more ${socialProviderName(platform)} posts`}</button>}
@@ -982,25 +1070,36 @@ function ImportedChannelReader({ platform, close, creator, query }: {
   />;
 }
 
-function CreatorSocialBrowser({ platform, initialUrl, close, creator }: {
+function CreatorSocialContent({ platform, initialUrl, close, creator }: {
   platform: SocialBrowserPlatform;
   initialUrl: string;
   close: () => void;
   creator: { displayName: string; handle: string };
 }) {
-  const destination = resolveCreatorBrowserLink(platform, initialUrl);
-  if (!destination) return <div className="creator-social-browser-stack">
-    <p className="social-browser-page__error" role="alert" data-testid="creator-browser-address-error">The saved link is not a valid web address.</p>
+  const destination = resolveCreatorSocialContent(platform, initialUrl);
+  const preview = usePreviewSession();
+  const member = useGetQtoneCurrentUser();
+  const allowed = canOpenCreatorPages(member.data, preview.canPlay);
+  useCreatorPagePresence(creator.handle, allowed && destination.kind === 'profile');
+  const query = useCreatorCatalog(creator.handle, allowed && destination.kind === 'profile');
+  if (destination.kind === 'invalid' || destination.kind === 'unavailable') return <div className="creator-social-browser-stack approved-creator-channel">
+    <p role="status" data-testid="creator-link-unavailable">This link has no supported in-app feed.</p>
+    <details className="approved-channel-details"><summary>Details</summary><p>{destination.reason}</p></details>
     <button className="button button-outline small-button" type="button" onClick={close}>Back</button>
   </div>;
-  return <div className="creator-social-browser-stack">
-    <SocialBrowser
-      platform={destination.platform}
-      initialUrl={destination.url}
-      creatorLabel={`${creator.displayName} · @${creator.handle}`}
-      onClose={close}
-      showHeader={false}
-    />
+  if (!allowed) return <div className="creator-social-browser-stack" data-testid="creator-channel-access">
+    <p>{member.isLoading || preview.state === null ? 'Checking access…' : 'Get access to continue.'}</p>
+    {!member.data?.signedIn && <Link href="/sign-in" className="button button-outline">Sign in</Link>}
+    <Link href="/access" className="button button-outline">Access</Link>
+    <button className="button button-outline small-button" type="button" onClick={close}>Back</button>
+  </div>;
+  if (destination.kind === 'post') return <div className="creator-social-browser-stack approved-creator-channel" data-testid="approved-creator-channel">
+    <OfficialSocialPost embedUrl={destination.embedUrl} title={`${creator.displayName} · ${socialProviderName(destination.platform)}`} platform={destination.platform} onBack={close}/>
+  </div>;
+  if (query.isLoading) return <Loading label="Loading posts"/>;
+  if (query.isError && !query.data) return <Failure retry={() => query.refetch()} label="Posts could not load."/>;
+  return <div className="creator-social-browser-stack approved-creator-channel" data-testid="approved-creator-channel">
+    <ImportedChannelReader platform={destination.platform} creator={creator} query={query} close={close}/>
   </div>;
 }
 
@@ -1008,21 +1107,33 @@ function CreatorDiscoveryPanel({
   handle,
   onClose,
   onOpenContent,
+  onOpenCreator,
   liveStreams,
+  mixedContent,
+  mixedHasMore,
+  mixedLoading,
+  onLoadMoreMixed,
 }: {
   handle: string;
   onClose: () => void;
   onOpenContent: (contentId: string, creatorHandle: string) => void;
+  onOpenCreator: (creatorHandle: string) => void;
   liveStreams: LiveStreamSummary[];
+  mixedContent: CreatorVideoContentRow[];
+  mixedHasMore: boolean;
+  mixedLoading: boolean;
+  onLoadMoreMixed: () => void;
 }) {
   const userQuery = useGetQtoneCurrentUser();
   const user = userQuery.data;
   const preview = usePreviewSession();
   const canOpen = canOpenCreatorPages(user, preview.canPlay);
+  useCreatorPagePresence(handle, canOpen);
   const query = useCreatorCatalog(handle, canOpen);
   const queryClient = useQueryClient();
   const { mutate: recordChannelView } = useRecordQtoneView();
   const [activeChannel, setActiveChannel] = useState<string>('all');
+  const loadMorePostsRef = useRef<HTMLButtonElement>(null);
   const radioOnAir = useRadioOnAir();
   useCreatorProfileView(handle, query.data?.creator);
 
@@ -1035,6 +1146,18 @@ function CreatorDiscoveryPanel({
   };
 
   useEffect(() => setActiveChannel('all'), [handle]);
+  useEffect(() => {
+    const target = loadMorePostsRef.current;
+    if (!target || !query.hasNextPage || query.isFetchingNextPage || typeof IntersectionObserver === 'undefined') return;
+    const root = document.querySelector<HTMLElement>('[data-workspace-outlet]');
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting) && !query.isFetchingNextPage) {
+        void query.fetchNextPage();
+      }
+    }, { root, rootMargin: '260px' });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [query.hasNextPage, query.isFetchingNextPage, query.fetchNextPage]);
 
   if (userQuery.isLoading) return <section className="discover-inline-profile" data-testid="discover-inline-profile"><Loading label="Checking member access"/></section>;
   if (userQuery.isError) return <section className="discover-inline-profile" data-testid="discover-inline-profile"><Failure retry={() => userQuery.refetch()} label="Member access could not be verified."/></section>;
@@ -1044,30 +1167,36 @@ function CreatorDiscoveryPanel({
   if (!query.data) return <section className="discover-inline-profile" data-testid="discover-inline-profile"><Failure retry={() => query.refetch()} label="This creator could not be opened in Discover."/></section>;
 
   const { creator, content } = query.data;
-  const contentChannels = Array.from(new Set(content.map(item => socialSourcePlatform(item)).filter((platform): platform is string => Boolean(platform))));
+  const contentChannels = Array.from(new Set([
+    ...creator.socialLinks.map(link => link.platform).filter(platform => ['youtube', 'instagram', 'facebook', 'tiktok', 'x', 'snapchat'].includes(platform)),
+    ...content.map(item => socialSourcePlatform(item)).filter((platform): platform is string => Boolean(platform)),
+  ]));
   const liveStream = liveStreams.find(stream => stream.creatorHandle === creator.handle && stream.status === 'live');
-  const channelContent = activeChannel === 'all'
-    ? content
-    : content.filter((item) => socialSourcePlatform(item) === activeChannel);
-  const channelLabel = activeChannel === 'all'
-    ? `all ${platformName} work`
-    : activeChannel === 'x'
-      ? 'X'
-      : activeChannel.charAt(0).toUpperCase() + activeChannel.slice(1);
-
+  const channelContent = prioritizeCreatorChannelPosts(content, activeChannel);
+  const ownContentIds = new Set(channelContent.map(item => item.id));
+  const otherCreatorContent = mixedContent.filter(item =>
+    item.creatorHandle !== creator.handle && !ownContentIds.has(item.id),
+  );
+  const selectedSocialLink = activeChannel === 'all' ? undefined : creator.socialLinks.find(link => link.platform === activeChannel);
+  const showChannelIntro = channelContent.length === 0;
+  const selectChannel = (platform: string) => {
+    setActiveChannel(platform);
+    recordCreatorChannelVisit(platform);
+  };
   return <section className="discover-inline-profile" data-testid="discover-inline-profile" aria-label={`${creator.displayName} on ${platformName}`}>
     <div className="discover-inline-heading">
       <div className="discover-inline-person">
         <span className={`social-post-avatar creator-avatar-wrap${liveStream || radioOnAir(creator) ? ' is-on-air' : ''}`}>{creator.avatarUrl ? <img src={creator.avatarUrl} alt=""/> : creator.displayName.slice(0, 1).toUpperCase()}<OnAirBadge live={!!liveStream || radioOnAir(creator)}/></span>
-        <div><div className="eyebrow">CREATOR ON {platformName} · @{creator.handle}</div><h2>{creator.displayName} {creator.isVerified && <span className="qtone-verified" aria-label={`Verified ${platformName} creator`}>✓</span>}</h2></div>
+        <div><div className="eyebrow">CREATOR ON {platformName} · @{creator.handle}</div><h2>{creator.displayName} {creator.isVerified && <span className="qtone-verified" aria-label={`Verified ${platformName} creator`}>✓</span>} <OnAirBadge live={!!liveStream || radioOnAir(creator)}/></h2></div>
       </div>
       <button className="button button-outline small-button" onClick={onClose} data-testid="button-close-inline-creator">Close creator</button>
     </div>
-    <CreatorOfficialLinks links={creator.socialLinks} handle={creator.handle} displayName={creator.displayName} liveStream={liveStream} activePlatform={activeChannel} onSelectPlatform={(platform) => {
-      setActiveChannel(platform);
-    }} renderChannel={(platform, sourceUrl, close) => <CreatorSocialBrowser platform={platform as SocialBrowserPlatform} initialUrl={sourceUrl} close={close} creator={creator}/>}/>
+    <CreatorOfficialLinks links={creator.socialLinks} handle={creator.handle} displayName={creator.displayName} liveStream={liveStream}
+      onSelectSocialChannel={selectChannel}/>
+    {activeChannel !== 'all' && <CreatorChannelJoinButton handle={creator.handle} link={selectedSocialLink}/>}
+    <CreatorDirectoryReview handle={creator.handle}/>
     <details className="creator-more-details">
-      <summary data-testid="summary-inline-creator-details">More details</summary>
+      <summary data-testid="summary-inline-creator-details">Details</summary>
       <div className="creator-more-details__body">
         {creator.bio && <p className="discover-inline-bio">{creator.bio}</p>}
         <div className="creator-view-note"><Eye size={15}/><span>{creator.profileViews.toLocaleString()} member profile views</span></div>
@@ -1078,14 +1207,17 @@ function CreatorDiscoveryPanel({
             role="tab"
             aria-selected={activeChannel === platform}
             className={activeChannel === platform ? 'active' : ''}
-            onClick={() => { setActiveChannel(platform); recordCreatorChannelVisit(platform); }}
+            onClick={() => selectChannel(platform)}
             data-testid={`button-inline-channel-${platform}`}
           >{socialProviderName(platform)}</button>)}
         </div>
       </div>
     </details>
     <div className="discover-inline-content" id="discover-channel-content">
-      <div className="list-heading"><span>{channelContent.length} posts</span></div>
+      {showChannelIntro && <div className="discover-inline-intro" data-testid="creator-channel-intro">
+        {creator.avatarUrl ? <img src={creator.avatarUrl} alt={`${creator.displayName} profile photo`} loading="lazy"/> : <span>{creator.displayName.slice(0, 1).toUpperCase()}</span>}
+        <strong>{creator.displayName}</strong>
+      </div>}
       {channelContent.length ? <div className="discover-inline-grid">{channelContent.map((item) => <button
         key={item.id}
         type="button"
@@ -1094,17 +1226,24 @@ function CreatorDiscoveryPanel({
         data-testid={`button-inline-content-${item.id}`}
       >
         <span className="discover-inline-cover">
-          {item.thumbnailUrl ? <img src={item.thumbnailUrl} alt="" loading="lazy"/> : <span className="discover-inline-cover-mark">{platformName.slice(0, 1)}</span>}
+          {item.thumbnailUrl || (item.contentType === 'image' && item.mediaAssetId) ? <img src={item.thumbnailUrl ?? `/api/qtone/media/${item.mediaAssetId}`} alt="" loading="lazy"/> : <span className="discover-inline-cover-mark">{platformName.slice(0, 1)}</span>}
         <span className="discover-inline-open"><ChevronRight size={16}/></span>
         </span>
         <span className="discover-inline-post-copy"><small>{item.contentType.replace('_', ' ')} · {socialSourcePlatform(item) ? `from ${socialSourcePlatform(item)}` : platformName}</small><strong>{item.title}</strong><span>{item.description || `Open this post in ${platformName}.`}</span></span>
-      </button>)}</div> : <Empty
-        title={activeChannel === 'all' ? 'No posts yet.' : `No ${channelLabel} posts imported yet.`}
-        body=''
-      />}
+      </button>)}</div> : activeChannel === 'all' ? <Empty compact title="No posts yet." body=''/> : null}
     </div>
-    {query.hasNextPage && <button type="button" className="button button-outline" disabled={query.isFetchingNextPage} onClick={() => query.fetchNextPage()} data-testid="button-more-inline-creator">{query.isFetchingNextPage ? 'Loading more posts…' : 'Load more creator posts'}</button>}
+    {query.hasNextPage && <button ref={loadMorePostsRef} type="button" className="button button-outline" disabled={query.isFetchingNextPage} onClick={() => query.fetchNextPage()} data-testid="button-more-inline-creator">{query.isFetchingNextPage ? 'Loading more posts…' : 'Load more creator posts'}</button>}
     {query.isFetchNextPageError && <p role="alert">The next page could not load. Use Load more to retry.</p>}
+    {!query.hasNextPage && (otherCreatorContent.length > 0 || mixedHasMore) && <CreatorVideoFeed
+      content={otherCreatorContent}
+      stateKey={`discover-channel:${creator.handle}:${activeChannel}`}
+      includeImages
+      hasMore={mixedHasMore}
+      loadingMore={mixedLoading}
+      onEndReached={onLoadMoreMixed}
+      onOpenCreator={onOpenCreator}
+      renderActive={item => <ContentPage key={item.id} id={item.id} inDiscovery reel onOpenCreator={onOpenCreator}/>}
+    />}
   </section>;
 }
 
@@ -1139,6 +1278,7 @@ function HeaderSearch() {
 
 function Discovery() {
   const qc = useQueryClient();
+  const [feedRoute, navigateFeed] = useLocation();
   const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q')?.trim() ?? '');
   useEffect(() => {
     const sync = (e: Event) => setQ(String((e as CustomEvent).detail ?? ''));
@@ -1146,29 +1286,56 @@ function Discovery() {
     return () => window.removeEventListener(DISCOVERY_SEARCH_EVENT, sync);
   }, []);
   const { category, selectedCreatorHandle, setSelectedCreatorHandle, setStripOverride, registerCreatorOpener } = useWorkspace();
-  const [countryCode, setCountryCode] = useState('');
-  const [socialPlatform, setSocialPlatform] = useState<QtoneSocialProvider | ''>('');
-  const [feedFilter, setFeedFilter] = useState<'all' | 'video' | 'short_video' | 'image' | 'audio' | 'text'>('all');
-  const [personalFeed, setPersonalFeed] = useState<'all' | 'following' | 'saved'>('all');
   const [selectedContent, setSelectedContent] = useState<{ id: string; creatorHandle: string } | null>(null);
   const discoveryDetailRef = useRef<HTMLElement | null>(null);
-  const feedSentinelRef = useRef<HTMLDivElement | null>(null);
   const queuedCreatorView = useRef<string | null>(null);
   const params = useMemo(() => ({
-    feed: personalFeed,
+    feed: 'all' as const,
     ...(q.trim() ? { q: q.trim() } : {}),
     ...(category ? { category } : {}),
-    ...(countryCode ? { countryCode } : {}),
-    ...(socialPlatform ? { socialPlatform } : {}),
-    ...(selectedCreatorHandle ? { creatorHandle: selectedCreatorHandle } : {}),
-  }), [q, category, countryCode, personalFeed, selectedCreatorHandle, socialPlatform]);
+  }), [q, category]);
   const query = useDiscoveryFeed(params);
+  const directoryEnabled = !isMonetixBrand
+    && (feedRoute === '/' || feedRoute === '')
+    && !selectedCreatorHandle
+    && !q.trim()
+    && !category
+    && !!query.data;
+  const directoryQuery = useCreatorDirectory({ enabled: directoryEnabled });
   const liveQuery = useListQtoneLiveStreams({ query: { queryKey: getListQtoneLiveStreamsQueryKey(), refetchInterval: 30_000, refetchOnWindowFocus: true } });
   const data = query.data;
   const liveStreams = liveQuery.data ?? [];
   const currentUser = useGetQtoneCurrentUser();
   const recordView = useRecordQtoneView();
-  const content = (data?.content ?? []).filter((item) => feedFilter === 'all' || (item.contentType as string) === feedFilter);
+  const content = (data?.content ?? []).map(item => ({
+    id: item.id,
+    creatorName: item.creatorName,
+    creatorHandle: item.creatorHandle,
+    title: item.title,
+    description: item.description ?? '',
+    category: item.category,
+    contentType: item.contentType,
+    thumbnailUrl: item.thumbnailUrl ?? (item.contentType === 'image' && item.mediaAssetId ? `/api/qtone/media/${item.mediaAssetId}` : null),
+    sourcePlatform: item.sourcePlatform ?? null,
+    sourceUrl: item.sourceUrl ?? null,
+  }));
+  const directoryCreators = directoryQuery.data?.pages.flatMap(page => page.creators) ?? [];
+  const profileRows = directoryEnabled && !query.hasNextPage
+    ? creatorsWithoutPublishedPosts(directoryCreators)
+    : [];
+  const feedContent = [...content, ...profileRows];
+  const directoryLoading = directoryEnabled && !query.hasNextPage && directoryQuery.isLoading;
+  const directoryHasMore = directoryEnabled && !query.hasNextPage && !directoryQuery.isError && (directoryLoading || !!directoryQuery.hasNextPage);
+  const feedHasMore = !!query.hasNextPage || directoryHasMore;
+  const feedLoadingMore = query.isFetchingNextPage || (directoryEnabled && (directoryLoading || directoryQuery.isFetchingNextPage));
+  const loadMoreFeed = () => {
+    if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
+    else if (directoryEnabled && !query.hasNextPage && directoryQuery.hasNextPage && !directoryQuery.isFetchingNextPage) void directoryQuery.fetchNextPage();
+  };
+  const refreshCompletedFeed = () => {
+    void Promise.all([query.refetch(), directoryQuery.refetch()]);
+  };
+  const mixedContent = content.filter(item => item.creatorHandle !== selectedCreatorHandle);
   const selectedCreatorName = selectedCreatorHandle
     ? data?.creators.find(creator => creator.handle === selectedCreatorHandle)?.displayName ?? selectedCreatorHandle
     : null;
@@ -1199,9 +1366,10 @@ function Discovery() {
     recordCreatorView(handle);
   }, [currentUser.data, currentUser.isLoading]);
   const openCreator = (handle: string) => {
-    setSelectedCreatorHandle(handle);
+    setSelectedCreatorHandle(null);
     setSelectedContent(null);
     recordCreatorView(handle);
+    navigateFeed(`/creator/${encodeURIComponent(handle)}`);
   };
   const openContent = (id: string, creatorHandle: string) => {
     setSelectedCreatorHandle(creatorHandle);
@@ -1222,33 +1390,12 @@ function Discovery() {
     const timer = window.setTimeout(() => scrollWithinDiscoverFeed(discoveryDetailRef.current), 80);
     return () => window.clearTimeout(timer);
   }, [selectedCreatorHandle, selectedContent]);
-  useEffect(() => {
-    const sentinel = feedSentinelRef.current;
-    const root = sentinel?.closest<HTMLElement>('[data-workspace-outlet]');
-    if (!sentinel || !root || !query.hasNextPage || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting) && !query.isFetchingNextPage) {
-        void query.fetchNextPage();
-      }
-    }, { root, rootMargin: '700px 0px' });
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [query.fetchNextPage, query.hasNextPage, query.isFetchingNextPage]);
-  const filters: { value: typeof feedFilter; label: string }[] = [
-    { value: 'all', label: 'For you' },
-    { value: 'video', label: 'Video' },
-    { value: 'short_video', label: 'Shorts' },
-    { value: 'image', label: 'Photos' },
-    { value: 'audio', label: 'Audio' },
-    { value: 'text', label: 'Stories' },
-  ];
   return <div className="discover-outlet" data-testid="discover-outlet">
-        <div className="social-search-row">
+        {q && <div className="social-search-row">
           {q && <button type="button" className="creator-channel-pill header-search-chip" onClick={() => { setQ(''); window.dispatchEvent(new CustomEvent('qtone:discovery-search', { detail: '' })); }} data-testid="button-clear-discovery-search">"{q}" <X size={13}/></button>}
-          <label className="social-country-filter"><Globe2 size={15}/><input value={countryCode} maxLength={2} onChange={e => setCountryCode(e.target.value.toUpperCase())} placeholder="Country" aria-label="Filter by creator country code" data-testid="input-country-filter"/></label>
-          <label className="social-platform-filter"><span>Platform</span><select value={socialPlatform} onChange={e => setSocialPlatform(e.target.value as QtoneSocialProvider | '')} aria-label="Filter by social platform" data-testid="select-social-platform"><option value="">All</option>{(['youtube', 'instagram', 'tiktok', 'facebook', 'x', 'snapchat'] as const).map(provider => <option key={provider} value={provider}>{socialProviderName(provider)}</option>)}</select></label>
-        </div>
+        </div>}
         {selectedCreatorHandle && <section ref={discoveryDetailRef} className="discover-detail-region" data-testid="discover-detail-region">
+          <button type="button" className="back-link discover-return-feed" onClick={() => { setSelectedCreatorHandle(null); setSelectedContent(null); }} data-testid="button-return-to-feed"><ArrowLeft size={15}/> Back to feed</button>
           {selectedContent
             ? <ContentPage
                 key={selectedContent.id}
@@ -1261,80 +1408,57 @@ function Discovery() {
                 handle={selectedCreatorHandle}
                 onClose={() => { setSelectedCreatorHandle(null); setSelectedContent(null); }}
                 onOpenContent={openContent}
+                onOpenCreator={openCreator}
                 liveStreams={liveStreams}
+                mixedContent={mixedContent}
+                mixedHasMore={!!query.hasNextPage}
+                mixedLoading={query.isFetchingNextPage}
+                onLoadMoreMixed={() => { if (!query.isFetchingNextPage) void query.fetchNextPage(); }}
               />}
         </section>}
-        <div className="social-feed-controls" data-testid="social-feed-controls">
-        {selectedCreatorHandle && <div className="social-feed-heading">
-          <h2>{selectedCreatorName}</h2>
-          <div className="social-feed-heading-actions">
-            <button type="button" className="button button-outline small-button" onClick={() => { setSelectedCreatorHandle(null); setSelectedContent(null); }} data-testid="button-show-all-creators">Show all creators</button>
-          </div>
-        </div>}
-        <div className="social-filter-tabs" role="tablist" aria-label="Your content feeds">
-          {([{ value: 'all', label: 'Discover' }, { value: 'following', label: 'Following' }, { value: 'saved', label: 'Saved' }] as const).map(tab =>
-            <button key={tab.value} role="tab" aria-selected={personalFeed === tab.value} className={personalFeed === tab.value ? 'active' : ''} onClick={() => setPersonalFeed(tab.value)}>{tab.label}</button>)}
-        </div>
-        <div className="social-filter-tabs" role="tablist" aria-label="Filter feed by type">
-          {filters.map((filter) => <button key={filter.value} role="tab" aria-selected={feedFilter === filter.value} className={feedFilter === filter.value ? 'active' : ''} onClick={() => setFeedFilter(filter.value)}>{filter.label}</button>)}
-        </div>
-        </div>
+        <div hidden={!!selectedCreatorHandle}>
         {query.isLoading ? <Loading label="Loading feed"/> : query.isError && !data ? <Failure retry={() => query.refetch()}/> : <>
-          {(feedFilter === 'all' || feedFilter === 'video' || feedFilter === 'short_video') && <CreatorVideoFeed
-            content={content.map(item => ({
-              id: item.id,
-              creatorName: item.creatorName,
-              creatorHandle: item.creatorHandle,
-              title: item.title,
-              description: item.description ?? '',
-              category: item.category,
-              contentType: item.contentType,
-              thumbnailUrl: item.thumbnailUrl ?? null,
-              sourcePlatform: item.sourcePlatform ?? null,
-              sourceUrl: item.sourceUrl ?? null,
-            }))}
-            renderActive={row => <ContentPage key={row.id} id={row.id} reel/>}
+          {<CreatorVideoFeed
+            paused={!!selectedCreatorHandle || (feedRoute !== '/' && feedRoute !== '')}
+            onActivate={() => navigateFeed('/')}
+            stateKey={`discovery:${q}:${category}`}
+            content={feedContent}
+            renderActive={row => row.isCreatorProfile
+              ? <CreatorProfileFeedCard row={row} onOpenCreator={openCreator}/>
+              : <ContentPage key={row.id} id={row.id} reel/>}
             onOpenCreator={openCreator}
             selectedCreatorName={selectedCreatorName}
-            hasMore={!!query.hasNextPage}
-            loadingMore={query.isFetchingNextPage}
-            onEndReached={() => { if (!query.isFetchingNextPage) void query.fetchNextPage(); }}
-            includeAll={feedFilter === 'all'}
+            hasMore={feedHasMore}
+            loadingMore={feedLoadingMore}
+            onEndReached={loadMoreFeed}
+            includeAll
+            endMessage={directoryEnabled && directoryQuery.isError
+              ? <>Creator profiles could not load. <button type="button" onClick={() => void (directoryQuery.isFetchNextPageError ? directoryQuery.fetchNextPage() : directoryQuery.refetch())}>Retry</button></>
+              : directoryEnabled && !feedHasMore
+                ? <>You’re all caught up. <button type="button" onClick={refreshCompletedFeed} data-testid="button-refresh-post-feed">Check for new posts</button></>
+                : undefined}
           />}
-          {feedFilter !== 'all' && <div className="social-feed-list">
-            {content.filter(item => item.contentType !== 'video' && item.contentType !== 'short_video').map((item) => <article className="social-post-card" key={item.id} data-testid={`card-content-${item.id}`}>
-              <div className="social-post-author">
-                <button type="button" onClick={() => openCreator(item.creatorHandle)} className="social-post-person">
-                  <span className="social-post-avatar">{item.creatorName.slice(0, 1).toUpperCase()}</span>
-                  <span><strong>{item.creatorName}</strong><small>@{item.creatorHandle} · {item.category}</small></span>
-                </button>
-                <span className="social-post-type"><FileVideo2 size={14}/>{item.contentType.replace('_', ' ')}</span>
-              </div>
-              <button type="button" onClick={() => openContent(item.id, item.creatorHandle)} className="social-post-cover" aria-label={`Open ${item.title}`}>
-                {item.thumbnailUrl ? <img src={item.thumbnailUrl} alt="" loading="lazy"/> : (item.contentType as string) === 'text' ? <div className="social-post-textcover"><FileText size={20}/><p>{item.description.slice(0, 240)}</p></div> : <div className="social-post-placeholder"><img src={`${import.meta.env.BASE_URL}qtone-mark.jpeg`} alt=""/><span>{platformName} ORIGINAL</span></div>}
-                <span className="social-post-play"><ArrowUpRight size={19}/></span>
-              </button>
-              <div className="social-post-copy">
-                <div className="social-post-kicker">{item.category} <span>·</span> Published on {platformName}</div>
-                <h3><button type="button" className="social-post-title-button" onClick={() => openContent(item.id, item.creatorHandle)}>{item.title}</button></h3>
-                {item.description && <p>{item.description}</p>}
-                <button type="button" onClick={() => openContent(item.id, item.creatorHandle)} className="social-post-open">Open in Discover <ArrowUpRight size={15}/></button>
-              </div>
-            </article>)}
-          </div>}
-          {!content.length && feedFilter !== 'all' && feedFilter !== 'video' && feedFilter !== 'short_video' && <Empty
-            title={selectedCreatorName ? `No ${feedFilter.replace('_', ' ')} posts from ${selectedCreatorName} yet.` : 'No posts in this view yet.'}
-            body={selectedCreatorName ? 'Try another filter or show all creators.' : 'Try another filter or category.'}
-          />}
-          {query.hasNextPage && <div className="social-feed-more">
-            <div ref={feedSentinelRef} aria-hidden="true" className="social-feed-sentinel"/>
-            <button type="button" className="button button-outline" onClick={() => void query.fetchNextPage()} disabled={query.isFetchingNextPage} data-testid="button-more-discovery">
-              {query.isFetchingNextPage ? 'Loading…' : 'Load more'}
-            </button>
-          </div>}
           {query.isFetchNextPageError && <p role="alert">Couldn’t load more. Try again.</p>}
+          {directoryEnabled && directoryQuery.isError && feedContent.length === 0 && <p role="alert">Creator profiles could not load. <button type="button" className="text-button" onClick={() => void (directoryQuery.isFetchNextPageError ? directoryQuery.fetchNextPage() : directoryQuery.refetch())}>Retry</button></p>}
         </>}
+        </div>
   </div>;
+}
+
+function CreatorProfileFeedCard({ row, onOpenCreator }: {
+  row: CreatorVideoContentRow;
+  onOpenCreator: (handle: string) => void;
+}) {
+  return <section className="qtone-profile-feed-card" aria-label={`${row.creatorName} creator profile`}>
+    {row.thumbnailUrl
+      ? <img src={row.thumbnailUrl} alt="" loading="lazy"/>
+      : <span className="qtone-profile-feed-card__initial" aria-hidden="true">{row.creatorName.slice(0, 1).toUpperCase()}</span>}
+    <div className="qtone-profile-feed-card__overlay">
+      <small>CREATOR PROFILE · {row.category}</small>
+      <strong>{row.creatorName}</strong>
+      <button type="button" onClick={() => onOpenCreator(row.creatorHandle)} data-testid={`button-profile-feed-${row.creatorHandle}`}>View creator</button>
+    </div>
+  </section>;
 }
 
 function useCreatorProfileView(handle: string, creator?: { id: string; handle: string }) {
@@ -1357,12 +1481,27 @@ function useCreatorProfileView(handle: string, creator?: { id: string; handle: s
   }, [creator?.id, creator?.handle, handle, user?.memberId, user?.signedIn, user?.role, user?.accessExpiresAt, user?.creatorProfile?.handle, mutate, qc]);
 }
 
+function useCreatorPagePresence(handle: string, active: boolean) {
+  const { data: user } = useGetQtoneCurrentUser();
+  const { mutate } = useRecordQtoneCreatorPresence();
+  useEffect(() => {
+    if (!active || !user?.signedIn || !user.memberId || user.role === 'admin' || user.creatorProfile?.handle === handle) return;
+    const heartbeat = () => mutate({ handle }, { onError: () => undefined });
+    heartbeat();
+    const interval = window.setInterval(heartbeat, 20_000);
+    return () => window.clearInterval(interval);
+  }, [active, handle, mutate, user?.memberId, user?.role, user?.signedIn, user?.creatorProfile?.handle]);
+}
+
 function CreatorPage({ handle }: { handle: string }) {
+  const [, navigate] = useLocation();
   const userQuery = useGetQtoneCurrentUser();
   const user = userQuery.data;
   const preview = usePreviewSession();
   const canOpen = canOpenCreatorPages(user, preview.canPlay);
+  useCreatorPagePresence(handle, canOpen);
   const query = useCreatorCatalog(handle, canOpen);
+  const discoveryQuery = useDiscoveryFeed({ feed: 'all' });
   const liveQuery = useListQtoneLiveStreams({ query: { queryKey: getListQtoneLiveStreamsQueryKey(), refetchInterval: 30_000, refetchOnWindowFocus: true } });
   const radioOnAir = useRadioOnAir();
   const eventsQuery = useListQtoneEvents({}, { query: { queryKey: getListQtoneEventsQueryKey({}) } });
@@ -1378,37 +1517,70 @@ function CreatorPage({ handle }: { handle: string }) {
   if (query.isLoading) return <PageFrame><Loading label="Loading creator profile"/></PageFrame>;
   if (!query.data) return <PageFrame><Failure retry={() => query.refetch()} label="This creator profile is unavailable."/></PageFrame>;
   const { creator, content } = query.data;
-  const contentChannels = Array.from(new Set(content.map(item => socialSourcePlatform(item)).filter((platform): platform is string => Boolean(platform))));
   const liveStream = liveQuery.data?.find(stream => stream.creatorHandle === creator.handle);
   const creatorEvents = (eventsQuery.data ?? []).filter(event => event.organizerHandle === creator.handle);
-  const visibleContent = activeChannel === 'all'
-    ? content
-    : content.filter(item => socialSourcePlatform(item) === activeChannel);
-  return <PageFrame><section className="creator-hero"><Link href="/" className="back-link" data-testid="link-back-discovery"><ArrowLeft size={15}/> All discoveries</Link><div className="creator-profile-head">
-     <div className={`profile-avatar creator-avatar-wrap${liveStream || radioOnAir(creator) ? ' is-on-air' : ''}`}>{creator.avatarUrl ? <img src={creator.avatarUrl} alt=""/> : creator.displayName.slice(0,1)}<OnAirBadge live={!!liveStream || radioOnAir(creator)}/></div><div><div className="eyebrow">{creator.primaryCategory} <span>·</span> {creator.countryCode}</div><h1>{creator.displayName} {creator.isVerified && <span className="qtone-verified" aria-label={`Verified ${platformName} creator`} title={`Verified ${platformName} creator`}>✓</span>}</h1><div className="handle">@{creator.handle}</div></div></div>
-      <CreatorOfficialLinks links={creator.socialLinks} handle={creator.handle} displayName={creator.displayName} liveStream={liveStream} activePlatform={activeChannel} onSelectPlatform={setActiveChannel}
-        renderChannel={(platform, sourceUrl, close) => <CreatorSocialBrowser platform={platform as SocialBrowserPlatform} initialUrl={sourceUrl} close={close} creator={creator}/>}/>
-     <FollowButton handle={creator.handle}/>
-      <details className="creator-more-details">
-        <summary data-testid="summary-creator-details">More details</summary>
-        <div className="creator-more-details__body">
-          <div className="profile-stat creator-details-stat"><strong>{creator.publishedContentCount}</strong><span>published works</span></div>
-          {contentChannels.length > 0 && <div className="creator-channel-list" aria-label={`Creator content channels on ${platformName}`}>
-            <span className="eyebrow">FILTER POSTS</span>
-            <div>
-              <button type="button" aria-pressed={activeChannel === 'all'} className={`creator-channel-pill ${activeChannel === 'all' ? 'active' : ''}`} onClick={() => setActiveChannel('all')}>All {platformName} work</button>
-              {contentChannels.map(platform => <button type="button" aria-pressed={activeChannel === platform} className={`creator-channel-pill ${activeChannel === platform ? 'active' : ''}`} key={platform} onClick={() => setActiveChannel(platform)}>{socialProviderName(platform)}</button>)}
-            </div>
-          </div>}
-          {creator.bio && <p className="creator-bio" data-testid="text-creator-bio">{creator.bio}</p>}
-          {user?.role === 'admin' && <Link href={`/admin?creator=${encodeURIComponent(creator.handle)}`} className="button button-outline"><ShieldCheck size={16}/> Manage this creator account</Link>}
-          <div className="creator-view-note"><Eye size={15}/><span>{creator.profileViews.toLocaleString()} member profile visits</span><small>Visit activity is reported in Studio.</small></div>
-        </div>
-      </details>
-    </section><section className="discovery-section compact creator-feed-section" id="creator-channel-content"><div className="section-heading"><div><div className="eyebrow">SELECTED WORK</div><h2>{activeChannel === 'all' ? 'Published' : `From ${activeChannel === 'x' ? 'X' : activeChannel}`} <em>on {platformName}.</em></h2></div><span className="social-work-count">{visibleContent.length} posts</span></div>{visibleContent.length ? <div className="content-grid">{visibleContent.map((item,i) => <Link key={item.id} href={`/content/${item.id}`} className="work-card" data-testid={`card-content-${item.id}`}><div className="work-visual">{item.thumbnailUrl ? <img className="work-source-thumbnail" src={item.thumbnailUrl} alt="" loading="lazy"/> : item.contentType === 'text' ? <p className="work-story-excerpt">{item.description.slice(0,180)}</p> : <><div className="visual-ring"/><div className="visual-number">0{i+1}</div></>}<span className="work-type">{item.contentType.replace('_',' ')}</span></div><div className="work-card-info"><div><div className="work-category">{item.category}</div><h3>{item.title}</h3></div><ArrowUpRight size={17}/></div></Link>)}</div> : <Empty title={activeChannel === 'all' ? 'No published work yet.' : `No ${activeChannel === 'x' ? 'X' : activeChannel} posts on ${platformName} yet.`} body={`Only public work available on ${platformName} appears here. Channel tabs filter posts in the app and do not open external social-media pages.`}/>}</section>
+  const row = (item: (typeof content)[number]) => ({
+    id: item.id, creatorName: item.creatorName, creatorHandle: item.creatorHandle,
+    title: item.title, description: item.description ?? '', category: item.category,
+    contentType: item.contentType, thumbnailUrl: item.thumbnailUrl ?? (item.contentType === 'image' && item.mediaAssetId ? `/api/qtone/media/${item.mediaAssetId}` : null),
+    sourcePlatform: item.sourcePlatform ?? null, sourceUrl: item.sourceUrl ?? null,
+  });
+  const ownRows = prioritizeCreatorChannelPosts(content, activeChannel).map(row);
+  const showChannelIntro = activeChannel !== 'all' && !content.some(item => !item.sourcePlatform);
+  const ownIds = new Set(ownRows.map(item => item.id));
+  const otherRows = (discoveryQuery.data?.content ?? [])
+    .filter(item => item.creatorHandle !== creator.handle && (item.contentType === 'video' || item.contentType === 'short_video' || item.contentType === 'image') && !ownIds.has(item.id))
+    .map(row);
+  // Keep the selected creator's posts first; do not hide the shared feed when this channel has no posts.
+  const mixedRows = creatorFirstFeed(ownRows, otherRows, !!query.hasNextPage);
+  const selectedSocialLink = activeChannel === 'all' ? undefined : creator.socialLinks.find(link => link.platform === activeChannel);
+  const loadMore = () => {
+    if (query.hasNextPage) void query.fetchNextPage();
+    else if (discoveryQuery.hasNextPage) void discoveryQuery.fetchNextPage();
+  };
+  const hasMore = !!query.hasNextPage || !!discoveryQuery.hasNextPage;
+  return <PageFrame><section className="creator-hero creator-hero--compact" aria-label={`${creator.displayName} profile`}>
+      <div className="creator-profile-head">
+        <div className={`profile-avatar creator-avatar-wrap${liveStream || radioOnAir(creator) ? ' is-on-air' : ''}`}>{creator.avatarUrl ? <img src={creator.avatarUrl} alt=""/> : creator.displayName.slice(0,1)}<OnAirBadge live={!!liveStream || radioOnAir(creator)}/></div>
+         <div><h1>{creator.displayName} {creator.isVerified && <span className="qtone-verified" aria-label={`Verified ${platformName} creator`} title={`Verified ${platformName} creator`}>✓</span>} <OnAirBadge live={!!liveStream || radioOnAir(creator)}/></h1><small>@{creator.handle}</small></div>
+        <details className="creator-profile-actions">
+          <summary aria-label="Creator actions" title="Creator actions"><Ellipsis size={19}/></summary>
+          <div className="creator-profile-actions__menu">
+            <FollowButton handle={creator.handle} compact/>
+            <Link href={user?.signedIn ? `/messages?peer=${encodeURIComponent(creator.handle)}` : '/sign-in'} className="reel-action-button" aria-label="Message creator" title="Message creator"><Mail size={18}/></Link>
+            {user?.role === 'admin'
+              ? <Link href={`/admin?creator=${encodeURIComponent(creator.handle)}`} className="reel-action-button" aria-label="Manage creator" title="Manage creator"><Settings2 size={18}/></Link>
+              : user?.creatorProfile?.handle === creator.handle && <Link href="/studio" className="reel-action-button" aria-label="Manage your posts" title="Manage your posts"><Settings2 size={18}/></Link>}
+          </div>
+        </details>
+      </div>
+      <CreatorOfficialLinks links={creator.socialLinks} handle={creator.handle} displayName={creator.displayName} liveStream={liveStream}
+        onSelectSocialChannel={setActiveChannel}/>
+      {activeChannel !== 'all' && <CreatorChannelJoinButton handle={creator.handle} link={selectedSocialLink}/>}
+      <CreatorDirectoryReview handle={creator.handle}/>
+    </section>
+    {showChannelIntro && <div className="creator-channel-intro" data-testid="creator-channel-intro">
+      {creator.avatarUrl ? <img src={creator.avatarUrl} alt={`${creator.displayName} profile photo`} loading="lazy"/> : <span>{creator.displayName.slice(0, 1).toUpperCase()}</span>}
+      <strong>{creator.displayName}</strong>
+    </div>}
+    <section className="creator-feed-section creator-feed-section--scrolling" id="creator-channel-content" aria-label={`${creator.displayName} posts and videos`}>
+      <CreatorVideoFeed
+        stateKey={`creator:${creator.handle}:${activeChannel}`}
+        content={mixedRows}
+        renderActive={item => <ContentPage key={item.id} id={item.id} reel/>}
+        onOpenCreator={otherHandle => navigate(`/creator/${encodeURIComponent(otherHandle)}`)}
+        selectedCreatorName={creator.displayName}
+        hasMore={hasMore}
+        loadingMore={query.isFetchingNextPage || discoveryQuery.isFetchingNextPage}
+        onEndReached={loadMore}
+        includeAll
+      />
+      {(query.isFetchNextPageError || discoveryQuery.isFetchNextPageError) && <p role="alert">Couldn’t load more videos. Scroll again to retry.</p>}
+    </section>
     {creatorEvents.length > 0 && <section className="discovery-section compact creator-upcoming-events"><div className="section-heading"><div><div className="eyebrow">MEET THIS CREATOR</div><h2>Active <em>events.</em></h2></div><Link href="/events">All events <ArrowUpRight size={14}/></Link></div><div className="event-discovery-list">{creatorEvents.map(event => { const live = getQtoneLiveGameEmbedUrl(event.eventUrl); return <article className="event-discovery-card" key={event.id}><Link href={`/event/${event.id}`} className="event-date event-date-link"><span>{new Date(event.startsAt).toLocaleDateString(undefined, { month: 'short' })}</span><strong>{new Date(event.startsAt).toLocaleDateString(undefined, { day: '2-digit' })}</strong><small>{new Date(event.startsAt).toLocaleDateString(undefined, { weekday: 'short' })}</small></Link><div className="event-discovery-copy"><span className="event-location"><MapPin size={14}/>{event.city}, {event.countryName}</span><h3><Link href={`/event/${event.id}`}>{event.title}</Link></h3><p>{event.description}</p><div className="event-member-stats"><Eye size={13}/>{event.memberViews.toLocaleString()} member views <span>·</span><Users size={13}/>{event.attendeeCount.toLocaleString()} RSVPs</div></div><div className="event-discovery-actions"><Link href={`/event/${event.id}`} className="button button-outline">{live ? 'Watch live' : 'Details'} <ArrowUpRight size={14}/></Link>{event.eventUrl && !live && <a className="button button-gold" href={event.eventUrl} target="_blank" rel="noreferrer">Get tickets <ExternalLink size={13}/></a>}</div></article>; })}</div></section>}
     {query.hasNextPage && <button type="button" className="button button-outline" disabled={query.isFetchingNextPage} onClick={() => query.fetchNextPage()} data-testid="button-more-creator">{query.isFetchingNextPage ? 'Loading more posts…' : 'Load more creator posts'}</button>}
     {query.isFetchNextPageError && <p role="alert">The next page could not load. Use Load more to retry.</p>}
+    <Link href="/" className="button button-outline creator-more-videos" data-testid="link-creator-more-videos">View more videos <ArrowUpRight size={15}/></Link>
   </PageFrame>;
 }
 
@@ -1441,7 +1613,13 @@ function ContentPage({
   const heartbeatTimer = useRef<number | null>(null);
   const playbackActive = useRef(false);
   const mediaElement = useRef<HTMLMediaElement | null>(null);
+  useNativeMediaObservation({
+    contentId: id, mediaRef: mediaElement, ready: !!query.data,
+    enabled: !!user?.signedIn && canOpenCreatorPages(user) && user.role !== 'admin'
+      && user.creatorProfile?.handle !== query.data?.creatorHandle,
+  });
   const [playbackStatus, setPlaybackStatus] = useState('');
+  const [reelCommentsOpen, setReelCommentsOpen] = useState(false);
   const stopPlaybackTimer = () => {
     if (heartbeatTimer.current !== null) window.clearInterval(heartbeatTimer.current);
     heartbeatTimer.current = null;
@@ -1512,6 +1690,15 @@ function ContentPage({
     onVisibility();
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
+      playbackHandlers.current.pause();
+      const media = mediaElement.current;
+      if (media) {
+        media.pause();
+        if (!media.isConnected) {
+          media.removeAttribute('src');
+          media.load();
+        }
+      }
       playbackActive.current = false;
       stopPlaybackTimer();
       playbackViewId.current = null;
@@ -1567,13 +1754,30 @@ function ContentPage({
     {(item.contentType as string) === 'text'
       ? <article className="reel-text" dir="auto">{item.description || item.title}</article>
       : <div className="detail-player">
+        {item.contentType === 'audio' && item.release && <div className="original-audio-caption">
+          {item.thumbnailUrl && <img src={item.thumbnailUrl} alt={`${item.release.releaseTitle} artwork`}/>}
+          <strong>{item.release.releaseTitle}</strong><span>{item.release.artist}</span>
+          <small>{[item.release.albumTitle, item.release.releaseDate, item.release.explicit ? 'Explicit' : null].filter(Boolean).join(' · ')}</small>
+        </div>}
         {showPlayback && mediaUrl && item.contentType === 'audio' && <audio ref={mediaElement} controls preload="none" src={mediaUrl} onPlaying={beginPlaybackMeasurement} onWaiting={pausePlaybackMeasurement} onSeeking={pausePlaybackMeasurement} onPause={pausePlaybackMeasurement} onEnded={pausePlaybackMeasurement} data-testid="player-audio"/>}
         {showPlayback && mediaUrl && (item.contentType === 'video' || item.contentType === 'short_video') && <video ref={node => { mediaElement.current = node; }} controls playsInline preload="metadata" poster={item.thumbnailUrl ?? undefined} src={mediaUrl} onPlaying={beginPlaybackMeasurement} onWaiting={pausePlaybackMeasurement} onSeeking={pausePlaybackMeasurement} onPause={pausePlaybackMeasurement} onEnded={pausePlaybackMeasurement} data-testid="player-video"/>}
         {showPlayback && mediaUrl && item.contentType === 'image' && <img src={mediaUrl} alt={item.title} data-testid="player-image"/>}
         {showPlayback && !mediaUrl && socialEmbedUrl && <iframe src={socialEmbedUrl} title={`${item.title} by ${item.creatorName}`} sandbox="allow-scripts allow-same-origin allow-presentation" referrerPolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowFullScreen data-testid="player-social-embed"/>}
          {!mediaUrl && !socialEmbedUrl && <div className="player-message"><FileVideo2 size={22}/><strong>Not playable here</strong><span>{item.sourcePlatform ? `${socialProviderName(item.sourcePlatform)} has no embed for this post.` : 'No playable file.'}</span></div>}
       </div>}
-    {playbackStatus && <div className="reel-status" role="status">{playbackStatus}</div>}
+     {playbackStatus && <div className="reel-status" role="status">{playbackStatus}</div>}
+     <aside className="reel-action-rail" aria-label="Video actions">
+       <EngagementBar contentId={item.id} compact onComments={() => setReelCommentsOpen(value => !value)}/>
+       <FollowButton handle={item.creatorHandle} compact/>
+       <Link href={user?.signedIn ? `/messages?peer=${encodeURIComponent(item.creatorHandle)}` : '/sign-in'} className="reel-action-button" aria-label="Message creator" title="Message creator" data-testid={`reel-message-${item.id}`}><Mail size={18}/></Link>
+       {user?.role === 'admin'
+         ? <Link href={`/admin?creator=${encodeURIComponent(item.creatorHandle)}`} className="reel-action-button" aria-label="Manage creator" title="Manage creator"><Settings2 size={18}/></Link>
+         : user?.creatorProfile?.handle === item.creatorHandle && <Link href="/studio" className="reel-action-button" aria-label="Manage your posts" title="Manage your posts"><Settings2 size={18}/></Link>}
+     </aside>
+     {reelCommentsOpen && <section className="reel-comments-panel" aria-label="Video comments">
+       <button type="button" className="reel-comments-close" onClick={() => setReelCommentsOpen(false)} aria-label="Close comments"><X size={16}/></button>
+       <CommentsSection contentId={item.id}/>
+     </section>}
   </div>;
   const detailBody = <section className={`detail-page ${inDiscovery ? 'detail-page-inline' : ''}`}>
     {inDiscovery
@@ -1778,7 +1982,16 @@ function EventsPage() {
   });
   return <PageFrame className="social-home-frame events-discovery-frame">
       <section className="social-center event-center" aria-label={`Upcoming ${platformName} events`}>
-        <section className="events-social-intro"><div className="eyebrow"><span className="eyebrow-line"/>CREATORS, CELEBRITIES & LIVE EVENTS</div><h1>Find your next<br/><em>good night out.</em></h1><p>Browse published events, meet the creators behind them, and open their official ticket link.</p></section>
+        <header className="public-page-heading">
+          <h1 className="sr-only">Events</h1>
+          <Link href="/studio#creator-events" className="button button-outline small-button">Submit event <Plus size={14}/></Link>
+          <details className="public-page-details">
+            <summary>Details</summary>
+            <p>Browse published events and open the organizer’s official ticket link. Creators can submit events for {platformName} review.</p>
+            <p>The organizer’s provider handles ticket checkout and delivery.</p>
+            <p>Member event views are counted; view-based payouts are not enabled yet.</p>
+          </details>
+        </header>
         <div className="social-search-row event-search-row">
           <label className="social-search"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search events, cities or creators" aria-label="Search events, cities or creators" data-testid="input-event-search"/></label>
           <label className="event-country-input"><Globe2 size={16}/><select aria-label="Choose your country" value={otherCountry ? '__other__' : country} onChange={e => {
@@ -1792,16 +2005,14 @@ function EventsPage() {
           </select></label>
           {otherCountry && <input className="event-country-code" aria-label="Other country code" value={country} maxLength={2} placeholder="Code" onChange={e => setCountry(e.target.value.toUpperCase())}/>}
         </div>
-        <div className="event-list-toolbar"><div><div className="eyebrow">{platformName} CALENDAR</div><h2>{country ? `Active events in ${country}` : 'Active events near you'}</h2></div><span>{filteredEvents.length} events</span></div>
         {userQuery.data?.signedIn && country && <button type="button" className="button button-quiet event-save-country" onClick={saveCountry} disabled={updateCountry.isPending || !/^[A-Z]{2}$/.test(country)}>{updateCountry.isPending ? 'Saving…' : 'Save my country'}</button>}
-        {!userQuery.data?.signedIn && <div className="event-member-note"><Link href="/sign-in">Sign in</Link> to save your country or RSVP. Member event views are counted; view-based payouts are not enabled yet.</div>}
+        {!userQuery.data?.signedIn && <div className="event-member-note"><Link href="/sign-in">Sign in</Link> to RSVP or save your country.</div>}
         {notice && <div className="notice event-notice" role="status">{notice}</div>}
         {events.isLoading ? <Loading label={`Loading active ${platformName} events`}/> : events.isError ? <Failure retry={() => events.refetch()} label="Events could not be loaded."/> : filteredEvents.length ? <div className="event-discovery-list">{filteredEvents.map(event => <article className="event-discovery-card" key={event.id} data-testid={`card-event-${event.id}`}>
           <Link href={`/event/${event.id}`} className="event-date event-date-link" aria-label={`Open ${event.title} event details`}><span>{new Date(event.startsAt).toLocaleDateString(undefined, { month: 'short' })}</span><strong>{new Date(event.startsAt).toLocaleDateString(undefined, { day: '2-digit' })}</strong><small>{new Date(event.startsAt).toLocaleDateString(undefined, { weekday: 'short' })}</small></Link>
           <div className="event-discovery-copy"><span className="event-location"><MapPin size={14}/>{event.city}, {event.countryName}</span><h3><Link href={`/event/${event.id}`}>{event.title}</Link></h3>{event.organizerHandle ? <Link href={`/creator/${event.organizerHandle}`} className="event-organizer-link">{event.organizerName} · {event.organizerCategory}</Link> : <span className="event-organizer-link">{platformName} event</span>}<p>{event.description || 'Event details will be shared by the organizer.'}</p><div className="event-venue">{event.venue} · {new Date(event.startsAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</div><div className="event-member-stats"><Eye size={13}/>{event.memberViews.toLocaleString()} member views <span>·</span><Users size={13}/>{event.attendeeCount.toLocaleString()} RSVPs</div></div>
           <div className="event-discovery-actions"><Link href={`/event/${event.id}`} className="button button-outline">{getQtoneLiveGameEmbedUrl(event.eventUrl) ? 'Watch live' : 'Event details'} <ArrowUpRight size={14}/></Link>{event.eventUrl && !getQtoneLiveGameEmbedUrl(event.eventUrl) && <a className="button button-gold" href={event.eventUrl} target="_blank" rel="noreferrer">Get tickets <ExternalLink size={13}/></a>}{userQuery.data?.signedIn ? <button className={event.attending ? 'button button-quiet' : 'button button-quiet'} onClick={() => toggleRsvp(event)} disabled={join.isPending || leave.isPending} data-testid={`button-rsvp-${event.id}`}><TicketCheck size={14}/>{event.attending ? 'Going · cancel' : 'RSVP'}</button> : null}</div>
-        </article>)}</div> : <Empty title={search ? 'No events match that search.' : 'No active events here yet.'} body={search ? 'Try a different event name, city, country or creator.' : `${platformName}-reviewed events will appear here when organizers submit them.`}/>}
-      <div className="events-side-notes"><section className="social-join-card event-submit-card"><div className="social-join-mark"><CalendarDays size={22}/></div><div className="eyebrow">EVENT ORGANIZERS</div><h2>Share your event.</h2><p>Creators can submit an event and add an external ticket-sales link. {platformName} reviews the listing before it goes public.</p><Link href="/studio#creator-events" className="button button-gold">Submit an event <ArrowUpRight size={15}/></Link></section><section className="event-ticket-note"><TicketCheck size={18}/><strong>Tickets stay with the organizer.</strong><p>{platformName} shares the ticket link. The organizer's provider handles checkout and ticket delivery.</p></section></div>
+        </article>)}</div> : <Empty compact title={search ? 'No matching events.' : 'No events yet.'} body={search ? 'Try another event, city, country or creator.' : ''}/>}
       </section>
   </PageFrame>;
 }
@@ -1961,6 +2172,7 @@ function AdminEvents() {
     });
   };
   return <section className="admin-section admin-events-section" id="admin-events">
+    <AdminMainLiveGame/>
     <div className="admin-section-heading"><div><div className="eyebrow">COMMUNITY CALENDAR</div><h2>Event management</h2><p>Draft, publish or cancel real gatherings. RSVP totals come from event records.</p></div></div>
     {message && <div className="notice" role="status">{message}<button type="button" onClick={() => setMessage('')} aria-label="Dismiss">×</button></div>}
     <div className="admin-live-game-panel">
@@ -2063,7 +2275,15 @@ const mediaUploadRules: Record<QtoneContentInput['contentType'], { accept: strin
   audio: { accept: '.mp3,.m4a,.ogg,.wav,.webm', maxBytes: 250 * 1024 * 1024, label: 'MP3, M4A, OGG, WAV or WebM · up to 250 MiB', mimeTypes: ['audio/mpeg', 'audio/mp4', 'audio/ogg', 'audio/wav', 'audio/webm'] },
 };
 function socialProviderName(provider: string | null | undefined): string {
-  return provider === 'youtube' ? 'YouTube' : provider === 'instagram' ? 'Instagram' : provider === 'tiktok' ? 'TikTok' : provider === 'facebook' ? 'Facebook' : provider === 'x' ? 'X' : provider === 'snapchat' ? 'Snapchat' : provider === 'website' ? 'Website' : provider === 'other' ? 'Other' : 'channel';
+  const labels: Record<string, string> = {
+    youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook',
+    x: 'X', snapchat: 'Snapchat', website: 'Website', other: 'Other',
+    vimeo: 'Vimeo', dailymotion: 'Dailymotion', spotify: 'Spotify',
+    apple_music: 'Apple Music', youtube_music: 'YouTube Music',
+    amazon_music: 'Amazon Music', deezer: 'Deezer', soundcloud: 'SoundCloud',
+    tidal: 'TIDAL', pandora: 'Pandora', audiomack: 'Audiomack',
+  };
+  return labels[provider ?? ''] ?? 'channel';
 }
 
 function providerEmptyLimit(provider: string): string {
@@ -2134,7 +2354,7 @@ function CreatorLiveStudio({
   });
 
   return <section className="creator-live-manager" aria-labelledby="creator-live-title">
-    <div className="creator-live-manager-heading"><div><div className="eyebrow"><Radio size={13}/> LIVE ON YOUR CHANNEL</div><h2 id="creator-live-title">Live broadcasts <em>on {platformName}.</em></h2><p>YouTube is detected automatically from your public channel link. {platformName} lists a broadcast when YouTube confirms it is live and removes it when it ends.</p></div></div>
+    <div className="creator-live-manager-heading"><div><div className="eyebrow"><Radio size={13}/> LIVE ON YOUR CHANNEL</div><h2 id="creator-live-title">Live broadcasts <em>on {platformName}.</em></h2><p>Connect a live broadcast from your social platform. {platformName} lists eligible streams here; direct camera-to-live streaming inside the app is not enabled yet.</p></div></div>
     {current && <div className={`creator-live-current ${current.status === 'live' ? 'is-live' : 'is-monitoring'}`} role="status">
       <span className="qtone-live-badge">{current.status === 'live' ? 'LIVE NOW' : 'WAITING'}</span>
       <div><strong>{current.title}</strong><small>{current.platform === 'youtube' ? 'YouTube status is checked automatically.' : `${current.platform} listing is controlled here; end it when your broadcast finishes.`}</small></div>
@@ -2169,7 +2389,7 @@ const studioSectionTabs: { id: StudioSectionId; label: string; icon: typeof Coin
   { id: 'profile', label: 'Profile', icon: CircleUserRound },
 ];
 
-function Studio() {
+function Studio({ quickAction }: { quickAction?: string } = {}) {
   const qc = useQueryClient();
   const { data: user, isLoading: userLoading, isError: userError, refetch: refetchUser } = useGetQtoneCurrentUser();
   const [welcomeDismissed, setWelcomeDismissed] = useState(false);
@@ -2199,11 +2419,18 @@ function Studio() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('');
-  const [contentType, setContentType] = useState<ContentKind>('video');
+  const [contentType, setContentType] = useState<ContentKind>(() => quickAction === 'photo' ? 'image' : 'video');
   const [assetId, setAssetId] = useState<string | null>(null);
+  const [artworkId, setArtworkId] = useState<string | null>(null);
+  const [release, setRelease] = useState<QtoneContentInput['release']>(null);
   const [uploadState, setUploadState] = useState('');
   const [notice, setNotice] = useState('');
-  const [studioSection, setStudioSection] = useState<StudioSectionId>('income');
+  const [studioSection, setStudioSection] = useState<StudioSectionId>(() => quickAction === 'live' ? 'live' : quickAction ? 'posts' : 'income');
+  useEffect(() => {
+    if (!quickAction) return;
+    setStudioSection(quickAction === 'live' ? 'live' : 'posts');
+    setContentType(quickAction === 'photo' ? 'image' : 'video');
+  }, [quickAction]);
   useEffect(() => {
     if (!profileImagePreview) return;
     return () => URL.revokeObjectURL(profileImagePreview);
@@ -2255,9 +2482,11 @@ function Studio() {
         setProfileEdit(false);
         setProfileImagePreview(null);
         setProfileImageState('');
+        if (!existingProfile && quickAction) setStudioSection(quickAction === 'live' ? 'live' : 'posts');
         qc.invalidateQueries({ queryKey: getGetQtoneMyCreatorProfileQueryKey() });
         qc.invalidateQueries({ queryKey: getGetQtoneCreatorDashboardQueryKey() });
         qc.invalidateQueries({ queryKey: getGetQtoneCurrentUserQueryKey() });
+        qc.invalidateQueries({ queryKey: getGetQtoneDirectoryQueryKey(profile.handle) });
           setNotice(existingProfile ? `Your profile changes are live on ${platformName}.` : `Your profile is live on ${platformName}. You can add a profile photo and share your work.`);
       },
       onError: error => setNotice(apiErrorText(error, 'Profile could not be saved. Please retry.')),
@@ -2283,23 +2512,32 @@ function Studio() {
     document.getElementById(`studio-tab-${studioTabs[target].id}`)?.focus();
   };
   const startNewContent = () => {
+    setArtworkId(null); setRelease(null);
     setEditing(null); setTitle(''); setDescription(''); setCategory(''); setContentType('video'); setAssetId(null); setNotice('');
     jumpToStudioSection('creator-studio-post');
   };
   const editContent = (item: QtoneManagedContent) => {
+    setArtworkId(item.thumbnailAssetId); setRelease(item.release ?? null);
     setEditing(item); setTitle(item.title); setDescription(item.description); setCategory(item.category); setContentType(item.contentType as ContentKind); setAssetId(item.mediaAssetId); setNotice('');
     jumpToStudioSection('creator-studio-post');
   };
-  const handleUpload = async (file: File) => {
-    if (contentType === 'text') return;
-    const rule = mediaUploadRules[contentType];
-    const mimeType = file.type.toLowerCase().split(';')[0].trim();
+  const handleUpload = async (file: File, requestedContentType: ContentKind = contentType) => {
+    if (requestedContentType === 'text') return;
+    const rule = mediaUploadRules[requestedContentType];
+    const extension = file.name.toLowerCase().split('.').pop() ?? '';
+    const byExtension: Record<string, string> = {
+      wav: 'audio/wav', mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg',
+      mp4: 'video/mp4', webm: requestedContentType === 'audio' ? 'audio/webm' : 'video/webm',
+      jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', avif: 'image/avif',
+    };
+    const reportedType = file.type.toLowerCase().split(';')[0].trim();
+    const mimeType = (reportedType === 'audio/x-wav' ? 'audio/wav' : reportedType) || byExtension[extension] || '';
     if (!rule.mimeTypes.includes(mimeType) || file.size > rule.maxBytes) {
-      setUploadState(`Choose a supported ${contentType.replace('_', ' ')} file: ${rule.label}.`);
+      setUploadState(`Choose a supported ${requestedContentType.replace('_', ' ')} file: ${rule.label}.`);
       return;
     }
     setUploadState('Preparing secure upload…');
-    const kind: QtoneUploadInputMediaKind = contentType as QtoneUploadInputMediaKind;
+    const kind: QtoneUploadInputMediaKind = requestedContentType as QtoneUploadInputMediaKind;
     const input: { data: { fileName: string; fileSize: number; contentType: string; mediaKind: QtoneUploadInputMediaKind } } = { data: { fileName: file.name, fileSize: file.size, contentType: mimeType, mediaKind: kind } };
     requestUpload.mutate(input, { onSuccess: async (signed) => {
       try {
@@ -2367,17 +2605,27 @@ function Studio() {
       },
     });
   };
-  const saveContent = (e: React.FormEvent, status: 'draft' | 'published') => {
+  const saveContent = async (e: React.FormEvent, status: 'draft' | 'published') => {
     e.preventDefault();
     if (title.trim().length < 2 || category.trim().length < 2) { setNotice('Add a title and category before saving.'); return; }
     if (contentType === 'text' && description.trim().length < 10) { setNotice('Write your story in the description field before saving.'); return; }
-    const payload: QtoneContentInput = { title: title.trim(), description: description.trim(), category: category.trim(), contentType: contentType as QtoneContentInput['contentType'], mediaAssetId: contentType === 'text' ? null : assetId };
-    const done = () => { qc.invalidateQueries({ queryKey: getListQtoneMyContentQueryKey() }); qc.invalidateQueries({ queryKey: getGetQtoneCreatorDashboardQueryKey() }); setNotice(status === 'draft' ? 'Draft saved.' : `Published and live on ${platformName}.`); if (!editing) { setTitle(''); setDescription(''); setCategory(''); setAssetId(null); } };
-    if (editing) updateContent.mutate({ contentId: editing.id, data: { ...payload, status } }, { onSuccess: done, onError: () => setNotice('Could not update this work.') });
-    else createContent.mutate({ data: payload }, { onSuccess: created => {
-      if (status === 'published') updateContent.mutate({ contentId: created.id, data: { status: 'published' } }, { onSuccess: done, onError: () => setNotice('Your work was saved as a draft, but could not be published.') });
-      else done();
-    }, onError: () => setNotice('Could not save this work.') });
+    const audioRelease = contentType === 'audio' ? release ?? emptyOriginalRelease(existingProfile?.displayName ?? '', title.trim()) : null;
+    if (status === 'published' && contentType === 'audio' && !editing?.sourcePlatform && !audioRelease?.ownershipConfirmed) {
+      setNotice('Confirm your recording and artwork rights before publishing.'); return;
+    }
+    const payload: QtoneContentInput = { title: title.trim(), description: description.trim(), category: category.trim(), contentType: contentType as QtoneContentInput['contentType'], mediaAssetId: contentType === 'text' ? null : assetId, thumbnailAssetId: artworkId, release: audioRelease };
+    try {
+      const target = editing ?? await createContent.mutateAsync({ data: payload });
+      // Keep the draft ID even if publishing fails, so Retry never creates another post.
+      setEditing(target);
+      const saved = editing || status === 'published'
+        ? await updateContent.mutateAsync({ contentId: target.id, data: { ...payload, status } }) : target;
+      setEditing(saved);
+      qc.invalidateQueries({ queryKey: getListQtoneMyContentQueryKey() });
+      qc.invalidateQueries({ queryKey: getGetQtoneCreatorDashboardQueryKey() });
+      setNotice(saved.status === 'published' ? `Published and live on ${platformName}.` :
+        status === 'published' ? 'Saved. Moderation must release this post before it can appear.' : 'Draft saved.');
+    } catch (error) { setNotice(apiErrorText(error, 'Could not save this work. Your draft is kept for retry.')); }
   };
   const remove = (item: QtoneManagedContent) => { if (!window.confirm(`Delete “${item.title}”? This cannot be undone.`)) return; deleteContent.mutate({ contentId: item.id }, { onSuccess: () => { qc.invalidateQueries({ queryKey: getListQtoneMyContentQueryKey() }); qc.invalidateQueries({ queryKey: getGetQtoneCreatorDashboardQueryKey() }); }, onError: () => setNotice('This work could not be deleted.') }); };
   return <PageFrame className="studio-frame"><div className="studio-title-row"><div><div className="eyebrow">CREATOR STUDIO</div><h1>Studio</h1></div><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}><Link href="/dashboard" className="button button-outline" data-testid="link-studio-member-dashboard"><UserRound size={15}/> Member dashboard</Link>{monetixMarket && user?.creatorProfile?.status === 'active' && <Link href="/studio/whatsapp" className="button button-outline" data-testid="link-studio-whatsapp-business">WhatsApp Business</Link>}{user?.creatorProfile?.status === 'active' && <Link href="/payment-api" className="button button-outline" data-testid="link-studio-creator-api">Creator API</Link>}{canManageCreatorContent && <button className="button button-gold" onClick={startNewContent} data-testid="button-new-content"><Plus size={16}/> New post</button>}</div></div>
@@ -2385,7 +2633,10 @@ function Studio() {
         {studioTabs.map((tab, index) => { const Icon = tab.icon; const selected = activeSection === tab.id; return <button key={tab.id} id={`studio-tab-${tab.id}`} type="button" role="tab" aria-selected={selected} aria-controls={`studio-panel-${tab.id}`} tabIndex={selected ? 0 : -1} className={selected ? 'is-selected' : ''} onClick={() => setStudioSection(tab.id)} onKeyDown={e => onStudioTabKey(e, index)} data-testid={`tab-studio-${tab.id}`}><Icon size={15}/> {tab.label}</button>; })}
       </div>}
      {showLoginWelcome && <section className="creator-welcome" role="status" data-testid="welcome-after-otp"><div><div className="eyebrow">WELCOME TO {platformName}</div><h2>{existingProfile ? 'Your creator account is ready.' : 'Your email is verified.'}</h2><p>{existingProfile ? `Your profile is live. Connect a channel you own or are authorized to manage; public posts you import can be published on your ${platformName} page.` : 'Complete your creator profile to make it live. Then connect a channel you own or are authorized to manage.'}</p><div className="welcome-actions">{existingProfile ? <><button className="button button-gold small-button" onClick={beginProfileEdit}>Add channel links</button><button type="button" className="button button-outline small-button" onClick={() => jumpToStudioSection('creator-channels')}>Connect a channel</button></> : <button className="button button-gold small-button" onClick={beginProfileEdit}>Complete profile <ChevronRight size={15}/></button>}</div></div><button className="text-button welcome-dismiss" onClick={dismissLoginWelcome} aria-label="Dismiss welcome message">×</button></section>}
-    {notice && <div className="notice" data-testid="status-studio-notice"><Check size={16}/>{notice}<button onClick={() => setNotice('')} aria-label="Dismiss">×</button></div>}
+     {notice && <div className="notice" data-testid="status-studio-notice"><Check size={16}/>{notice}<button onClick={() => setNotice('')} aria-label="Dismiss">×</button></div>}
+     {existingProfile && <CreatorDirectoryReview handle={existingProfile.handle}/>}
+     {existingProfile && <CreatorActivityReport handle={existingProfile.handle}/>}
+     {existingProfile && <MusicAccessInfo/>}
      {existingProfile && !profileEdit && !existingProfile.socialLinks.some(link => link.platform !== 'website') && <aside className="social-link-reminder" data-testid="notice-add-social-links"><div><div className="eyebrow">HELP MEMBERS FIND YOU</div><p>Add your YouTube, Instagram, TikTok, Facebook, X or Snapchat link to your {platformName} profile. You can update it anytime.</p></div><button type="button" className="button button-outline small-button" onClick={openSocialLinksEditor} data-testid="button-add-social-links">Add channel links <ChevronRight size={14}/></button></aside>}
     {!profileQuery.isLoading && !profileQuery.isError && !existingProfile && !profileEdit && <section className="setup-banner"><div className="setup-icon"><Sparkles/></div><div><div className="eyebrow">FIRST, INTRODUCE YOURSELF</div><h2>Set up your creator profile</h2><p>A profile makes your work discoverable around the world.</p></div><button className="button button-gold" onClick={beginProfileEdit} data-testid="button-create-profile">Create profile <ChevronRight size={16}/></button></section>}
     {profileQuery.isLoading || dashboard.isLoading || contentQuery.isLoading ? <Loading label="Loading your studio"/> : profileQuery.isError || dashboard.isError || contentQuery.isError ? <Failure retry={() => { profileQuery.refetch(); dashboard.refetch(); contentQuery.refetch(); }} label="Your studio data could not be loaded."/> : <>
@@ -2452,11 +2703,38 @@ function Studio() {
           <label className="field"><span>Description</span><textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} maxLength={5000} data-testid="input-content-description"/></label>
           <div className="form-grid"><Field label="Category" value={category} onChange={setCategory} required maxLength={80} testId="input-content-category"/><label className="field"><span>Media type</span><select value={contentType} onChange={e => { const next = e.target.value as ContentKind; if (next !== contentType && assetId) { setAssetId(null); setUploadState('Media type changed. Upload a matching file again.'); } setContentType(next); }} data-testid="select-content-type"><option value="video">Video</option><option value="short_video">Short video</option><option value="image">Image</option><option value="audio">Audio</option><option value="text">Text story</option></select></label></div>
            {contentType === 'text' ? <div className="upload-status">Write your story in the description.</div> : <label className="upload-field"><Upload size={18}/><span>{assetId ? 'Media attached' : 'Add media'}</span><small>{mediaUploadRules[contentType].label}</small><input type="file" accept={mediaUploadRules[contentType].accept} onChange={e => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ''; if (file) void handleUpload(file); }} data-testid="input-media-upload"/></label>}
+           {(contentType === 'image' || contentType === 'video' || contentType === 'short_video') && <CreatorCameraCapture
+             accept={contentType === 'image' ? 'photo' : 'video'}
+             disabled={requestUpload.isPending || completeUpload.isPending}
+             onCapture={(file, capturedKind) => {
+               const targetType: ContentKind = capturedKind === 'image' ? 'image' : contentType === 'short_video' ? 'short_video' : 'video';
+               setContentType(targetType);
+               void handleUpload(file, targetType);
+             }}
+           />}
+          {contentType === 'audio' && <>
+            {assetId && <audio controls preload="none" src={`/api/qtone/media/${assetId}`} aria-label="Preview your recording" style={{ width: '100%' }}/>}
+            <OriginalReleaseFields value={release ?? emptyOriginalRelease(existingProfile?.displayName ?? '', title)} onChange={setRelease}/>
+            <label className="upload-field"><Upload size={18}/><span>{artworkId ? 'Change artwork' : 'Add artwork'}</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={async e => {
+                const file = e.currentTarget.files?.[0]; e.currentTarget.value = ''; if (!file) return;
+                if (file.size > 8 * 1024 * 1024) { setUploadState('Choose artwork up to 8 MiB.'); return; }
+                try {
+                  setUploadState('Uploading artwork…');
+                  const signed = await requestUpload.mutateAsync({ data: { fileName: file.name, fileSize: file.size, contentType: file.type, mediaKind: 'thumbnail' } });
+                  const uploaded = await fetch(signed.uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file });
+                  if (!uploaded.ok) throw new Error('Upload failed');
+                  const ready = await completeUpload.mutateAsync({ assetId: signed.assetId });
+                  setArtworkId(ready.id); setUploadState('Artwork ready.');
+                } catch { setUploadState('Artwork upload failed. Retry.'); }
+              }}/>
+            </label>
+          </>}
           {uploadState && <div className="upload-status" data-testid="status-upload">{uploadState}</div>}
            <div className="form-actions"><button className="button button-outline" type="submit" disabled={createContent.isPending || updateContent.isPending} data-testid="button-save-draft">Save draft</button><button className="button button-gold" type="button" onClick={e => saveContent(e as unknown as React.FormEvent, 'published')} disabled={createContent.isPending || updateContent.isPending} data-testid="button-submit-review">Publish now <ArrowUpRight size={15}/></button></div>
         </form></div>
-         <div id="creator-studio-library" className="content-list-column studio-anchor"><div className="list-heading"><div><div className="eyebrow">YOUR POSTS</div><h2>My posts</h2></div><span>{contentQuery.data?.length ?? 0}</span></div>
-           {contentQuery.data?.length ? contentQuery.data.map(item => <div className="managed-item" key={item.id} data-testid={`row-content-${item.id}`}><div className="managed-type"><FileVideo2/></div><div className="managed-copy"><strong>{item.title}</strong><span>{item.category} · {item.status.replace('_',' ')}</span><small>{item.sourcePlatform ? `Imported from ${socialProviderName(item.sourcePlatform)} · ` : ''}{item.views.toLocaleString()} member views · {item.qualifiedViews.toLocaleString()} recorded visits</small></div><div className={`status-tag status-${item.status}`}>{item.status.replace('_',' ')}</div><button className="icon-button" onClick={() => editContent(item)} aria-label={`Edit ${item.title}`} data-testid={`button-edit-content-${item.id}`}><Pencil size={15}/></button><button className="icon-button danger-icon" onClick={() => remove(item)} aria-label={`Delete ${item.title}`} data-testid={`button-delete-content-${item.id}`}><Trash2 size={15}/></button></div>) : <Empty title="Your library starts here." body={`Create a post, upload a photo or video, and publish it to your ${platformName} profile.`}/>}
+         <div id="creator-studio-library" className="content-list-column studio-anchor"><div className="list-heading"><div><div className="eyebrow">YOUR POSTS</div><h2>My posts</h2></div><button type="button" className="button button-outline small-button" onClick={() => { setStudioSection('channels'); scrollWorkspaceTop(true); }} data-testid="button-posts-social-publishing">Publish to social</button><span>{contentQuery.data?.length ?? 0}</span></div>
+           {contentQuery.data?.length ? contentQuery.data.map(item => <div className="managed-item" key={item.id} data-testid={`row-content-${item.id}`}><div className="managed-type"><FileVideo2/></div><div className="managed-copy"><strong>{item.title}</strong><span>{item.category} · {item.status.replace('_',' ')}</span><small>{item.sourcePlatform ? `Imported from ${socialProviderName(item.sourcePlatform)} · ` : ''}{item.views.toLocaleString()} total views · {item.qualifiedViews.toLocaleString()} eligible views</small></div><div className={`status-tag status-${item.status}`}>{item.status.replace('_',' ')}</div><button className="icon-button" onClick={() => editContent(item)} aria-label={`Edit ${item.title}`} data-testid={`button-edit-content-${item.id}`}><Pencil size={15}/></button><button className="icon-button danger-icon" onClick={() => remove(item)} aria-label={`Delete ${item.title}`} data-testid={`button-delete-content-${item.id}`}><Trash2 size={15}/></button></div>) : <Empty title="Your library starts here." body={`Create a post, upload a photo or video, and publish it to your ${platformName} profile.`}/>}
         </div></section>}
        {canManageCreatorContent && <div className="proposal-note" data-testid="notice-revenue-proposal"><AlertCircle size={16}/><span>Your Studio shows activity reports, estimates and payout status. Only amounts marked Available can be requested.</span></div>}
       </div>
@@ -2691,6 +2969,7 @@ function ChannelConnectionsPanel({ onNotice, onEditProfile }: { onNotice: (messa
       : provider === 'facebook' || provider === 'x' || provider === 'snapchat' ? <Link2 size={19}/> : <Music2 size={19}/>;
 
   return <section className="channel-manager" data-testid="section-channel-manager">
+    <AyrsharePanel/>
     <div className="channel-manager-heading"><div><div className="eyebrow">SHARE YOUR PUBLIC CHANNELS</div><h2>Bring your posts to <em>{platformName}.</em></h2><p>Start with a public YouTube channel or an individual public post link you own or are authorized to share. External social-media login is not required for these public imports. Original players stay inside {platformName}; video files are not copied.</p></div><span className="channel-readonly-badge"><ShieldCheck size={15}/> Public-link import</span></div>
     <ImportControls onEditProfile={onEditProfile}/>
     <div className="channel-import-note" data-testid="notice-instagram-connection"><Instagram size={16}/><span>An Instagram profile link alone does not import posts. For automatic imports, connect your professional Creator or Business account below and approve read access. You can also share individual public post or reel links above without connecting an account.</span></div>
@@ -2988,11 +3267,14 @@ function AdminFinance() {
 function Admin() {
   const qc = useQueryClient();
   const userQuery = useGetQtoneCurrentUser();
-  const dashboard = useGetQtoneAdminDashboard({ query: { enabled: userQuery.data?.role === 'admin', queryKey: getGetQtoneAdminDashboardQueryKey() } });
-  const creators = useListQtoneAdminCreators({}, { query: { enabled: userQuery.data?.role === 'admin', queryKey: getListQtoneAdminCreatorsQueryKey({}) } });
-  const creatorAudit = useListQtoneAdminAudit({ entityType: 'creator' }, { query: { enabled: userQuery.data?.role === 'admin', queryKey: getListQtoneAdminAuditQueryKey({ entityType: 'creator' }) } });
-  const queue = useListQtoneAdminContent({ status: 'pending_review' }, { query: { enabled: userQuery.data?.role === 'admin', queryKey: getListQtoneAdminContentQueryKey({ status: 'pending_review' }) } });
-  const rules = useListQtoneMarketRules({ query: { enabled: userQuery.data?.role === 'admin' && !monetixMarket, queryKey: getListQtoneMarketRulesQueryKey() } });
+  const [adminSection, setAdminSection] = useState<AdminSection>(() => initialAdminSection(window.location.search));
+  const required = adminSectionSources(adminSection, monetixMarket);
+  const enabled = (source: typeof required[number]) => userQuery.data?.role === 'admin' && required.includes(source);
+  const dashboard = useGetQtoneAdminDashboard({ query: { enabled: enabled('dashboard'), queryKey: getGetQtoneAdminDashboardQueryKey() } });
+  const creators = useListQtoneAdminCreators({}, { query: { enabled: enabled('creators'), queryKey: getListQtoneAdminCreatorsQueryKey({}) } });
+  const creatorAudit = useListQtoneAdminAudit({ entityType: 'creator' }, { query: { enabled: enabled('audit'), queryKey: getListQtoneAdminAuditQueryKey({ entityType: 'creator' }) } });
+  const queue = useListQtoneAdminContent({ status: 'pending_review' }, { query: { enabled: enabled('queue'), queryKey: getListQtoneAdminContentQueryKey({ status: 'pending_review' }) } });
+  const rules = useListQtoneMarketRules({ query: { enabled: enabled('rules'), queryKey: getListQtoneMarketRulesQueryKey() } });
   const updateCreator = useUpdateQtoneCreatorStatus();
   const review = useReviewQtoneContent();
   const saveRules = useSaveQtoneMarketRules();
@@ -3017,14 +3299,10 @@ function Admin() {
   const [profileDraft, setProfileDraft] = useState<QtoneCreatorStatusInputProfile | null>(null);
   const [profileEditNote, setProfileEditNote] = useState('');
   const [adminNotice, setAdminNotice] = useState('');
-  const [adminSection, setAdminSection] = useState<'overview' | 'content' | 'payments' | 'creators' | 'events' | 'earnings' | 'markets' | 'communications' | 'accounts'>(() => {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('section') === 'accounts' ? 'accounts' : params.has('creator') ? 'creators' : params.get('section') === 'earnings' ? 'earnings' : 'overview';
-  });
   const authorized = userQuery.data?.signedIn && userQuery.data.role === 'admin';
   if (userQuery.isLoading) return <PageFrame><Loading label="Verifying administrator access"/></PageFrame>;
   if (userQuery.isError) return <PageFrame><Failure retry={() => userQuery.refetch()} label="Administrator access could not be verified."/></PageFrame>;
-  if (!authorized) return <PageFrame><div className="access-denied"><div className="eyebrow">RESTRICTED WORKSPACE</div><h1>Admin access<br/><em>is verified server-side.</em></h1><p>This area is limited to approved administrator emails. Enter the approved email and confirm its one-time code to continue.</p><Link href="/admin/login" className="button button-gold" data-testid="link-private-admin-login">Open admin sign-in <ShieldCheck size={16}/></Link></div></PageFrame>;
+  if (!authorized) return <PageFrame><section className="central-operator" aria-label="Administrator sign-in"><header className="central-operator__heading"><h2>Administrator sign-in</h2></header><Link href="/admin/login" className="button button-outline small-button" data-testid="link-private-admin-login">Open admin sign-in <ShieldCheck size={16}/></Link><details className="central-operator__details"><summary>Details</summary><p>Only approved administrator emails can sign in. Confirm the email code to continue.</p></details></section></PageFrame>;
   const moderateCreator = (id: string, currentStatus: 'pending_approval' | 'active' | 'suspended' | 'permanently_blocked', action: 'warning' | 'suspend' | 'permanently_block' | 'restore') => {
     const note = creatorReason[id]?.trim() ?? '';
     if (note.length < 4) { setAdminNotice('Add a clear moderation reason before taking action.'); return; }
@@ -3167,9 +3445,8 @@ function Admin() {
       onError: () => setAdminNotice('Market was not added. Check the country and currency codes.'),
     });
   };
-  if (dashboard.isLoading || creators.isLoading || queue.isLoading) return <PageFrame><Loading label="Loading administrator data"/></PageFrame>;
-  if (dashboard.isError || creators.isError || queue.isError) return <PageFrame><Failure retry={() => { dashboard.refetch(); creators.refetch(); queue.refetch(); }} label="Administrator data could not be loaded."/></PageFrame>;
-  const d = dashboard.data!;
+  const issue = adminSectionIssue(adminSection, monetixMarket, { dashboard, creators, queue, audit: creatorAudit, rules });
+  const d = dashboard.isError ? undefined : dashboard.data;
   const creatorList = creators.data ?? [];
   const searchText = creatorSearch.trim().toLowerCase();
   const filteredCreators = creatorList.filter(creator => !searchText ||
@@ -3178,6 +3455,7 @@ function Admin() {
   const sections = [
     ['overview', 'Overview', LayoutDashboard],
     ['content', 'Content views', Eye],
+    ['social', 'Social posts', Share2],
     ['payments', 'Payments', CircleDollarSign],
     ['creators', 'Creators', Users],
     ['events', 'Events', CalendarDays],
@@ -3186,7 +3464,7 @@ function Admin() {
     ['communications', 'Messages', MessageCircle],
     ['accounts', 'Members', UserRound],
   ] as const;
-  const metrics = [
+  const metrics = d ? [
     ['Creators', d.creatorCount, Users, 'creators'],
     ['Viewers', d.viewerCount, UserRound, 'overview'],
     ['Content', d.contentCount, FileVideo2, 'content'],
@@ -3195,7 +3473,7 @@ function Admin() {
     ['Qualified playback views', d.qualifiedViews.toLocaleString(), Eye, 'content'],
     ['Configured markets', d.configuredMarkets, Globe2, 'markets'],
     ['Payment-ready markets', d.activePaymentMarkets, ShieldCheck, 'markets'],
-  ] as const;
+  ] as const : [];
   const renderCreatorAccount = (creator: NonNullable<typeof creators.data>[number]) => {
     const editingThisCreator = profileCreatorId === creator.id && profileDraft;
     return <article className="admin-creator-account" key={creator.id} data-testid={`row-admin-creator-${creator.id}`}>
@@ -3237,12 +3515,12 @@ function Admin() {
           <div className="field full-field admin-creator-social-editor"><span>Official social and website links</span>
             {profileDraft.socialLinks.map((link, index) => <div className="admin-creator-social-row" key={`${index}-${link.platform}`}>
               <select aria-label={`Channel type ${index + 1}`} value={link.platform} onChange={event => updateCreatorSocialLink(index, { platform: event.target.value as typeof link.platform })}>
-                {['youtube', 'instagram', 'tiktok', 'facebook', 'x', 'snapchat', 'website', 'other'].map(platform => <option value={platform} key={platform}>{socialProviderName(platform)}</option>)}
+                {['youtube', 'instagram', 'tiktok', 'facebook', 'x', 'snapchat', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack', 'website', 'other'].map(platform => <option value={platform} key={platform}>{socialProviderName(platform)}</option>)}
               </select>
               <input required type="url" maxLength={500} aria-label={`Channel URL ${index + 1}`} value={link.url} onChange={event => updateCreatorSocialLink(index, { url: event.target.value })} placeholder="https://…"/>
               <button type="button" className="button button-outline small-button" aria-label={`Remove channel link ${index + 1}`} onClick={() => setProfileDraft({ ...profileDraft, socialLinks: profileDraft.socialLinks.filter((_, linkIndex) => linkIndex !== index) })}><Trash2 size={13}/></button>
             </div>)}
-            <button type="button" className="button button-outline small-button" onClick={addCreatorSocialLink} disabled={profileDraft.socialLinks.length >= 10}><Plus size={13}/> Add channel link</button>
+            <button type="button" className="button button-outline small-button" onClick={addCreatorSocialLink} disabled={profileDraft.socialLinks.length >= 20}><Plus size={13}/> Add channel link</button>
             <button type="button" className="button button-outline small-button" disabled={updateCreator.isPending || !creator.socialLinks.some(link => link.platform === 'youtube')} onClick={() => {
               updateCreator.mutate({ creatorId: creator.id, data: { status: creator.status, note: 'Administrator refreshed public YouTube channel content', refreshYoutube: true } }, {
                 onSuccess: () => {
@@ -3254,6 +3532,8 @@ function Admin() {
               });
             }}>Import saved YouTube channel</button>
           </div>
+          <CreatorDirectoryReview handle={creator.handle}/>
+          <CreatorActivityReport handle={creator.handle}/>
           <label className="field full-field"><span>Reason for admin profile change</span><input required minLength={4} maxLength={1000} value={profileEditNote} onChange={event => setProfileEditNote(event.target.value)} placeholder="Briefly explain the requested correction"/></label>
           <div className="field full-field admin-creator-social-editor"><span>Add a public post for this creator</span><small>Use an individual public YouTube, Instagram, TikTok, Facebook or X post, not the profile homepage. The official player stays inside the app where permitted.</small>
             <input type="url" aria-label="Public post URL" value={adminPublicPost.url} onChange={event => setAdminPublicPost({ ...adminPublicPost, url: event.target.value })} placeholder="https://…"/>
@@ -3286,9 +3566,10 @@ function Admin() {
      <nav className="admin-workspace-nav" aria-label="Admin dashboard sections">
        {sections.map(([id, label, Icon]) => <button type="button" aria-current={adminSection === id ? 'page' : undefined} className={adminSection === id ? 'active' : ''} onClick={() => setAdminSection(id)} key={id} data-testid={`tab-admin-${id}`}><Icon size={15}/>{label}</button>)}
      </nav>
-     <section className="admin-stats" data-testid="section-admin-metrics">
+     {metrics.length > 0 && <section className="admin-stats" data-testid="section-admin-metrics">
        {metrics.map(([label, value, Icon, destination]) => <button type="button" className="admin-metric admin-metric-button" key={label} onClick={() => setAdminSection(destination)} aria-label={`Open ${label} management`} data-testid={`metric-${label.toLowerCase().replaceAll(' ','-')}`}><Icon/><span>{label}</span><strong>{value}</strong><small>Open report <ArrowUpRight size={12}/></small></button>)}
-     </section>
+     </section>}
+     {issue?.kind === 'loading' ? <Loading label={issue.label}/> : issue?.kind === 'error' ? <Failure retry={issue.retry} label={issue.label}/> : <>
      {adminSection === 'overview' && <section className="admin-section" id="admin-panel-overview" aria-label="Admin overview"><div className="admin-section-heading"><div><div className="eyebrow">REVIEW REQUIRED</div><h2>Content moderation <span className="count-badge">{queue.data?.length ?? 0}</span></h2></div><span className="muted-label">Pending review</span></div>
       {queue.data?.length ? queue.data.map(item => {
         const sourceEmbed = item.sourcePlatform && item.sourceUrl
@@ -3304,10 +3585,12 @@ function Admin() {
       }) : <Empty title="Nothing waiting for review." body="Submitted content will appear here for moderation."/>}
      </section>}
      {adminSection === 'content' && <div id="admin-panel-content" aria-label="Content views report"><AdminContentViews/></div>}
-     {adminSection === 'payments' && <div id="admin-panel-payments" aria-label="Utility payments report"><AdminUtilityPayments/></div>}
+     {adminSection === 'social' && <div id="admin-panel-social" aria-label="Social publishing report"><AdminAyrshareDashboard/></div>}
+     {adminSection === 'payments' && <div id="admin-panel-payments" aria-label="Utility payments report"><AdminUtilityPayments/><AdminRraPanel monetix={monetixMarket}/>{monetixMarket && <><AdminMonetixCashback/><AdminMonetixEjoheza/><AdminMonetixUtilityChannels/><AdminMonetixChatCopy/></>}</div>}
       {adminSection === 'communications' && <div id="admin-panel-communications"><AdminCommunications/></div>}
          {adminSection === 'accounts' && <div id="admin-panel-accounts"><AdminAccounts monetix={monetixMarket} selfId={userQuery.data?.memberId ?? null} initialQuery={new URLSearchParams(window.location.search).get('account') ?? ''} initialType={new URLSearchParams(window.location.search).get('accountType') === 'creators' ? 'creators' : 'members'}/></div>}
       {adminSection === 'creators' && <section className="admin-section" id="admin-panel-creators" aria-label="Creator management">
+        <AdminDiscovery/>
         <div className="admin-section-heading"><div><div className="eyebrow">CREATOR ACCOUNTS</div><h2>Creator management</h2><p>View every creator profile, edit public details, and manage account safety. Sign-in credentials remain private.</p></div><span className="muted-label">{creatorList.length} total accounts · <button type="button" className="text-button" onClick={() => setAdminSection('accounts')} data-testid="button-open-admin-accounts">Delete an account in Accounts</button></span></div>
         <label className="admin-creator-search"><Search size={16}/><input type="search" value={creatorSearch} onChange={event => setCreatorSearch(event.target.value)} placeholder="Search name, @handle, country, category or status" aria-label="Search all creator accounts" data-testid="input-admin-creator-search"/></label>
         {filteredCreators.length ? <div className="admin-creators-list">{filteredCreators.map(renderCreatorAccount)}</div> : <Empty title={creatorList.length ? 'No creators match this search.' : 'No creator accounts yet.'} body={creatorList.length ? 'Try a name, handle, country, category or status.' : 'New creator profiles will appear here after signup.'}/>}
@@ -3338,6 +3621,7 @@ function Admin() {
      </section>}
      {adminSection === 'creators' && userQuery.data?.role === 'admin' && !monetixMarket && <AdminCreatorTools/>}
      {adminSection === 'creators' && monetixMarket && <p className="notice">Creator profiles can be managed above. Rwanda-only fee and invitation tools are not used for Monetix accounts.</p>}
+     </>}
   </PageFrame>;
 }
 
@@ -3383,16 +3667,16 @@ function AppRoutes() {
     <Route path="/privacy" component={PrivacyPage}/>
     <Route path="/data-deletion" component={DataDeletionPage}/>
     <Route path="/access" component={CardAccessRoute}/>
-    <Route path="/" component={Discovery}/>
-    <Route path="/browser" component={SocialBrowserPage}/>
+    <Route path="/">{null}</Route>
     <Route path="/creator/:handle">{params => <CreatorPage handle={params.handle}/>}</Route>
     <Route path="/content/:id">{params => <ContentPage key={params.id} id={params.id}/>}</Route>
     <Route path="/events" component={EventsPage}/>
+    <Route path="/live-game" component={MainLiveGamePage}/>
     <Route path="/football" component={FootballRoute}/>
     <Route path="/live" component={PlatformLivePage}/>
     <Route path="/broadcaster/:slug">{params => <BroadcasterPage slug={params.slug}/>}</Route>
     <Route path="/r/:receiptId">{params => <CompactUtilityReceipt receiptId={params.receiptId}/>}</Route>
-    <Route path="/utilities"><SharedUtilityReceiptEntry><PageFrame>{monetixMarket ? <section className="form-panel"><h1>Utilities</h1><p>Utility purchases for your country are not connected yet. No payment will be collected here.</p></section> : <UtilitiesPage/>}</PageFrame></SharedUtilityReceiptEntry></Route>
+    <Route path="/utilities"><SharedUtilityReceiptEntry><PageFrame><UtilitiesPage/></PageFrame></SharedUtilityReceiptEntry></Route>
     <Route path="/event/:eventId">{params => <EventDetailPage eventId={params.eventId}/>}</Route>
     <Route path="/dashboard"><PageFrame><MemberDashboardPage/></PageFrame></Route>
     <Route path="/account"><MemberProfileSettings/></Route>
@@ -3401,9 +3685,12 @@ function AppRoutes() {
     <Route path="/sign-up/*?"><CreatorLogin initialMode="create"/></Route>
     <Route path="/admin/google-sign-in/*?"><AuthPage mode="sign-in"/></Route>
     <Route path="/admin/google-sign-up/*?"><AuthPage mode="sign-up"/></Route>
-    <Route path="/studio" component={Studio}/>
+    <Route path="/studio">{() => <Studio/>}</Route>
     {monetixMarket && <Route path="/studio/whatsapp"><PageFrame><Link href="/studio" className="text-button">← Creator Studio</Link><MonetixWhatsAppCreatorPage/></PageFrame></Route>}
     <Route path="/studio/radio"><PageFrame><Link href="/studio" className="text-button">← Creator Studio</Link><RadioStudioPanel/></PageFrame></Route>
+    <Route path="/studio/:quickAction">{params => ['post', 'upload', 'photo', 'video', 'live'].includes(params.quickAction)
+      ? <Studio quickAction={params.quickAction}/>
+      : <NotFound/>}</Route>
     <Route path="/communications" component={CreatorCommunicationsPage}/>
     <Route path="/messages" component={MessagesPage}/>
     <Route path="/payment-api" component={CreatorApiPortalPage}/>

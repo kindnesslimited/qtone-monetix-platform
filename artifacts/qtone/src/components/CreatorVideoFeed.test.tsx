@@ -10,7 +10,7 @@ const row = (id: string, contentType = "video"): CreatorVideoContentRow => ({
   thumbnailUrl: null, sourcePlatform: "youtube", sourceUrl: null,
 });
 
-test("the video feed mounts only the active player and excludes non-video posts", () => {
+test("the video feed mounts only the active player and excludes non-video posts by default", () => {
   const mounted: string[] = [];
   const html = renderToStaticMarkup(<CreatorVideoFeed
     content={[row("first"), row("second", "short_video"), row("text", "text")]}
@@ -22,6 +22,19 @@ test("the video feed mounts only the active player and excludes non-video posts"
   assert.match(html, /Example creator/);
   assert.match(html, /Title first/);
   assert.match(html, /YouTube/);
+  assert.ok(!html.includes('button-previous-reel'));
+  assert.ok(!html.includes('button-next-reel'));
+});
+
+test("the mixed discovery feed includes photos beside videos", () => {
+  const html = renderToStaticMarkup(<CreatorVideoFeed
+    content={[row("video"), row("photo", "image"), row("text", "text")]}
+    includeImages
+    renderActive={item => <div data-player={item.id}/>}
+  />);
+  assert.equal((html.match(/data-reel-id=/g) ?? []).length, 2);
+  assert.ok(html.includes('data-reel-id="photo"'));
+  assert.ok(!html.includes('data-reel-id="text"'));
 });
 
 test("the fullscreen channel reader includes non-video imported posts", () => {
@@ -52,4 +65,15 @@ test("an empty video page keeps load more reachable when older pages exist", () 
   />);
   assert.match(html, /Load more/);
   assert.ok(!html.includes("data-reel-id="));
+});
+
+test("the continuous feed exposes multiple separate posts in its vertical scroll host", () => {
+  const html = renderToStaticMarkup(<CreatorVideoFeed
+    content={[row("first"), row("second"), row("third")]}
+    renderActive={item => <div data-player={item.id}/>}
+    includeImages
+  />);
+  assert.match(html, /class="qtone-reel__scroller"/);
+  assert.match(html, /aria-roledescription="scrolling feed"/);
+  assert.equal((html.match(/data-reel-id=/g) ?? []).length, 3);
 });

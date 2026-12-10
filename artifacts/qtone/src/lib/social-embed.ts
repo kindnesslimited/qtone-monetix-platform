@@ -36,6 +36,13 @@ function validatedEmbedUrl(value: string | null | undefined): string | null {
   const url = parseHttpsUrl(value);
   if (!url || !EMBED_HOSTS.has(url.hostname.toLowerCase())) return null;
   const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  if (["youtube.com", "youtube-nocookie.com"].includes(host) && !/^\/embed\/[\w-]{6,20}$/.test(url.pathname)) return null;
+  if (host === "tiktok.com" && !/^\/embed\/v2\/\d+$/.test(url.pathname)) return null;
+  if (host === "facebook.com") {
+    if (!/^\/plugins\/(?:video|post)\.php$/.test(url.pathname)) return null;
+    const source = parseHttpsUrl(url.searchParams.get("href"));
+    if (!source || !SOURCE_HOSTS.facebook.has(source.hostname.toLowerCase().replace(/^www\./, ""))) return null;
+  }
   if (host === "platform.twitter.com" && (url.pathname !== "/embed/Tweet.html" || !/^\d+$/.test(url.searchParams.get("id") ?? ""))) return null;
   if (host === "instagram.com" && !/^\/(?:p|reel|tv)\/[\w-]+\/embed\/?$/.test(url.pathname)) {
     return null;
@@ -88,6 +95,11 @@ export function getQtoneSocialEmbedUrl({
   }
 
   if (provider === "facebook" || host === "facebook.com") {
+    const isPost = /^\/[^/]+\/(?:posts|videos)\/[\w.-]+/.test(source.pathname)
+      || /^\/(?:reel|videos)\/\d+/.test(source.pathname)
+      || (/^\/(?:watch\/?|permalink\.php|story\.php|photo\.php)$/.test(source.pathname)
+        && ["v", "story_fbid", "fbid"].some(key => /^\d+$/.test(source.searchParams.get(key) ?? "")));
+    if (!isPost) return null;
     const isVideo = contentType === "video" || contentType === "short_video";
     const plugin = new URL(`https://www.facebook.com/plugins/${isVideo ? "video" : "post"}.php`);
     plugin.searchParams.set("href", source.toString());

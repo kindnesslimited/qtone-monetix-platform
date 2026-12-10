@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ListenerCheckoutInputProvider } from './listenerCheckoutInputProvider';
 
 export interface ListenerCheckoutInput {
   /**
@@ -16,4 +17,5 @@ export interface ListenerCheckoutInput {
   /** @maxLength 320 */
   payerEmail: string;
   idempotencyKey: string;
+  provider?: ListenerCheckoutInputProvider;
 }

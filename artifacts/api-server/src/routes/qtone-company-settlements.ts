@@ -10,8 +10,9 @@ import { batchEvidence, type BatchSnapshot } from "../lib/cashout-batch-evidence
 import { MONEY_SCALE, type CompanyPaymentPolicy } from "../lib/company-policy-model";
 import {
   POLICY_SCOPE, COMPANY_BENEFICIARIES, appendFinanceAudit, companyBalances,
-  openFinance, sealFinance, publicCompanySettlement,
+  openFinance, sealFinance, publicCompanySettlement, type FinanceTx,
 } from "../lib/company-policy-service";
+import { companyTransferBatchScope, isCompanyTransferBatch } from "../lib/company-settlement-scope";
 
 const router = Router();
 const path = "/qtone/admin/company-finance/settlements";
@@ -21,7 +22,7 @@ router.use(path, (req, res, next) => {
   next();
 });
 async function readEvidence(row: typeof batches.$inferSelect) {
-  if (!row.providerReference) return;
+  if (!isCompanyTransferBatch(row) || !row.providerReference) return;
   const snapshot = openFinance<BatchSnapshot>(row.snapshotCipher);
   snapshot.debitReference = row.providerReference;
   for (const credit of snapshot.credits) credit.reference = row.evidence[credit.requestId]?.reference;
@@ -37,7 +38,7 @@ async function readEvidence(row: typeof batches.$inferSelect) {
 }
 async function reconcile(id: string, responses: unknown[]) {
   await db.transaction(async tx => {
-    const [row] = await tx.select().from(batches).where(eq(batches.id, id)).for("update");
+    const [row] = await tx.select().from(batches).where(and(eq(batches.id, id), companyTransferBatchScope)).for("update");
     if (!row || ["paid", "failed"].includes(row.status)) return;
     const snapshot = openFinance<BatchSnapshot>(row.snapshotCipher);
     snapshot.debitReference = row.providerReference;
@@ -149,17 +150,25 @@ router.post(path, requireQtoneAdmin, async (req, res) => {
 router.post(`${path}/:settlementId/refresh`, requireQtoneAdmin, async (req, res) => {
   const params = RefreshQtoneCompanySettlementParams.safeParse(req.params);
   if (!params.success) { res.status(400).json({ error: "Invalid transfer reference." }); return; }
-  const [row] = await db.select().from(batches).where(eq(batches.id, params.data.settlementId));
+  const row = await findCompanyTransfer(params.data.settlementId);
   if (!row) { res.status(404).json({ error: "Transfer not found." }); return; }
   if (!row.providerReference) { res.status(409).json({ error: "Provider reconciliation is required. Do not submit a replacement debit." }); return; }
   if (!["paid", "failed"].includes(row.status)) await readEvidence(row);
   const [saved] = await db.select().from(batches).where(eq(batches.id, row.id));
   res.json(publicCompanySettlement(saved));
 });
-export async function reconcileCompanyTransfers() {
-  const rows = await db.select().from(batches).where(and(
+export async function findCompanyTransfer(id: string, reader: typeof db | FinanceTx = db) {
+  const [row] = await reader.select().from(batches).where(and(eq(batches.id, id), companyTransferBatchScope));
+  return row;
+}
+export async function pendingCompanyTransfers(reader: typeof db | FinanceTx = db) {
+  return reader.select().from(batches).where(and(
+    companyTransferBatchScope,
     inArray(batches.status, ["starting", "awaiting_debit", "processing", "review"]), isNotNull(batches.providerReference),
   )).orderBy(asc(batches.updatedAt)).limit(5);
+}
+export async function reconcileCompanyTransfers() {
+  const rows = await pendingCompanyTransfers();
   for (const row of rows) await readEvidence(row).catch(() => undefined);
 }
 export default router;

@@ -7,8 +7,10 @@
  */
 import type { QtoneContentUpdateContentType } from './qtoneContentUpdateContentType';
 import type { QtoneContentUpdateStatus } from './qtoneContentUpdateStatus';
+import type { QtoneOriginalRelease } from './qtoneOriginalRelease';
 
 export interface QtoneContentUpdate {
+  release?: QtoneOriginalRelease | null;
   /**
      * @minLength 2
      * @maxLength 180

@@ -22,17 +22,18 @@ function errTextRaw(e: unknown, fallback: string): string {
   }
   return e instanceof Error && e.message ? e.message : fallback;
 }
-import { Heart, Bookmark, MessageCircle, Send, Trash2, UserPlus, UserCheck, AlertCircle, ArrowLeft, Mail, BellRing, Phone, ArrowRight } from 'lucide-react';
+import { Heart, Bookmark, MessageCircle, Send, Trash2, UserPlus, UserCheck, AlertCircle, ArrowLeft, Mail, BellRing, Phone, ArrowRight, RefreshCw } from 'lucide-react';
 
 const contentKey = (id: string) => getGetQtoneSocialContentQueryKey(id);
 const creatorKey = (handle: string) => getGetQtoneSocialCreatorQueryKey(handle);
 const messagesKey = (peer: string) => ['/api/qtone/me/messages', peer];
+const compactSocialCount = (count: number) => new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(count);
 
 function SignInHint({ what }: { what: string }) {
   return <Link href="/creator-login" className="social-signin-hint">Sign in to {what}</Link>;
 }
 
-export function EngagementBar({ contentId }: { contentId: string }) {
+export function EngagementBar({ contentId, compact = false, onComments }: { contentId: string; compact?: boolean; onComments?: () => void }) {
   const qc = useQueryClient();
   const { data: user } = useGetQtoneCurrentUser();
   const [error, setError] = useState('');
@@ -44,18 +45,22 @@ export function EngagementBar({ contentId }: { contentId: string }) {
   });
   const s = query.data;
   const signedIn = !!user?.signedIn;
-  return <div className="engage-bar" data-testid="engagement-bar">
-    <button type="button" className={`engage-btn ${s?.liked ? 'on' : ''}`} disabled={!signedIn || toggle.isPending || !s}
-      aria-pressed={!!s?.liked} onClick={() => s && toggle.mutate({ kind: 'like', active: !s.liked })} data-testid="button-like">
-      <Heart size={18} fill={s?.liked ? 'currentColor' : 'none'}/><span>{s ? s.likes : '-'}</span><em>Like</em>
+  return <div className={`engage-bar${compact ? ' engage-bar--reel' : ''}`} data-testid="engagement-bar">
+    <button type="button" className={`engage-btn ${compact ? 'reel-action-button' : ''} ${s?.liked ? 'on' : ''}`} disabled={!signedIn || toggle.isPending || !s}
+      aria-label={`${s?.liked ? 'Unlike' : 'Like'} · ${s ? s.likes : 'loading'}`} title={s?.liked ? 'Unlike' : 'Like'} aria-pressed={!!s?.liked} onClick={() => s && toggle.mutate({ kind: 'like', active: !s.liked })} data-testid="button-like">
+      <Heart size={18} fill={s?.liked ? 'currentColor' : 'none'}/>{!compact && <><span>{s ? s.likes : '-'}</span><em>Like</em></>}
+      {compact && !!s?.likes && <small>{compactSocialCount(s.likes)}</small>}
     </button>
-    <a className="engage-btn" href="#comments" data-testid="link-comments"><MessageCircle size={18}/><span>{s ? s.comments.length : '-'}</span><em>Comments</em></a>
-    <button type="button" className={`engage-btn ${s?.saved ? 'on' : ''}`} disabled={!signedIn || toggle.isPending || !s}
-      aria-pressed={!!s?.saved} onClick={() => s && toggle.mutate({ kind: 'save', active: !s.saved })} data-testid="button-save">
-      <Bookmark size={18} fill={s?.saved ? 'currentColor' : 'none'}/><em>{s?.saved ? 'Saved' : 'Save'}</em>
+    {onComments
+      ? <button type="button" className={`engage-btn ${compact ? 'reel-action-button' : ''}`} onClick={onComments} aria-label={`Comments · ${s ? s.comments.length : 'loading'}`} title="Comments" data-testid="link-comments"><MessageCircle size={18}/>{compact && !!s?.comments.length && <small>{compactSocialCount(s.comments.length)}</small>}</button>
+      : <a className="engage-btn" href="#comments" data-testid="link-comments"><MessageCircle size={18}/><span>{s ? s.comments.length : '-'}</span><em>Comments</em></a>}
+    <button type="button" className={`engage-btn ${compact ? 'reel-action-button' : ''} ${s?.saved ? 'on' : ''}`} disabled={!signedIn || toggle.isPending || !s}
+      aria-label={s?.saved ? 'Unsave video' : 'Save video'} title={s?.saved ? 'Saved' : 'Save'} aria-pressed={!!s?.saved} onClick={() => s && toggle.mutate({ kind: 'save', active: !s.saved })} data-testid="button-save">
+      <Bookmark size={18} fill={s?.saved ? 'currentColor' : 'none'}/>{!compact && <em>{s?.saved ? 'Saved' : 'Save'}</em>}
     </button>
-    {!signedIn && <SignInHint what="like or save"/>}
-    {query.isError && <button type="button" className="engage-retry" onClick={() => query.refetch()}><AlertCircle size={14}/> Reload reactions</button>}
+    {!signedIn && !compact && <SignInHint what="like or save"/>}
+    {query.isError && <button type="button" className={`engage-retry${compact ? ' reel-action-button reel-action-retry' : ''}`} onClick={() => query.refetch()}
+      aria-label="Reload reactions" title="Reload reactions"><RefreshCw size={14}/>{!compact && ' Reload reactions'}</button>}
     {error && <div className="engage-error" role="alert">{error}</div>}
   </div>;
 }
@@ -96,7 +101,7 @@ export function CommentsSection({ contentId }: { contentId: string }) {
   </section>;
 }
 
-export function FollowButton({ handle }: { handle: string }) {
+export function FollowButton({ handle, compact = false }: { handle: string; compact?: boolean }) {
   const qc = useQueryClient();
   const { data: user } = useGetQtoneCurrentUser();
   const [error, setError] = useState('');
@@ -130,14 +135,16 @@ export function FollowButton({ handle }: { handle: string }) {
     if (!whatsAppConsent) { setError('Please confirm that you want to receive WhatsApp updates.'); return; }
     setSubscription.mutate({ handle, data: { active: true, phoneNumber: whatsAppPhone } });
   };
-  return <div className="follow-box" data-testid="follow-box">
-    <div className="follow-count"><strong>{s ? s.followers.toLocaleString() : '-'}</strong><span>followers</span></div>
+  return <div className={`follow-box${compact ? ' follow-box--compact' : ''}`} data-testid="follow-box">
+    {!compact && <div className="follow-count"><strong>{s ? s.followers.toLocaleString() : '-'}</strong><span>followers</span></div>}
     {user?.signedIn
-      ? <button type="button" className={`button ${s?.following ? 'button-outline' : 'button-gold'}`} disabled={!s || set.isPending} onClick={() => s && set.mutate(!s.following)} data-testid="button-follow">
-        {s?.following ? <><UserCheck size={15}/> Following</> : <><UserPlus size={15}/> Follow</>}</button>
-      : <SignInHint what="follow"/>}
-    {user?.signedIn && <Link href={`/messages?peer=${encodeURIComponent(handle)}`} className="button button-outline" data-testid="link-message-creator"><Mail size={15}/> Message</Link>}
-    {user?.signedIn && s?.following && <section className="whatsapp-optin" aria-label="WhatsApp creator updates">
+      ? <button type="button" className={`${compact ? 'reel-action-button' : `button ${s?.following ? 'button-outline' : 'button-gold'}`}`} disabled={!s || set.isPending} onClick={() => s && set.mutate(!s.following)} data-testid="button-follow" aria-label={s?.following ? 'Unfollow creator' : 'Follow creator'} aria-pressed={!!s?.following} title={s?.following ? 'Following' : 'Follow'}>
+        {s?.following ? <><UserCheck size={compact ? 18 : 15}/>{!compact && 'Following'}</> : <><UserPlus size={compact ? 18 : 15}/>{!compact && 'Follow'}</>}</button>
+      : compact
+        ? <Link href="/sign-in" className="reel-action-button" aria-label="Sign in to follow" title="Follow"><UserPlus size={18}/></Link>
+        : <SignInHint what="follow"/>}
+    {!compact && user?.signedIn && <Link href={`/messages?peer=${encodeURIComponent(handle)}`} className="button button-outline" data-testid="link-message-creator"><Mail size={15}/> Message</Link>}
+    {!compact && user?.signedIn && s?.following && <section className="whatsapp-optin" aria-label="WhatsApp creator updates">
       <div className="whatsapp-optin-heading"><BellRing size={16}/><strong>Get updates on WhatsApp</strong></div>
       {subscription.data?.active
         ? <div className="whatsapp-optin-active"><p>Updates are on for the number ending {subscription.data.lastFour ?? '••••'}.</p><button type="button" className="text-button" disabled={setSubscription.isPending} onClick={() => setSubscription.mutate({ handle, data: { active: false } })}>Stop WhatsApp updates</button></div>
@@ -150,9 +157,14 @@ export function FollowButton({ handle }: { handle: string }) {
           </form>}
       <small>{brandName} encrypts your number and uses it only for the updates you choose.</small>
     </section>}
-    {user?.signedIn && !s?.following && <p className="whatsapp-follow-hint">Follow this creator first to enable optional WhatsApp updates.</p>}
-    {query.isError && <button type="button" className="engage-retry" onClick={() => query.refetch()}>Reload</button>}
-    {subscription.isError && <button type="button" className="engage-retry" onClick={() => subscription.refetch()}>Reload WhatsApp settings</button>}
+    {!compact && user?.signedIn && !s?.following && <p className="whatsapp-follow-hint">Follow this creator first to enable optional WhatsApp updates.</p>}
+    {compact && (query.isError || subscription.isError) && <button type="button" className="engage-retry reel-action-button reel-action-retry"
+      aria-label="Reload creator and WhatsApp settings" title="Reload creator and WhatsApp settings"
+      onClick={() => { if (query.isError) void query.refetch(); if (subscription.isError) void subscription.refetch(); }}>
+      <RefreshCw size={14}/>
+    </button>}
+    {!compact && query.isError && <button type="button" className="engage-retry" onClick={() => query.refetch()}><RefreshCw size={14}/> Reload</button>}
+    {!compact && subscription.isError && <button type="button" className="engage-retry" onClick={() => subscription.refetch()}><RefreshCw size={14}/> Reload WhatsApp settings</button>}
     {error && <div className="engage-error" role="alert">{error}</div>}
   </div>;
 }

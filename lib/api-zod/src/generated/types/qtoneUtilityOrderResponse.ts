@@ -5,16 +5,22 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { QtoneUtilityOrderResponseCashback } from './qtoneUtilityOrderResponseCashback';
 import type { QtoneUtilityOrderResponseCollectionProvider } from './qtoneUtilityOrderResponseCollectionProvider';
 import type { QtoneUtilityOrderResponseCurrencyCode } from './qtoneUtilityOrderResponseCurrencyCode';
 import type { QtoneUtilityOrderResponseDeliveryStatus } from './qtoneUtilityOrderResponseDeliveryStatus';
+import type { QtoneUtilityOrderResponseMarket } from './qtoneUtilityOrderResponseMarket';
 import type { QtoneUtilityOrderResponsePaymentRoute } from './qtoneUtilityOrderResponsePaymentRoute';
 import type { QtoneUtilityOrderResponsePaymentStatus } from './qtoneUtilityOrderResponsePaymentStatus';
+import type { QtoneUtilityOrderResponseReceiptWhatsappStatus } from './qtoneUtilityOrderResponseReceiptWhatsappStatus';
 import type { QtoneUtilityOrderResponseStatus } from './qtoneUtilityOrderResponseStatus';
 import type { QtoneUtilityOrderResponseSupportClaimStatus } from './qtoneUtilityOrderResponseSupportClaimStatus';
 import type { QtoneUtilityReceipt } from './qtoneUtilityReceipt';
 
 export interface QtoneUtilityOrderResponse {
+  market?: QtoneUtilityOrderResponseMarket;
+  /** @nullable */
+  cashback?: QtoneUtilityOrderResponseCashback;
   verticalId?: string;
   /** @nullable */
   checkoutUrl?: string | null;
@@ -40,8 +46,21 @@ export interface QtoneUtilityOrderResponse {
   createdAt: Date;
   updatedAt: Date;
   /** @nullable */
+  paymentStartedAt?: Date | null;
+  /** @nullable */
+  paymentConfirmedAt?: Date | null;
+  /** @nullable */
+  deliveryCompletedAt?: Date | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  durationSeconds?: number | null;
+  /** @nullable */
   accessExpiresAt: Date | null;
   message: string;
+  /** @nullable */
+  receiptWhatsappStatus?: QtoneUtilityOrderResponseReceiptWhatsappStatus;
   receipt: QtoneUtilityReceipt | null;
   supportClaimStatus: QtoneUtilityOrderResponseSupportClaimStatus;
   /** @nullable */

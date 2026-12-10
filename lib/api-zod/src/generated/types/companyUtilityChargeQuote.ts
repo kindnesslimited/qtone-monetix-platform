@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { CompanyUtilityChargeQuoteRraDistribution } from './companyUtilityChargeQuoteRraDistribution';
 
 export interface CompanyUtilityChargeQuote {
   policyVersion: number;
@@ -13,4 +14,5 @@ export interface CompanyUtilityChargeQuote {
   serviceCharge: number;
   totalAmount: number;
   agentEarning: number;
+  rraDistribution?: CompanyUtilityChargeQuoteRraDistribution;
 }

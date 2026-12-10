@@ -3,7 +3,7 @@ import { and, desc, eq, gt, inArray, lt, sql } from "drizzle-orm";
 import type Stripe from "stripe";
 import { db, qtoneMembershipOrdersTable as orders, qtoneAdminAuditTable, qtoneUtilityOrdersTable,
   qtoneMembershipAllocationsTable as allocations } from "@workspace/db";
-import { activeCompanyPolicy, openFinance, sealFinance } from "./company-policy-service";
+import { activeCompanyPolicy, customerMobileMoneyProviders, mainCollectionNumber, openFinance, sealFinance } from "./company-policy-service";
 import { beSoftCollectionAvailable, beSoftRejectedBeforeCharge, readBeSoftCollection, submitBeSoftCollection } from "./besoft-collections";
 import { findTransactionId } from "./paid-radio";
 import { getUncachableStripeClient } from "../stripeClient";
@@ -15,6 +15,10 @@ import { exchangeQuote } from "./fund-exchange";
 import { MEMBERSHIP_ALLOCATION_RWF, membershipAllocationRows, membershipCredits, verifiedMembershipReceipts } from "./qtone-membership-allocation";
 import { QTONE_MEMBERSHIP_AMOUNT_RWF, QTONE_MEMBERSHIP_DAYS, QTONE_MEMBERSHIP_MS,
   QTONE_MEMBERSHIP_PRODUCT, validMembershipPaypalOrder, validMembershipStripePayment } from "./qtone-membership-policy";
+import {
+  classifyPlayPawaStatus, classifyPlayPawaTransfer, getPlayPawaCollectionStatus, getPlayPawaTransferStatus,
+  normalizePlayPawaMtnPhone, playPawaCollectionPayer, playPawaConfigured, requestPlayPawaCollectionTransfer,
+} from "./qtone-playpawa";
 
 type Order = typeof orders.$inferSelect;
 export type MemberMethod = Order["method"];
@@ -26,11 +30,16 @@ type PaypalOrder = { id: string; status: string; purchase_units?: {
 export async function membershipConfig() {
   const policy = await activeCompanyPolicy();
   const enabled = policy?.config.membershipPaymentMethods ?? { besoft: true, stripe: true, paypal: true };
+  const providers = await customerMobileMoneyProviders();
+  const payee = (await mainCollectionNumber()).replace(/^\+/, "");
   const stripeReady = monetixStripeReady();
   return {
     amountRwf: QTONE_MEMBERSHIP_AMOUNT_RWF, accessDays: QTONE_MEMBERSHIP_DAYS,
     methods: [
-      { id: "besoft" as const, label: "Besoft Mobile Money", enabled: enabled.besoft, available: enabled.besoft && await beSoftCollectionAvailable("RW") },
+      { id: "playpawa" as const, label: "M Mobile Money", enabled: providers.mopay,
+        available: providers.mopay && playPawaConfigured() && /^2507\d{8}$/.test(payee) },
+      { id: "besoft" as const, label: "B Mobile Money", enabled: enabled.besoft && providers.besoft,
+        available: enabled.besoft && providers.besoft && await beSoftCollectionAvailable("RW", payee) },
       { id: "stripe" as const, label: "Card · Stripe", enabled: enabled.stripe, available: enabled.stripe && stripeReady },
       { id: "paypal" as const, label: "PayPal", enabled: enabled.paypal, available: enabled.paypal && commercePaypalReady("qtone") },
     ],
@@ -106,8 +115,11 @@ export async function createMembershipOrder(userId: string, input: { method: Mem
   const method = config.methods.find(item => item.id === input.method);
   if (!method?.enabled || !method.available) throw new Error("This payment method is unavailable. Choose another method.");
   const phone = input.phone?.replace(/\D/g, "").replace(/^0(?=7)/, "250");
-  if (input.method === "besoft" && (!phone || !/^2507\d{8}$/.test(phone))) {
+  if (["besoft", "playpawa"].includes(input.method) && (!phone || !/^2507\d{8}$/.test(phone))) {
     throw new Error("Enter a valid Rwanda Mobile Money number.");
+  }
+  if (input.method === "playpawa" && !normalizePlayPawaMtnPhone(phone!)) {
+    throw new Error("M Mobile Money currently accepts Rwanda numbers beginning 25078 or 25079.");
   }
   // Freeze the PayPal price before creating an attempt; RWF is not a PayPal settlement currency.
   const fx = input.method === "paypal" ? await exchangeQuote("RWF", "USD", QTONE_MEMBERSHIP_AMOUNT_RWF, 0, 0, 2) : null;
@@ -130,6 +142,7 @@ export async function createMembershipOrder(userId: string, input: { method: Mem
     )).orderBy(desc(orders.createdAt)).limit(1);
     if (existing) return { row: existing, created: false };
     const [utility] = await tx.select({ id: qtoneUtilityOrdersTable.id }).from(qtoneUtilityOrdersTable).where(and(
+      eq(qtoneUtilityOrdersTable.market, "qtone"),
       eq(qtoneUtilityOrdersTable.userId, userId), eq(qtoneUtilityOrdersTable.status, "delivered"),
       eq(qtoneUtilityOrdersTable.paymentStatus, "succeeded"), gt(qtoneUtilityOrdersTable.accessExpiresAt, new Date()),
     )).limit(1);
@@ -138,7 +151,7 @@ export async function createMembershipOrder(userId: string, input: { method: Mem
       id: randomUUID(), userId, idempotencyKey: input.idempotencyKey, method: input.method,
       localAmountRwf: QTONE_MEMBERSHIP_AMOUNT_RWF,
       amountMinor: fx?.targetMinor ?? QTONE_MEMBERSHIP_AMOUNT_RWF, currency: fx ? "USD" : "RWF",
-      phoneCipher: phone && input.method === "besoft" ? sealFinance(phone) : null,
+      phoneCipher: phone && ["besoft", "playpawa"].includes(input.method) ? sealFinance(phone) : null,
       evidence: fx ? { rate: fx.rate, rateDate: fx.rateDate, rateSource: fx.rateSource }
         : input.method === "stripe" ? { checkoutContract: MEMBERSHIP_CARD_CONTRACT } : {},
     }).returning();
@@ -155,6 +168,36 @@ export async function createMembershipOrder(userId: string, input: { method: Mem
 async function submitMembershipAttempt(row: Order): Promise<Order> {
   const userId = row.userId;
   try {
+    if (row.method === "playpawa") {
+      if (row.evidence.playpawaSubmissionAttempted === true) return row;
+      await save(row.id, {
+        evidence: { ...row.evidence, playpawaSubmissionAttempted: true },
+      });
+      const credits = membershipCredits(await membershipAllocationRows(row.id));
+      const response = await requestPlayPawaCollectionTransfer({
+        phoneNumber: openFinance<string>(row.phoneCipher!), amount: row.amountMinor,
+        message: `QTONE MEMBERSHIP ${row.id}`,
+        transfers: credits.map(credit => ({
+          phoneNumber: credit.payee, typeId: 1 as const, amount: credit.amount,
+          message: `QTONE membership ${credit.beneficiary}`,
+        })),
+      });
+      const playpawaEvidence = {
+        collectionReference: response.collectionReference,
+        expectedPayer: openFinance<string>(row.phoneCipher!),
+        expectedAmount: row.amountMinor,
+        expectedTransfers: credits.map(credit => ({
+          phone: credit.payee, amount: credit.amount, typeId: 1 as const, beneficiary: credit.beneficiary,
+        })),
+        transfers: response.transfers,
+      };
+      return await save(row.id, {
+        providerId: response.transactionId,
+        evidence: { ...row.evidence, playpawaSubmissionAttempted: true,
+          playpawaEvidenceCipher: sealFinance(playpawaEvidence) },
+        status: response.transactionId && response.transfers.length === credits.length ? "pending" : "review",
+      });
+    }
     if (row.method === "besoft") {
       const response = await submitBeSoftCollection({
         key: `qtone-membership:${row.id}`, amount: row.amountMinor, country: "RW", currency: "RWF",
@@ -201,10 +244,52 @@ async function submitMembershipAttempt(row: Order): Promise<Order> {
 export async function refreshMembershipOrder(row: Order, captureApproved = false): Promise<Order> {
   if (["failed", "refunded"].includes(row.status)) return row;
   if (!row.providerId) {
+    if (row.method === "playpawa" && row.evidence.playpawaSubmissionAttempted === true) return row;
     // Recovery uses the SAME frozen order and SAME provider idempotency key.
     // Never resubmit beyond the shortest provider's retention safety window.
     if (Date.now() - row.createdAt.getTime() > 4 * 60 * 60_000) return row;
     return submitMembershipAttempt(row);
+  }
+  if (row.method === "playpawa") {
+    const evidenceCipher = row.evidence.playpawaEvidenceCipher;
+    if (typeof evidenceCipher !== "string") return save(row.id, { status: "review" });
+    const evidence = openFinance<{
+      collectionReference: string | null; expectedPayer: string; expectedAmount: number;
+      expectedTransfers: Array<{ phone: string; amount: number; typeId: 1; beneficiary: string }>;
+      transfers: Array<{ id: string | null; transactionId: string | null }>;
+    }>(evidenceCipher);
+    const collectionBody = await getPlayPawaCollectionStatus(row.providerId);
+    const collection = classifyPlayPawaStatus(collectionBody, row.providerId);
+    if (collection.state === "failed") return save(row.id, { status: "failed" });
+    if (collection.state !== "succeeded" || collection.collectedAmount !== evidence.expectedAmount ||
+        playPawaCollectionPayer(collectionBody) !== evidence.expectedPayer ||
+        (evidence.collectionReference && evidence.collectionReference !== collection.transactionId)) return row;
+    if (evidence.transfers.length !== evidence.expectedTransfers.length ||
+        evidence.transfers.some(transfer => !transfer.id)) return save(row.id, { status: "review" });
+    const transfers = await Promise.all(evidence.transfers.map(async (transfer, index) => {
+      const expected = evidence.expectedTransfers[index]!;
+      return classifyPlayPawaTransfer(await getPlayPawaTransferStatus(transfer.id!), {
+        id: transfer.id!, transactionId: transfer.transactionId, phone: expected.phone,
+        amount: expected.amount, typeId: 1, collectionId: row.providerId,
+      });
+    }));
+    if (!transfers.every(transfer => transfer.state === "succeeded" && transfer.providerDisbursementConfirmed &&
+        transfer.providerTransferReference)) {
+      const nextState = transfers.some(transfer => transfer.state === "review") ? "review" : row.status;
+      return save(row.id, { status: nextState,
+        evidence: { ...row.evidence, playpawaEvidenceCipher: sealFinance({ ...evidence, transfers }) } });
+    }
+    const allocations = await membershipAllocationRows(row.id);
+    const receipts = allocations.map(allocation => {
+      const walletIndex = evidence.expectedTransfers.findIndex(credit => credit.phone === allocation.phone);
+      const reference = transfers[walletIndex]?.providerTransferReference;
+      return reference ? { beneficiary: allocation.beneficiary as "creator" | "besoft" | "siga", reference } : null;
+    }).filter((receipt): receipt is { beneficiary: "creator" | "besoft" | "siga"; reference: string } => !!receipt);
+    if (receipts.length !== allocations.length) return save(row.id, { status: "review" });
+    return markMembershipPaid(row.id, {
+      providerId: row.providerId, collectionReference: evidence.collectionReference,
+      providerConfirmedCredits: true,
+    }, receipts);
   }
   if (row.method === "besoft") {
     if (row.status === "paid") return row;

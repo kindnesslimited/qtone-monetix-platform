@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "@workspace/db";
+import { initMonetixMobilePasses } from "./monetix-mobile-passes";
 
 export type MemberTransactionRow = {
   id: string; kind: string; label: string; amount: number; currency: string; method: string;
@@ -35,17 +36,19 @@ export function memberTransactionsSql(userId: string, market: "qtone" | "monetix
       CASE WHEN checkout_session_id LIKE 'paypal:%' THEN 'paypal' ELSE 'stripe' END method,
       CASE WHEN status='expired' AND paid_at IS NOT NULL THEN 'paid' ELSE status END status,
       coalesce(payment_intent_id,checkout_session_id,id::text) reference,
-      created_at,access_expires_at expires_at
+      coalesce(paid_at,created_at) created_at,access_expires_at expires_at
     FROM monetix_card_passes WHERE user_id=${userId}
     UNION ALL
-    SELECT id::text, 'mobile', '30-day membership',amount::numeric,upper(currency),'besoft',status,
-      coalesce(provider_transaction_id,id::text),created_at,access_expires_at
+    SELECT id::text, 'mobile', '30-day membership',amount::numeric,upper(currency),
+      'Mobile Money',status,
+      coalesce(provider_transaction_id,id::text),coalesce(paid_at,created_at) created_at,access_expires_at
     FROM monetix_mobile_passes WHERE user_id=${userId}
     UNION ALL ${fees}`;
 }
 
 export async function memberTransactionPage(userId: string, market: "qtone" | "monetix", offset: number, limit: number,
   reader: Pick<typeof db, "execute"> = db) {
+  if (market === "monetix") await initMonetixMobilePasses();
   const source = memberTransactionsSql(userId, market);
   const [rows, totals] = await Promise.all([
     reader.execute(sql`WITH activity AS (${source}) SELECT id,kind,label,amount::float8,currency,method,status,reference,
@@ -58,13 +61,33 @@ export async function memberTransactionPage(userId: string, market: "qtone" | "m
 
 export const isConfirmedMemberPayment = (status: string) => ["paid", "succeeded", "completed"].includes(status);
 
+function receiptTimestamp(value: Date | string, rwandaBepay: boolean): string {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return String(value);
+  if (!rwandaBepay) return date.toISOString();
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Kigali", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).format(date).replace(",", "");
+}
+
 /** Payment receipt, not a fiscal/tax invoice. Utility fiscal invoices use the existing eFashe flow. */
-export function makeMemberPaymentReceipt(brand: string, row: MemberTransactionRow): Buffer {
-  const lines = [brand + " - Payment receipt", row.label, "Status: Confirmed",
-    `Amount: ${row.amount} ${row.currency}`, `Method: ${row.method}`,
-    `Date (UTC): ${new Date(row.createdAt).toISOString()}`, `Reference: ${row.reference}`,
-    ...(row.expiresAt ? [`Access expires (UTC): ${new Date(row.expiresAt).toISOString()}`] : []),
-    "This payment receipt is not a fiscal tax invoice."];
+export function makeMemberPaymentReceipt(brand: string, row: MemberTransactionRow, receiptNumber?: string): Buffer {
+  const rwandaBepay = brand === "BEPAY POCHI APP";
+  const lines = [
+    brand + (rwandaBepay ? " - Inyemezabwishyu y'ubwishyu" : " - Payment receipt"),
+    ...(rwandaBepay ? ["Partnership with EJOHEZA"] : []),
+    ...(receiptNumber ? [`Receipt number: ${receiptNumber}`] : []),
+    row.label,
+    rwandaBepay ? "Imiterere: Yemejwe" : "Status: Confirmed",
+    rwandaBepay ? `Amafaranga: ${row.amount} ${row.currency}` : `Amount: ${row.amount} ${row.currency}`,
+    rwandaBepay ? `Uburyo: ${row.method}` : `Method: ${row.method}`,
+    `${rwandaBepay ? "Itariki n'isaha (Kigali)" : "Date (UTC)"}: ${receiptTimestamp(row.createdAt, rwandaBepay)}`,
+    `${rwandaBepay ? "Nomero y'ubwishyu" : "Reference"}: ${row.reference}`,
+    ...(row.expiresAt ? [`${rwandaBepay ? "Irangira (UTC)" : "Access expires (UTC)"}: ${new Date(row.expiresAt).toISOString()}`] : []),
+    rwandaBepay
+      ? "Iyi ni inyemezabwishyu y'ubwishyu, ntabwo ari inyemezabuguzi y'umusoro ya EBM."
+      : "This payment receipt is not a fiscal tax invoice.",
+  ];
   const escape = (text: string) => text.normalize("NFKD").replace(/[^\x20-\x7e]/g, "?")
     .replace(/[\\()]/g, "\\$&");
   const stream = "BT /F1 12 Tf 48 760 Td " + lines.map((s, i) => `${i ? "0 -28 Td " : ""}(${escape(s)}) Tj`).join("\n") + " ET";

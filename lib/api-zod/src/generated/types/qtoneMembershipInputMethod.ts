@@ -11,6 +11,7 @@ export type QtoneMembershipInputMethod = typeof QtoneMembershipInputMethod[keyof
 
 export const QtoneMembershipInputMethod = {
   besoft: 'besoft',
+  playpawa: 'playpawa',
   stripe: 'stripe',
   paypal: 'paypal',
 } as const;

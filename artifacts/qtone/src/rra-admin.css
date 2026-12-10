@@ -1,0 +1,24 @@
+.rra-admin { display:grid; gap:16px; margin-top:18px; color:hsl(var(--foreground)); }
+.rra-admin .rra-num, .rra-admin td, .rra-admin dd { font-variant-numeric:tabular-nums; }
+.rra-admin .rra-ref { font-family:ui-monospace,'SFMono-Regular',Menlo,monospace; font-size:11px; letter-spacing:.01em; word-break:break-all; }
+.rra-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; }
+.rra-grid label { display:grid; gap:4px; font-size:11px; font-weight:700; color:hsl(var(--muted-foreground)); }
+.rra-grid input, .rra-grid select, .rra-bands input { min-height:36px; padding:0 8px; border:1px solid hsl(var(--border)); border-radius:7px; background:hsl(var(--card)); color:hsl(var(--foreground)); font:600 13px/1 inherit; font-variant-numeric:tabular-nums; width:100%; }
+.rra-bands { width:100%; border-collapse:collapse; font-size:12px; }
+.rra-bands th { text-align:left; padding:6px; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:hsl(var(--muted-foreground)); background:hsl(var(--muted)); }
+.rra-bands td { padding:4px 6px; border-top:1px solid hsl(var(--border)); }
+.rra-warn { padding:10px 12px; border-radius:9px; border:1px solid #c98a4b; background:#fbeedd; color:#6a3412; font-size:12px; line-height:1.5; }
+.rra-bad { border-color:#c0574a; background:#fbe6e2; color:#7a1f14; }
+.rra-ok { padding:10px 12px; border-radius:9px; border:1px solid hsl(var(--primary) / .4); background:hsl(var(--primary) / .08); color:hsl(var(--primary)); font-size:12px; }
+.rra-row-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.rra-transfers { margin:6px 0 0; padding:0; list-style:none; display:grid; gap:3px; font-size:11px; }
+.rra-transfers li { display:flex; flex-wrap:wrap; gap:6px; }
+.rra-pill { display:inline-block; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:700; background:hsl(var(--secondary)); color:hsl(var(--secondary-foreground)); }
+.rra-alert-cell { color:#8a2416; font-weight:700; font-size:11px; }
+.rra-split { margin-top:8px; }
+.rra-admin details summary { cursor:pointer; font-weight:700; font-size:13px; }
+html[data-platform] .rra-bands th { background:var(--brand-deep); color:#fff; }
+html[data-platform] .rra-pill { background:var(--brand-deep); color:#fff; }
+html[data-platform] .rra-ok { background:var(--brand-deep); color:#fff; border-color:var(--brand-line); }
+html[data-platform] .rra-alert-cell { color:#ffcfbf; }
+@media (max-width:760px) { .rra-grid { grid-template-columns:1fr 1fr; } }

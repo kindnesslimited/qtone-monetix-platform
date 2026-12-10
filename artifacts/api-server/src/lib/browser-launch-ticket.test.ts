@@ -39,3 +39,25 @@ test("malformed launch payloads and non-web destinations fail closed", () => {
   }
   assert.equal(openBrowserLaunch("launch1.invalid", launch.sessionId, launch.origin, secret), null);
 });
+
+test("central launches bind administrator, private app session and profile revision without changing personal launches", () => {
+  const ordinary = create();
+  const central = {
+    ...ordinary,
+    ownerId: "central-admin:test-admin-session",
+    url: "https://www.instagram.com/",
+    centralOperator: { revision: randomUUID(), administratorId: "test-admin", administratorSessionId: "test-admin-session" },
+  };
+  const value = sealBrowserLaunch(central, secret);
+  assert.deepEqual(openBrowserLaunch(value, central.sessionId, central.origin, secret), central);
+  assert.equal(value.includes("test-admin"), false);
+  assert.equal(value.includes(central.centralOperator.revision), false);
+  assert.equal(openBrowserLaunch(sealBrowserLaunch({ ...central, ownerId: ordinary.ownerId }, secret), central.sessionId, central.origin, secret), null);
+  assert.equal(openBrowserLaunch(sealBrowserLaunch({
+    ...central, centralOperator: { ...central.centralOperator, revision: "-".repeat(36) },
+  }, secret), central.sessionId, central.origin, secret), null);
+  assert.equal(openBrowserLaunch(sealBrowserLaunch({
+    ...central, centralOperator: null,
+  } as unknown as BrowserLaunchTicket, secret), central.sessionId, central.origin, secret), null);
+  assert.equal(openBrowserLaunch(sealBrowserLaunch(ordinary, secret), ordinary.sessionId, ordinary.origin, secret)?.centralOperator, undefined);
+});

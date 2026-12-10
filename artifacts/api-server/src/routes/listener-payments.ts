@@ -107,6 +107,7 @@ router.post("/radio/public/stations/:slug/checkout", async (req, res): Promise<v
       payerMsisdn: body.data.payerMsisdn,
       payerEmail: body.data.payerEmail,
       idempotencyKey: body.data.idempotencyKey,
+      provider: body.data.provider,
     });
     setPrivateCookie(
       res,

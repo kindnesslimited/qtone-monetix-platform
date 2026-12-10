@@ -6,10 +6,12 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { QtoneContentSourcePlatform } from './qtoneContentSourcePlatform';
+import type { QtoneOriginalRelease } from './qtoneOriginalRelease';
 import type { QtonePublicContentContentType } from './qtonePublicContentContentType';
 import type { QtonePublicContentStatus } from './qtonePublicContentStatus';
 
 export interface QtonePublicContent {
+  release?: QtoneOriginalRelease | null;
   id: string;
   creatorHandle: string;
   creatorName: string;

@@ -100,3 +100,20 @@ test("a definitive failed debit releases nothing; contradictory evidence stays p
   value.data.metadata.credits[0].status = "success";
   assert.equal(collectionEvidence(value, route, "debit-1").status, "pending");
 });
+
+test("individual credit GET must match and succeed even when debit metadata says success", () => {
+  const credit = { data: {
+    id: "credit-1", transaction_type: "credit", status: "success", amount: 1000, currency: "RWF",
+    payment_method: route.creditMethod, payee_identifier: route.payee,
+  } };
+  const check = (body: unknown) => collectionEvidence(response(), route, "debit-1", new Map([["credit-1", body]]));
+  assert.equal(check(credit).creditStatus, "succeeded");
+  assert.equal(collectionEvidence(response(), route, "debit-1", new Map()).creditStatus, "pending");
+  for (const status of ["pending", "failed", "reversed", "expired"]) {
+    assert.notEqual(check({ data: { ...credit.data, status } }).creditStatus, "succeeded");
+  }
+  for (const patch of [{ id: "other" }, { transaction_type: "debit" }, { amount: 999 },
+    { payee_identifier: "250780000099" }, { currency: "TZS" }, { payment_method: "azam_pay_disbursement" }]) {
+    assert.equal(check({ data: { ...credit.data, ...patch } }).creditStatus, "pending");
+  }
+});

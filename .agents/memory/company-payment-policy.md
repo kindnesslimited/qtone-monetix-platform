@@ -84,3 +84,9 @@ BeSoft customer payments must include a receiving credit account, not just a col
 **Why:** The user explicitly clarified: “all the time we do debit, we must have a credit number to send the money.”
 
 **How to apply:** Use the documented combined debit-and-credit operation, preserve the configured destination for each attempt, and keep collection and credit settlement distinct. Never retry an old collection-only attempt as a new combined charge or transfer automatically credited funds a second time.
+
+MoPay is the default for new Rwanda Mobile Money customer transactions. BeSoft remains an alternative that the administrator may enable or disable, including displaying both choices.
+
+**Why:** The user confirmed the live payments worked and explicitly approved this production provider policy.
+
+**How to apply:** Prefer enabled MoPay for new Rwanda checkouts without changing existing payment attempts, Tanzania routes, beneficiary allocations or frozen accounting. Preserve later administrator availability choices across restarts and releases; the approved rollout is not permission to keep re-enabling a provider an administrator disabled.

@@ -172,15 +172,21 @@ export default function CreatorEarningsOverview({ dashboard, content, onRefresh,
       <div className="qeo__views">
         <div className="qeo__view">
           <UserRound size={16} aria-hidden="true" />
-          <span className="qeo__view-label">Creator-page visits</span>
+          <span className="qeo__view-label">Eligible profile visits</span>
           <strong data-testid="text-profile-views">{num.format(dashboard.creator.profileViews)}</strong>
-          <span className="qeo__view-note">Opens of this profile only</span>
+          <span className="qeo__view-note">Only views meeting reward rules</span>
         </div>
         <div className="qeo__view qeo__view--key">
           <Eye size={16} aria-hidden="true" />
-          <span className="qeo__view-label">Qualified QTONE visits</span>
-          <strong data-testid="text-eligible-views">{num.format(dashboard.totalViews)}</strong>
-          <span className="qeo__view-note">Profile, channel, and post visits; external-platform views are not included</span>
+          <span className="qeo__view-label">{brandName} views</span>
+          <strong data-testid="text-total-views">{num.format(dashboard.totalViews)}</strong>
+          <span className="qeo__view-note">Recorded profile, channel, and post visits</span>
+        </div>
+        <div className="qeo__view">
+          <PlayCircle size={16} aria-hidden="true" />
+          <span className="qeo__view-label">Eligible views</span>
+          <strong data-testid="text-eligible-views">{num.format(dashboard.qualifiedViews)}</strong>
+          <span className="qeo__view-note">Only views meeting reward rules</span>
         </div>
         <div className="qeo__view">
           <PlayCircle size={16} aria-hidden="true" />
@@ -194,16 +200,16 @@ export default function CreatorEarningsOverview({ dashboard, content, onRefresh,
       {dashboard.audience && <section {...panel("audience")} className="qeo__block" id="creator-audience">
         <div className="qeo__block-head"><h3>Your member audience</h3></div>
         <div className="qeo__views">
-          <div className="qeo__view"><span>Different content viewers</span><strong>{num.format(dashboard.audience.uniqueContentMembers)}</strong><small>Distinct visitors</small></div>
-          <div className="qeo__view"><span>Different profile visitors</span><strong>{num.format(dashboard.audience.uniqueProfileMembers)}</strong><small>Distinct visitors</small></div>
-          <div className="qeo__view"><span>Members with recorded activity</span><strong>{num.format(dashboard.audience.uniqueQualifiedMembers)}</strong><small>Distinct visitors in this report</small></div>
+          <div className="qeo__view"><span>Different content members</span><strong>{num.format(dashboard.audience.uniqueContentMembers)}</strong><small>Distinct {brandName} members</small></div>
+          <div className="qeo__view"><span>Different profile members</span><strong>{num.format(dashboard.audience.uniqueProfileMembers)}</strong><small>Distinct {brandName} members</small></div>
+          <div className="qeo__view"><span>Eligible members</span><strong>{num.format(dashboard.audience.uniqueQualifiedMembers)}</strong><small>Distinct reward-qualified visitors</small></div>
         </div>
         <p className="qeo__muted">This report summarizes activity recorded for your account. Totals may update as activity is reviewed.</p>
         <details><summary>Daily audience · last 30 days (UTC)</summary><div className="qeo__table-wrap"><table className="qeo__table">
           <thead><tr><th>Date</th><th>Post visits</th><th>Different members</th><th>Recorded visits</th></tr></thead>
           <tbody>{[...dashboard.audience.daily].reverse().map(day => <tr key={day.date}>
             <td data-l="Date">{day.date}</td><td data-l="Post visits">{num.format(day.contentViews)}</td>
-            <td data-l="Different members">{num.format(day.uniqueMembers)}</td><td data-l="Recorded visits">{num.format(day.qualifiedPlays)}</td>
+            <td data-l="Different members">{num.format(day.uniqueMembers)}</td><td data-l="Eligible views">{num.format(day.qualifiedPlays)}</td>
           </tr>)}</tbody>
         </table></div></details>
         <p className="qeo__muted">To reach more members: share your creator profile, invite people to follow you, and publish regularly. Compare different-member counts with total views to see whether your audience is growing.</p>
@@ -231,14 +237,14 @@ export default function CreatorEarningsOverview({ dashboard, content, onRefresh,
           <div className="qeo__table-wrap">
             <table className="qeo__table">
               <thead>
-                <tr><th>Period</th><th>Status</th><th className="n">Recorded visits</th><th className="n">Amount</th><th className="n">Available</th><th className="n">Reserved</th><th className="n">Paid</th></tr>
+                <tr><th>Period</th><th>Status</th><th className="n">Eligible views</th><th className="n">Amount</th><th className="n">Available</th><th className="n">Reserved</th><th className="n">Paid</th></tr>
               </thead>
               <tbody>
                 {periods.map((p) => (
                   <tr key={p.id}>
                     <td data-l="Period"><strong>{p.periodName}</strong><span className="qeo__sub">{dateOnly(p.startsAt)} – {dateOnly(p.endsAt)}</span></td>
                     <td data-l="Status"><span className={`qeo__pill qeo__pill--${p.status}`}>{label(p.status)}</span></td>
-                    <td data-l="Recorded visits" className="n">{num.format(p.qualifiedViews)}</td>
+                    <td data-l="Eligible views" className="n">{num.format(p.qualifiedViews)}</td>
                     <td data-l="Amount" className="n">{money(p.amountMinor, p.currencyExponent, p.currencyCode)}</td>
                     <td data-l="Available" className="n">{money(p.availableMinor, p.currencyExponent, p.currencyCode)}</td>
                     <td data-l="Reserved" className="n">{money(p.reservedMinor, p.currencyExponent, p.currencyCode)}</td>
@@ -268,7 +274,7 @@ export default function CreatorEarningsOverview({ dashboard, content, onRefresh,
           <div className="qeo__table-wrap">
             <table className="qeo__table">
               <thead>
-                <tr><th>Post</th><th>Source</th><th>Status</th><th className="n">Views</th><th className="n">Recorded visits</th></tr>
+                <tr><th>Post</th><th>Source</th><th>Status</th><th className="n">Total views</th><th className="n">Eligible views</th></tr>
               </thead>
               <tbody>
                 {sortedContent.map((c) => (
@@ -277,7 +283,7 @@ export default function CreatorEarningsOverview({ dashboard, content, onRefresh,
                     <td data-l="Source">{c.sourcePlatform ? `Imported · ${label(c.sourcePlatform)}` : brandName}</td>
                     <td data-l="Status"><span className={`qeo__pill qeo__pill--${c.status}`}>{label(c.status)}</span></td>
                     <td data-l="Views" className="n">{num.format(c.views)}</td>
-                    <td data-l="Recorded visits" className="n">{num.format(c.qualifiedViews)}</td>
+                    <td data-l="Eligible views" className="n">{num.format(c.qualifiedViews)}</td>
                   </tr>
                 ))}
               </tbody>

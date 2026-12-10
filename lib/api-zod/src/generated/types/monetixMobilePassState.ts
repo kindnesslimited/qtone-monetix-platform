@@ -6,12 +6,15 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { MonetixMobilePassStateCurrency } from './monetixMobilePassStateCurrency';
+import type { MonetixMobilePassStateProvider } from './monetixMobilePassStateProvider';
 import type { MonetixMobilePassStateStatus } from './monetixMobilePassStateStatus';
 
 export interface MonetixMobilePassState {
   /** @nullable */
   id: string | null;
   status: MonetixMobilePassStateStatus;
+  /** @nullable */
+  provider?: MonetixMobilePassStateProvider;
   /** @nullable */
   amount: number | null;
   currency: MonetixMobilePassStateCurrency;

@@ -84,7 +84,7 @@ export async function quotePaypalUtility(userId: string, quoteId: string, amount
   if (!commercePaypalReady("qtone")) throw new Error("PayPal is temporarily unavailable.");
   const [utility] = await db.select().from(qtoneUtilityOrdersTable).where(and(
     eq(qtoneUtilityOrdersTable.id, quoteId), eq(qtoneUtilityOrdersTable.userId, userId)));
-  if (!utility || utility.status !== "quoted" || utility.quoteExpiresAt <= new Date() || !utilityAmountAllowed(utility, amount)) {
+  if (!utility || utility.market !== "qtone" || utility.status !== "quoted" || utility.quoteExpiresAt <= new Date() || !utilityAmountAllowed(utility, amount)) {
     throw new Error("Validate your service and amount again.");
   }
   const charge = await utilityCompanyCharge(utility, amount);

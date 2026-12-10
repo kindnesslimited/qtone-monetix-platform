@@ -1,0 +1,24 @@
+.creator-directory { margin: .45rem 0; border: 1px solid hsl(var(--border)); border-radius: 10px; padding: .55rem .7rem; color: hsl(var(--foreground)); background: hsl(var(--card)); }
+.creator-directory summary { cursor: pointer; font-size: .88rem; font-weight: 700; }
+.creator-directory__hint { margin: .4rem 0; opacity: .78; font-size: .78rem; }
+.creator-directory__item { display: grid; gap: .4rem; margin-top: .65rem; padding: .65rem 0; border-top: 1px solid var(--border, #80624f); min-width: 0; }
+.creator-directory__item > div:first-child { display:flex; gap:.55rem; align-items:center; }
+.creator-directory__item a { overflow-wrap:anywhere; color: inherit; font-size:.78rem; }
+.creator-directory__item p { margin:.1rem 0; font-size:.78rem; overflow-wrap:anywhere; }
+.creator-directory__item label { display:grid; gap:.25rem; font-size:.78rem; }
+.creator-directory__item input { width:100%; min-height:38px; border:1px solid hsl(var(--border)); border-radius:8px; padding:.45rem .6rem; color:inherit; background:hsl(var(--background)); }
+.creator-directory__actions { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; font-size:.76rem; }
+.creator-directory__actions button { border:1px solid hsl(var(--border)); border-radius:8px; padding:.4rem .65rem; color:inherit; background:transparent; }
+.creator-directory__status { border-radius:99px; padding:.15rem .45rem; background:#654b37; font-size:.7rem; text-transform:capitalize; }
+.creator-directory__status.is-approved { background:#205b43; }
+.creator-directory__status.is-rejected,.creator-directory__status.is-revoked { background:#682b32; }
+.creator-directory [role=status],.creator-directory [role=alert] { font-size:.78rem; }
+.creator-activity-totals { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:8px; margin:12px 0; }
+.creator-activity-totals div { padding:8px; border:1px solid #ffffff30; border-radius:8px; }
+.creator-activity-totals dt { font-size:.75rem; }
+.creator-activity-totals dd { margin:3px 0 0; font-size:1.15rem; font-weight:700; }
+.creator-directory__post-total { margin:.35rem 0; padding:.4rem 0; border-bottom:1px solid #ffffff24; font-size:.78rem; line-height:1.45; overflow-wrap:anywhere; }
+html:not([data-platform="monetix"]) .creator-directory { background:#43291d; border-color:#80624f; color:#fff7ed; }
+html:not([data-platform="monetix"]) .creator-directory__item { border-color:#80624f; }
+html:not([data-platform="monetix"]) .creator-directory__item input { background:#321b12; border-color:#80624f; color:#fff7ed; }
+html[data-platform="monetix"] .creator-directory { background:#123d2e; border-color:#28664e; color:#edf8f0; }

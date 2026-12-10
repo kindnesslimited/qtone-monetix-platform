@@ -63,7 +63,11 @@ export const companySettlementsTable = pgTable("company_settlements", {
   amounts: jsonb("amounts").$type<Record<string, number>>().notNull(),
   payerLast4: text("payer_last4").notNull(),
   snapshotCipher: text("snapshot_cipher").notNull(),
-  evidence: jsonb("evidence").$type<Record<string, { state: string; reference: string | null }>>().notNull().default({}),
+  evidence: jsonb("evidence").$type<Record<string, {
+    state: string; reference: string | null; recordedAt?: string | null; confirmedAt?: string | null;
+    recipientWalletConfirmed?: boolean;
+    providerDisbursementConfirmed?: boolean;
+  }>>().notNull().default({}),
   status: text("status").notNull(),
   providerReference: text("provider_reference"),
   failureCode: text("failure_code"),

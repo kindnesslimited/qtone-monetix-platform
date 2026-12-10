@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Search, ShieldAlert, Trash2, UserRound, Users, X } from 'lucide-react';
 import './admin-accounts.css';
 import { AdminMemberServices } from './admin-member-services';
+import { AdminGifts } from './admin-gifts';
 import { getQtoneAdminAccounts, useListQtoneAdminAudit, getListQtoneAdminAuditQueryKey, type QtoneAdminAccount } from '@workspace/api-client-react';
 
 const LOGIN_PARAMS = { entityType: 'account_security' };
@@ -59,6 +60,7 @@ export function AdminAccounts({ selfId, initialQuery = '', initialType = 'member
   return <section className={`admin-section aa${monetix ? ' aa-monetix' : ''}`} aria-label="Account management" data-testid="section-admin-accounts">
     <AdminMemberServices monetix={monetix}/>
     <LoginActivity/>
+    {monetix && <AdminGifts/>}
     <div className="admin-section-heading"><div><div className="eyebrow">ACCOUNT MANAGEMENT</div><h2>{accountType === 'members' ? 'Members' : 'Creator accounts'}</h2><p>Creator Mode accounts appear in the separate creator list and keep the same sign-in. Deletion blocks sign-in and public access; financial history is retained.</p></div><span className="muted-label" data-testid="text-accounts-total">{total} {accountType === 'members' ? 'members' : 'creator accounts'}</span></div>
     <div className="aa-account-tabs" role="tablist" aria-label="Choose account type">
       <button type="button" role="tab" aria-selected={accountType === 'members'} className={accountType === 'members' ? 'active' : ''} onClick={() => { setAccountType('members'); setOffset(0); }} data-testid="tab-admin-members"><UserRound size={15}/>Members</button>

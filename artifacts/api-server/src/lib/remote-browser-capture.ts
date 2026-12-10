@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, type BrowserContext, type Page } from "playwright-core";
 import { createBrowserProxy } from "./remote-browser-proxy";
 import { removeClosedBrowserDirectory } from "./browser-resource-cleanup";
+import { BROWSER_BACKING_SCALE } from "./browser-render-density";
 
 export async function launchVideoBrowser(
   executablePath: string, viewport: { width: number; height: number }, isPublic: (ip: string) => boolean,
@@ -37,7 +38,7 @@ export async function launchVideoBrowser(
       args: ["--disable-dev-shm-usage", "--disable-quic",
         // Tab capture uses the compositor's backing pixels, not just CDP's
         // emulated CSS scale. Give phone text a real high-density backing store.
-        `--force-device-scale-factor=${viewport.width <= 600 ? 2 : 1}`,
+        `--force-device-scale-factor=${BROWSER_BACKING_SCALE}`,
         "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
         `--disable-extensions-except=${extension}`, `--load-extension=${extension}`,
         `--allowlisted-extension-id=${extensionId}`, "--auto-accept-this-tab-capture",

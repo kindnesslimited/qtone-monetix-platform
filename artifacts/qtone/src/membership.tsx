@@ -15,7 +15,7 @@ import type { QtoneMembershipOrder } from "@workspace/api-client-react";
 import { brandText } from "@/lib/platform-brand";
 import "./membership.css";
 
-type MethodId = "besoft" | "stripe" | "paypal";
+type MethodId = "besoft" | "playpawa" | "stripe" | "paypal";
 const STORE = "qtone.membership.order";
 const POLL_MS = [4000, 6000, 8000, 10000, 15000, 20000, 30000];
 const MAX_POLLS = 24; // about 8 minutes, then manual check only
@@ -94,16 +94,23 @@ export function QtoneMembershipPage({ accessActive }: { accessActive: boolean })
   useEffect(() => { if (status === "failed" || status === "refunded") storeId(""); }, [status]);
 
   const methods = config.data?.methods ?? [];
+  useEffect(() => {
+    if (method) return;
+    const preferred = methods.find(m => m.id === "playpawa" && m.enabled && m.available)
+      ?? methods.find(m => m.enabled && m.available);
+    if (preferred) setMethod(preferred.id as MethodId);
+  }, [config.data, method]);
   const chosen = methods.find(m => m.id === method);
   const phoneOk = /^2507\d{8}$/.test(phone);
   const busy = create.isPending || submitting.current;
-  const canSubmit = !!chosen && chosen.enabled && chosen.available && (method !== "besoft" || phoneOk) && !busy && !(status === "pending");
+  const canSubmit = !!chosen && chosen.enabled && chosen.available &&
+    (!["besoft", "playpawa"].includes(method) || phoneOk) && !busy && !(status === "pending");
 
   function pay() {
     if (!canSubmit || submitting.current) return;
     submitting.current = true;
     if (!keyRef.current) keyRef.current = crypto.randomUUID();
-    create.mutate({ data: { method: method as MethodId, ...(method === "besoft" ? { phone } : {}), idempotencyKey: keyRef.current } }, {
+    create.mutate({ data: { method: method as MethodId, ...(["besoft", "playpawa"].includes(method) ? { phone } : {}), idempotencyKey: keyRef.current } }, {
       onSuccess: o => {
         setLatest(o); setOrderId(o.id); setPolls(0); storeId(o.id);
         keyRef.current = "";
@@ -142,7 +149,7 @@ export function QtoneMembershipPage({ accessActive }: { accessActive: boolean })
           <div><dt>Amount</dt><dd>RWF {current.localAmountRwf}{current.currency !== "RWF" ? ` · charged ${money(current.amountMinor, current.currency)}` : ""}</dd></div>
           <div><dt>Status</dt><dd data-testid="text-membership-status">{status}</dd></div>
         </dl>}
-        {status === "pending" && <p>{timedOut ? "Still waiting for confirmation. Do not pay again; check status manually." : current?.method === "besoft" ? "Approve the prompt on your phone. Checking automatically; do not pay again." : "Waiting for payment confirmation. Do not pay again."}</p>}
+        {status === "pending" && <p>{timedOut ? "Still waiting for confirmation. Do not pay again; check status manually." : ["besoft", "playpawa"].includes(current?.method ?? "") ? `Approve the ${current?.method === "playpawa" ? "M" : "B"} Mobile Money prompt on your phone. Checking automatically; do not pay again.` : "Waiting for payment confirmation. Do not pay again."}</p>}
         {status === "pending" && current?.approvalUrl && <button className="button button-outline" onClick={() => current.approvalUrl && goTop(current.approvalUrl)} data-testid="button-membership-resume">Return to approval page</button>}
         {status === "review" && <p>This payment is under review. Access is granted only once it is confirmed.</p>}
         {status === "failed" && <p role="alert">Payment failed. No access was granted.</p>}
@@ -165,7 +172,7 @@ export function QtoneMembershipPage({ accessActive }: { accessActive: boolean })
             </label>;
           })}
         </div>}
-        {method === "besoft" && <label className="field qm-phone"><span>Your Rwanda mobile money number</span>
+        {["besoft", "playpawa"].includes(method) && <label className="field qm-phone"><span>Your Rwanda mobile money number</span>
           <input inputMode="numeric" value={phone} maxLength={12} onChange={e => setPhone(e.target.value.replace(/\D/g, "").slice(0, 12))} placeholder="2507xxxxxxxx" data-testid="input-membership-phone"/>
           {!phoneOk && phone.length > 3 && <small>Use 12 digits starting 2507.</small>}
         </label>}
@@ -184,5 +191,5 @@ export function QtoneMembershipPage({ accessActive }: { accessActive: boolean })
   </section>;
 }
 
-function methodLabel(m: string) { return m === "besoft" ? "Mobile money" : m === "stripe" ? "Card" : m === "paypal" ? "PayPal" : m; }
-function hint(m: MethodId) { return m === "besoft" ? "Approve the Mobile Money prompt on your phone" : m === "stripe" ? "Secure hosted card checkout" : "Approve with your PayPal account"; }
+function methodLabel(m: string) { return m === "besoft" ? "B Mobile Money" : m === "playpawa" ? "M Mobile Money" : m === "stripe" ? "Card" : m === "paypal" ? "PayPal" : m; }
+function hint(m: MethodId) { return ["besoft", "playpawa"].includes(m) ? "Approve the Mobile Money prompt on your phone" : m === "stripe" ? "Secure hosted card checkout" : "Approve with your PayPal account"; }

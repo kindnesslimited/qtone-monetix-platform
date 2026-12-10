@@ -3,6 +3,8 @@ name: QTONE creator channel imports
 description: The selected initial scope for creator social-channel integration.
 ---
 
+**Superseded default:** Follow [Native creator platform direction](native-creator-platform-direction.md). Native original publishing and admin-approved outbound social/music links are now primary. Preserve useful imports, but do not require creator OAuth or continue unnecessary integration investment.
+
 Creators link channels they own or are authorized to manage. Public YouTube feeds may be read without OAuth from the creator-supplied channel URL; other account-wide imports require supported provider authorization. Imports publish public post metadata using original official embeds, never copied video files. Do not publish back to external platforms.
 
 Admin-authorized broadcaster email access must retain the existing public creator profile, station links and history, and still require the recipient's email OTP.
@@ -39,11 +41,11 @@ Instagram webhook verification is not proof that OAuth imports are authorized. I
 
 **How to apply:** verify the developer app supports Facebook Login, register its own callback, and require explicit managed-Page selection. Distinguish implemented connection code from actual approved, creator-authorized API access.
 
-Keep creator social content browsing inside QTONE: selecting a profile channel should filter posts already imported or uploaded to QTONE, rather than opening the provider profile. Use validated official embeds where permitted, isolate them so they cannot navigate the top-level QTONE page, and explain when a provider does not allow an in-app player. Do not copy private or provider-restricted media. QTONE reward-qualified playback remains limited to signed-in, measurable playback of QTONE-hosted audio/video files; official embedded plays cannot be reliably counted for payouts.
+Keep creator social content browsing inside QTONE: selecting a profile channel should filter posts already imported or uploaded to QTONE, rather than opening the provider profile. Use validated official embeds where permitted, isolate them so they cannot navigate the top-level QTONE page, and explain when a provider does not allow an in-app player. Do not copy private or provider-restricted media. Reward qualification follows the current eligible target-open policy in `qtone-revenue-proposals.md`; native watch observations must remain separate and third-party iframe loads are never proof of playback.
 
-**Why:** the user requires creators, posts, photos, and videos to open inside QTONE without unnecessary redirects, while also requiring compliance with each provider’s embed and playback rules. Provider iframes do not expose consistent measurable playback for reward qualification.
+**Why:** the user requires creators, posts, photos, and videos to open inside QTONE without unnecessary redirects, while also requiring compliance with each provider’s embed and playback rules. Provider iframes do not expose consistent playback-duration events.
 
-**How to apply:** distinguish a creator’s profile URL from content that is actually available in QTONE. Keep optional OAuth authorization separate from public viewing. Apply strict HTTPS and hostname validation to provider embeds; track qualified reward views only from QTONE media where real play/pause duration can be measured and attributed to the server-resolved creator.
+**How to apply:** distinguish a creator’s profile URL from content that is actually available in QTONE. Keep optional OAuth authorization separate from public viewing. Apply strict HTTPS and hostname validation to provider embeds. Preserve the existing target-open reward ledger and exclusions; report observable native play/pause duration independently and label embedded duration unavailable.
 
 Creators should be able to list X and Snapchat profiles. X profile links and individual public-post embeds are supported; full X account imports need creator authorization and an appropriately enabled X developer app. X API reads are pay-per-use, so imports must not start silently and a spending cap should be configured first. Snapchat profile links may be listed, while Public Profile API imports require Snap allowlisting and creator authorization; import only public Spotlight/Saved Story content that has a supported official Snapchat embed, never direct CDN media URLs.
 

@@ -17,7 +17,7 @@ import {
 } from "../lib/live-radio";
 import {
   PAID_RADIO_PRODUCTS,
-  canSellProduct,
+  listenerMobileMoneyOptions,
   getActiveListenerSession,
   issueIcecastProof,
   issueFreeSiteIcecastProof,
@@ -61,6 +61,7 @@ router.get("/radio/public/stations", async (_req, res): Promise<void> => {
   const station = await getPublishedStation();
   const stations: unknown[] = [];
   if (station.enabled) {
+    const mobileMoney = await listenerMobileMoneyOptions(PAID_RADIO_PRODUCTS[LIVE_STATION_SLUG]);
     const { enabled: _enabled, ...config } = publicStationConfig(station);
     stations.push({
       ...config,
@@ -69,11 +70,14 @@ router.get("/radio/public/stations", async (_req, res): Promise<void> => {
       currency: PAID_RADIO_PRODUCTS[LIVE_STATION_SLUG].currency,
       accessDays: 30,
       paymentMethod: PAID_RADIO_PRODUCTS[LIVE_STATION_SLUG].collectionMethod,
-      checkoutEnabled: await canSellProduct(PAID_RADIO_PRODUCTS[LIVE_STATION_SLUG]),
+      checkoutEnabled: mobileMoney.besoftAvailable || mobileMoney.mopayAvailable,
+      mopayAvailable: mobileMoney.mopayAvailable,
+      besoftAvailable: mobileMoney.besoftAvailable,
       ...await getLiveStatus("/live.mp3"),
     });
   }
   const { enabled: _efmEnabled, ...efmConfig } = EFM_PUBLIC_STATION;
+  const efmMobileMoney = await listenerMobileMoneyOptions(PAID_RADIO_PRODUCTS[EFM_STATION_SLUG]);
   stations.push({
     ...efmConfig,
     streamUrl: `/api/radio/public/stations/${EFM_STATION_SLUG}/stream`,
@@ -81,7 +85,9 @@ router.get("/radio/public/stations", async (_req, res): Promise<void> => {
     currency: PAID_RADIO_PRODUCTS[EFM_STATION_SLUG].currency,
     accessDays: 30,
     paymentMethod: PAID_RADIO_PRODUCTS[EFM_STATION_SLUG].collectionMethod,
-    checkoutEnabled: await canSellProduct(PAID_RADIO_PRODUCTS[EFM_STATION_SLUG]),
+    checkoutEnabled: efmMobileMoney.besoftAvailable || efmMobileMoney.mopayAvailable,
+    mopayAvailable: efmMobileMoney.mopayAvailable,
+    besoftAvailable: efmMobileMoney.besoftAvailable,
     ...await getEfmLiveStatus(),
   });
   res.json(ListPublicRadioStationsResponse.parse(stations));

@@ -6,9 +6,12 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { QtoneUtilityOrderInputPaymentProvider } from './qtoneUtilityOrderInputPaymentProvider';
+import type { QtoneUtilityOrderInputRewardDestination } from './qtoneUtilityOrderInputRewardDestination';
 
 export interface QtoneUtilityOrderInput {
-  /** Selected Rwanda provider. Mopay Mobile Money is the QTONE checkout default. */
+  /** @minimum 0 */
+  cashbackPolicyVersion?: number;
+  /** Selected payment method. Monetix supports Mobile Money and hosted Stripe card checkout; QTONE methods remain unchanged. */
   paymentProvider?: QtoneUtilityOrderInputPaymentProvider;
   paypalQuoteId?: string;
   /** @minimum 0 */
@@ -20,11 +23,16 @@ export interface QtoneUtilityOrderInput {
      * @minLength 9
      * @maxLength 24
      */
-  payerPhone: string;
+  payerPhone?: string;
   /**
      * @minLength 1
      * @maxLength 100
      */
   bundleId?: string;
   recipientConfirmed?: boolean;
+  /** Explicit approval of supplier-returned customer and service details */
+  detailsConfirmed?: boolean;
+  rewardDestination?: QtoneUtilityOrderInputRewardDestination;
+  /** @minimum 0 */
+  savingsSettingsVersion?: number;
 }

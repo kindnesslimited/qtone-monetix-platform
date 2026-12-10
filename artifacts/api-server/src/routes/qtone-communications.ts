@@ -246,7 +246,7 @@ router.get("/qtone/admin/communications", requireQtoneAdmin, safe(async (_req, r
     whatsappEligible: Number(whatsappOptInRow?.total ?? 0),
     smsSendingEnabled: false,
     smsReceivingEnabled: false,
-    smsBlockReason: "This campaign composer does not send SMS. QTONE utility receipt SMS uses the separate sender settings and usage report. Inbound SMS is unavailable.",
+    smsBlockReason: "This campaign composer does not send SMS. SMS is reserved for phone verification codes; utility receipt SMS is disabled. Inbound SMS is unavailable.",
     whatsappTemplateStatus: await getWhatsAppTemplateStatus(),
     totals,
     campaigns: await Promise.all(campaigns.map(campaignResponse)),

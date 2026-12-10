@@ -16,6 +16,7 @@ import {
 import {
   closeRemoteBrowserSession,
   getRemoteBrowserViewerHtml,
+  getRemoteBrowserLaunch,
   getRemoteBrowserDownload,
   handleRemoteBrowserWebSocketUpgrade,
   remoteBrowserViewerCookieName,
@@ -24,6 +25,7 @@ import {
   prepareRemoteBrowserSession,
   ownsPreparedBrowserSession,
 } from "../lib/remote-browser-replit";
+import { authorizeCentralOperator } from "../lib/central-social-browser";
 
 const router: IRouter = Router();
 const sessionIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -51,6 +53,16 @@ function requestOrigin(req: Request): string {
 }
 
 async function getBrowserOwner(req: Request, res: Response) {
+  if (typeof req.params.sessionId === "string") {
+    const launch = getRemoteBrowserLaunch(req.params.sessionId, req.headers.cookie, requestOrigin(req));
+    if (launch?.centralOperator) {
+      if (!await authorizeCentralOperator(launch.centralOperator, req, launch.market)) {
+        res.status(403).json({ error: "Private administrator authorization is required." });
+        return null;
+      }
+      return { ownerId: launch.ownerId, guest: false };
+    }
+  }
   const userId = await getQtoneUserId(req);
   if (!userId) return { ownerId: guestBrowserOwnerId(req, res), guest: true };
   const profile = await getQtoneCreatorForUser(userId);

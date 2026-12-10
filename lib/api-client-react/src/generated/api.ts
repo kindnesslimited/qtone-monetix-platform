@@ -22,6 +22,14 @@ import type {
 import type {
   AdminPaymentReport,
   AuthorizeIcecastListenerParams,
+  AyrshareAdminReport,
+  AyrshareCreatorStatus,
+  AyrshareLinkSession,
+  AyrshareMetricsRefreshResult,
+  AyrsharePublicationInput,
+  AyrsharePublicationResult,
+  CentralSocialBrowserSessionInput,
+  CentralSocialBrowserStatus,
   CompanyFinanceReport,
   CompanyPaymentPolicy,
   CompanyPaymentPolicyView,
@@ -49,6 +57,7 @@ import type {
   DeleteQtoneAdminAccount200,
   DeleteQtoneAdminAccountBody,
   DownloadPublicBrochureParams,
+  ExportMonetixCashbackReportParams,
   FootballCatalog,
   FootballCountryList,
   FootballDashboard,
@@ -63,13 +72,20 @@ import type {
   GetCreatorWebsiteContentParams,
   GetListenerAccessParams,
   GetMemberDashboardParams,
+  GetMonetixAdminEjohezaReportParams,
+  GetMonetixCashbackReportParams,
   GetMonetixCreatorMonthlyRevenueParams,
+  GetMonetixEjohezaReportParams,
   GetMonetixMobileConfigParams,
   GetMonetixMonthlyRevenueParams,
+  GetMonetixRraReportParams,
+  GetMonetixUtilityChannelReportParams,
   GetQtoneAdminAccounts200,
   GetQtoneAdminAccountsParams,
+  GetQtoneAdminAyrshareReportParams,
   GetQtoneAdminContentViewsParams,
   GetQtoneAdminUtilityReportParams,
+  GetQtoneAyrshareParams,
   GetQtoneCreatorParams,
   GetQtoneDiscoveryParams,
   GetQtoneFootballCountriesParams,
@@ -79,14 +95,17 @@ import type {
   GetQtoneMembershipAllocations200,
   GetQtoneMessagesParams,
   GetQtonePhoneOptions200,
+  GetQtoneRraReportParams,
   GetQtoneUtilityChargeQuoteParams,
   GetQtoneUtilityPurchases200,
   GetRadioStreamProtocol200,
+  HandleMonetixMotariUssdParams,
   HealthStatus,
   IcecastAuthCallback,
   ListQtoneAdminAuditParams,
   ListQtoneAdminContentParams,
   ListQtoneAdminCreatorsParams,
+  ListQtoneDiscoveryCreatorDirectoryParams,
   ListQtoneEventsParams,
   ListenerAccess,
   ListenerAccessCodeInput,
@@ -99,16 +118,45 @@ import type {
   ListenerLogout,
   MemberDashboard,
   MobileMoneyConnection,
+  MonetixAdminGift,
+  MonetixAdminGiftDashboard,
+  MonetixAdminGiftInput,
   MonetixAdminWhatsAppNumberRequest,
   MonetixCardCheckout,
   MonetixCardConfig,
+  MonetixCashbackApprovalChallenge,
+  MonetixCashbackApprovalInput,
+  MonetixCashbackDetail,
+  MonetixCashbackPolicy,
+  MonetixCashbackRateInput,
+  MonetixCashbackReport,
+  MonetixCashbackSettings,
+  MonetixEjohezaOptions,
+  MonetixEjohezaReport,
+  MonetixEjohezaReportChallenge,
+  MonetixEjohezaReportCodeInput,
+  MonetixEjohezaReportPhoneInput,
+  MonetixEjohezaSettingsInput,
+  MonetixEjohezaSettingsVersion,
   MonetixMobileConfig,
   MonetixMobilePassInput,
   MonetixMobilePassState,
   MonetixMonthApproval,
   MonetixMonthlyPaymentInput,
   MonetixMonthlyReport,
+  MonetixMotariUssdInput,
+  MonetixMotariUssdResponse,
   MonetixOtherIncomeInput,
+  MonetixPlayPawaTestDashboard,
+  MonetixPlayPawaTestInput,
+  MonetixPlayPawaTestTransfer,
+  MonetixUtilityChannelReport,
+  MonetixUtilityChannelSupportUpdateInput,
+  MonetixUtilityChannelSupportUpdateResponse,
+  MonetixUtilityChatCopy,
+  MonetixUtilityChatCopyUpdate,
+  MonetixUtilityReceiptLinkInput,
+  MonetixUtilityReceiptLinkResponse,
   MonetixWhatsAppAdminAssignedNumber,
   MonetixWhatsAppAssignedNumber,
   MonetixWhatsAppNumberAssignmentInput,
@@ -156,9 +204,12 @@ import type {
   QtoneContentInput,
   QtoneContentReviewInput,
   QtoneContentUpdate,
+  QtoneCreatorActivity,
   QtoneCreatorBrowserLinks,
   QtoneCreatorCashoutInput,
   QtoneCreatorDashboard,
+  QtoneCreatorDirectoryPage,
+  QtoneCreatorDiscovery,
   QtoneCreatorEventInput,
   QtoneCreatorEventUpdate,
   QtoneCreatorFeePayment,
@@ -168,6 +219,7 @@ import type {
   QtoneCreatorInvitationUpdate,
   QtoneCreatorPage,
   QtoneCreatorPeriodReward,
+  QtoneCreatorPresence,
   QtoneCreatorProfile,
   QtoneCreatorProfileChangeDecisionInput,
   QtoneCreatorProfileChangeRequest,
@@ -178,7 +230,13 @@ import type {
   QtoneCreatorRewardStatusInput,
   QtoneCreatorStatusInput,
   QtoneCurrentUser,
+  QtoneDirectory,
+  QtoneDirectoryDecision,
+  QtoneDirectoryDestination,
+  QtoneDirectoryVisit,
   QtoneDiscovery,
+  QtoneDiscoveryManagement,
+  QtoneDiscoveryRules,
   QtoneEligibleSale,
   QtoneEligibleSaleInput,
   QtoneEligibleSaleUpdate,
@@ -199,10 +257,14 @@ import type {
   QtoneLiveStream,
   QtoneLiveStreamInput,
   QtoneLogoutResponse,
+  QtoneMainLiveGameInput,
+  QtoneMainLiveGameResponse,
   QtoneManagedContent,
   QtoneMarketRule,
   QtoneMarketRulesInput,
   QtoneMediaAsset,
+  QtoneMediaObservationInput,
+  QtoneMediaObservationResult,
   QtoneMemberCountryInput,
   QtoneMemberProfile,
   QtoneMembershipConfig,
@@ -247,6 +309,8 @@ import type {
   QtoneUtilityManualReconciliationInput,
   QtoneUtilityOrderInput,
   QtoneUtilityOrderResponse,
+  QtoneUtilityPayerInput,
+  QtoneUtilityPayerVerification,
   QtoneUtilityPaymentClaimInput,
   QtoneUtilityQuoteResponse,
   QtoneUtilityReceiptMessage,
@@ -268,11 +332,18 @@ import type {
   RadioStationCreated,
   RadioStationInput,
   RadioStationUpdate,
+  RefreshQtoneAdminAyrshareMetricsBody,
   RequestFundExchangeProofUpload200,
   RequestQtoneMemberProfilePhotoUpload200,
   RequestQtoneMemberProfilePhotoUploadBody,
+  RraAdminSettings,
+  RraPolicyConfirmation,
+  RraPolicyProposalInput,
+  RraReport,
+  RraReportItem,
   SiteContentItem,
   SiteContentUpdate,
+  StartMonetixAdminGiftInput,
   StartQtoneUtilitySettlementBody,
   SupportConversationInput,
   SupportConversationState,
@@ -309,6 +380,1949 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetMonetixCashbackOptionsUrl = () => {
+
+
+
+
+  return `/api/monetix/cashback/options`
+}
+
+export const getMonetixCashbackOptions = async ( options?: Parameters<typeof customFetch>[1]): Promise<MonetixCashbackPolicy> => {
+
+  return customFetch<MonetixCashbackPolicy>(getGetMonetixCashbackOptionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonetixCashbackOptionsQueryKey = () => {
+    return [
+    `/api/monetix/cashback/options`
+    ] as const;
+    }
+
+
+export const getGetMonetixCashbackOptionsQueryOptions = <TData = Awaited<ReturnType<typeof getMonetixCashbackOptions>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixCashbackOptions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonetixCashbackOptionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonetixCashbackOptions>>> = ({ signal }) => getMonetixCashbackOptions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonetixCashbackOptions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonetixCashbackOptionsQueryResult = NonNullable<Awaited<ReturnType<typeof getMonetixCashbackOptions>>>
+export type GetMonetixCashbackOptionsQueryError = ErrorType<unknown>
+
+
+
+export function useGetMonetixCashbackOptions<TData = Awaited<ReturnType<typeof getMonetixCashbackOptions>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixCashbackOptions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonetixCashbackOptionsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMonetixCashbackSettingsUrl = () => {
+
+
+
+
+  return `/api/monetix/admin/cashback/settings`
+}
+
+export const getMonetixCashbackSettings = async ( options?: Parameters<typeof customFetch>[1]): Promise<MonetixCashbackSettings> => {
+
+  return customFetch<MonetixCashbackSettings>(getGetMonetixCashbackSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonetixCashbackSettingsQueryKey = () => {
+    return [
+    `/api/monetix/admin/cashback/settings`
+    ] as const;
+    }
+
+
+export const getGetMonetixCashbackSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getMonetixCashbackSettings>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixCashbackSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonetixCashbackSettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonetixCashbackSettings>>> = ({ signal }) => getMonetixCashbackSettings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonetixCashbackSettings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonetixCashbackSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getMonetixCashbackSettings>>>
+export type GetMonetixCashbackSettingsQueryError = ErrorType<unknown>
+
+
+
+export function useGetMonetixCashbackSettings<TData = Awaited<ReturnType<typeof getMonetixCashbackSettings>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixCashbackSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonetixCashbackSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getProposeMonetixCashbackRatesUrl = () => {
+
+
+
+
+  return `/api/monetix/admin/cashback/proposals`
+}
+
+export const proposeMonetixCashbackRates = async (monetixCashbackRateInput: MonetixCashbackRateInput, options?: Parameters<typeof customFetch>[1]): Promise<MonetixCashbackApprovalChallenge> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MonetixCashbackApprovalChallenge>(getProposeMonetixCashbackRatesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(monetixCashbackRateInput)
+  }
+);}
+
+
+
+
+
+export const getProposeMonetixCashbackRatesMutationKey = () => ['proposeMonetixCashbackRates'] as const;
+
+export const getProposeMonetixCashbackRatesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof proposeMonetixCashbackRates>>, TError,ProposeMonetixCashbackRatesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof proposeMonetixCashbackRates>>, TError,ProposeMonetixCashbackRatesMutationVariables, TContext> => {
+
+const mutationKey = getProposeMonetixCashbackRatesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof proposeMonetixCashbackRates>>, ProposeMonetixCashbackRatesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  proposeMonetixCashbackRates(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProposeMonetixCashbackRatesMutationResult = NonNullable<Awaited<ReturnType<typeof proposeMonetixCashbackRates>>>
+    export type ProposeMonetixCashbackRatesMutationBody = BodyType<MonetixCashbackRateInput>
+    export type ProposeMonetixCashbackRatesMutationError = ErrorType<unknown>
+    export type ProposeMonetixCashbackRatesMutationVariables = {data: BodyType<MonetixCashbackRateInput>}
+
+    export const useProposeMonetixCashbackRates = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof proposeMonetixCashbackRates>>, TError,ProposeMonetixCashbackRatesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof proposeMonetixCashbackRates>>,
+        TError,
+        ProposeMonetixCashbackRatesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getProposeMonetixCashbackRatesMutationOptions(options));
+    }
+
+export const getConfirmMonetixCashbackRatesUrl = () => {
+
+
+
+
+  return `/api/monetix/admin/cashback/confirm`
+}
+
+export const confirmMonetixCashbackRates = async (monetixCashbackApprovalInput: MonetixCashbackApprovalInput, options?: Parameters<typeof customFetch>[1]): Promise<MonetixCashbackPolicy> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MonetixCashbackPolicy>(getConfirmMonetixCashbackRatesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(monetixCashbackApprovalInput)
+  }
+);}
+
+
+
+
+
+export const getConfirmMonetixCashbackRatesMutationKey = () => ['confirmMonetixCashbackRates'] as const;
+
+export const getConfirmMonetixCashbackRatesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmMonetixCashbackRates>>, TError,ConfirmMonetixCashbackRatesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmMonetixCashbackRates>>, TError,ConfirmMonetixCashbackRatesMutationVariables, TContext> => {
+
+const mutationKey = getConfirmMonetixCashbackRatesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmMonetixCashbackRates>>, ConfirmMonetixCashbackRatesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  confirmMonetixCashbackRates(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmMonetixCashbackRatesMutationResult = NonNullable<Awaited<ReturnType<typeof confirmMonetixCashbackRates>>>
+    export type ConfirmMonetixCashbackRatesMutationBody = BodyType<MonetixCashbackApprovalInput>
+    export type ConfirmMonetixCashbackRatesMutationError = ErrorType<unknown>
+    export type ConfirmMonetixCashbackRatesMutationVariables = {data: BodyType<MonetixCashbackApprovalInput>}
+
+    export const useConfirmMonetixCashbackRates = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmMonetixCashbackRates>>, TError,ConfirmMonetixCashbackRatesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof confirmMonetixCashbackRates>>,
+        TError,
+        ConfirmMonetixCashbackRatesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfirmMonetixCashbackRatesMutationOptions(options));
+    }
+
+export const getGetMonetixUtilityChatCopyUrl = () => {
+
+
+
+
+  return `/api/monetix/admin/utility-chat-copy`
+}
+
+export const getMonetixUtilityChatCopy = async ( options?: Parameters<typeof customFetch>[1]): Promise<MonetixUtilityChatCopy> => {
+
+  return customFetch<MonetixUtilityChatCopy>(getGetMonetixUtilityChatCopyUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonetixUtilityChatCopyQueryKey = () => {
+    return [
+    `/api/monetix/admin/utility-chat-copy`
+    ] as const;
+    }
+
+
+export const getGetMonetixUtilityChatCopyQueryOptions = <TData = Awaited<ReturnType<typeof getMonetixUtilityChatCopy>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixUtilityChatCopy>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonetixUtilityChatCopyQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonetixUtilityChatCopy>>> = ({ signal }) => getMonetixUtilityChatCopy({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonetixUtilityChatCopy>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonetixUtilityChatCopyQueryResult = NonNullable<Awaited<ReturnType<typeof getMonetixUtilityChatCopy>>>
+export type GetMonetixUtilityChatCopyQueryError = ErrorType<unknown>
+
+
+
+export function useGetMonetixUtilityChatCopy<TData = Awaited<ReturnType<typeof getMonetixUtilityChatCopy>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixUtilityChatCopy>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonetixUtilityChatCopyQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateMonetixUtilityChatCopyUrl = () => {
+
+
+
+
+  return `/api/monetix/admin/utility-chat-copy`
+}
+
+export const updateMonetixUtilityChatCopy = async (monetixUtilityChatCopyUpdate: MonetixUtilityChatCopyUpdate, options?: Parameters<typeof customFetch>[1]): Promise<MonetixUtilityChatCopy> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MonetixUtilityChatCopy>(getUpdateMonetixUtilityChatCopyUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(monetixUtilityChatCopyUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateMonetixUtilityChatCopyMutationKey = () => ['updateMonetixUtilityChatCopy'] as const;
+
+export const getUpdateMonetixUtilityChatCopyMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMonetixUtilityChatCopy>>, TError,UpdateMonetixUtilityChatCopyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMonetixUtilityChatCopy>>, TError,UpdateMonetixUtilityChatCopyMutationVariables, TContext> => {
+
+const mutationKey = getUpdateMonetixUtilityChatCopyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMonetixUtilityChatCopy>>, UpdateMonetixUtilityChatCopyMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateMonetixUtilityChatCopy(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMonetixUtilityChatCopyMutationResult = NonNullable<Awaited<ReturnType<typeof updateMonetixUtilityChatCopy>>>
+    export type UpdateMonetixUtilityChatCopyMutationBody = BodyType<MonetixUtilityChatCopyUpdate>
+    export type UpdateMonetixUtilityChatCopyMutationError = ErrorType<unknown>
+    export type UpdateMonetixUtilityChatCopyMutationVariables = {data: BodyType<MonetixUtilityChatCopyUpdate>}
+
+    export const useUpdateMonetixUtilityChatCopy = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMonetixUtilityChatCopy>>, TError,UpdateMonetixUtilityChatCopyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateMonetixUtilityChatCopy>>,
+        TError,
+        UpdateMonetixUtilityChatCopyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateMonetixUtilityChatCopyMutationOptions(options));
+    }
+
+export const getGetMonetixCashbackReportUrl = (params?: GetMonetixCashbackReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/monetix/admin/cashback/report?${stringifiedParams}` : `/api/monetix/admin/cashback/report`
+}
+
+export const getMonetixCashbackReport = async (params?: GetMonetixCashbackReportParams, options?: Parameters<typeof customFetch>[1]): Promise<MonetixCashbackReport> => {
+
+  return customFetch<MonetixCashbackReport>(getGetMonetixCashbackReportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonetixCashbackReportQueryKey = (params?: GetMonetixCashbackReportParams,) => {
+    return [
+    `/api/monetix/admin/cashback/report`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetMonetixCashbackReportQueryOptions = <TData = Awaited<ReturnType<typeof getMonetixCashbackReport>>, TError = ErrorType<unknown>>(params?: GetMonetixCashbackReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixCashbackReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonetixCashbackReportQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonetixCashbackReport>>> = ({ signal }) => getMonetixCashbackReport(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonetixCashbackReport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonetixCashbackReportQueryResult = NonNullable<Awaited<ReturnType<typeof getMonetixCashbackReport>>>
+export type GetMonetixCashbackReportQueryError = ErrorType<unknown>
+
+
+
+export function useGetMonetixCashbackReport<TData = Awaited<ReturnType<typeof getMonetixCashbackReport>>, TError = ErrorType<unknown>>(
+ params?: GetMonetixCashbackReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixCashbackReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonetixCashbackReportQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMonetixCashbackDetailUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/monetix/admin/cashback/orders/${orderId}`
+}
+
+export const getMonetixCashbackDetail = async (orderId: string, options?: Parameters<typeof customFetch>[1]): Promise<MonetixCashbackDetail> => {
+
+  return customFetch<MonetixCashbackDetail>(getGetMonetixCashbackDetailUrl(orderId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonetixCashbackDetailQueryKey = (orderId: string,) => {
+    return [
+    `/api/monetix/admin/cashback/orders/${orderId}`
+    ] as const;
+    }
+
+
+export const getGetMonetixCashbackDetailQueryOptions = <TData = Awaited<ReturnType<typeof getMonetixCashbackDetail>>, TError = ErrorType<unknown>>(orderId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixCashbackDetail>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonetixCashbackDetailQueryKey(orderId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonetixCashbackDetail>>> = ({ signal }) => getMonetixCashbackDetail(orderId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orderId !== null && orderId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonetixCashbackDetail>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonetixCashbackDetailQueryResult = NonNullable<Awaited<ReturnType<typeof getMonetixCashbackDetail>>>
+export type GetMonetixCashbackDetailQueryError = ErrorType<unknown>
+
+
+
+export function useGetMonetixCashbackDetail<TData = Awaited<ReturnType<typeof getMonetixCashbackDetail>>, TError = ErrorType<unknown>>(
+ orderId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixCashbackDetail>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonetixCashbackDetailQueryOptions(orderId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReconcileMonetixCashbackOrderUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/monetix/admin/cashback/orders/${orderId}/reconcile`
+}
+
+export const reconcileMonetixCashbackOrder = async (orderId: string, options?: Parameters<typeof customFetch>[1]): Promise<MonetixCashbackDetail> => {
+
+  return customFetch<MonetixCashbackDetail>(getReconcileMonetixCashbackOrderUrl(orderId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getReconcileMonetixCashbackOrderMutationKey = () => ['reconcileMonetixCashbackOrder'] as const;
+
+export const getReconcileMonetixCashbackOrderMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reconcileMonetixCashbackOrder>>, TError,ReconcileMonetixCashbackOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reconcileMonetixCashbackOrder>>, TError,ReconcileMonetixCashbackOrderMutationVariables, TContext> => {
+
+const mutationKey = getReconcileMonetixCashbackOrderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reconcileMonetixCashbackOrder>>, ReconcileMonetixCashbackOrderMutationVariables> = (props) => {
+          const {orderId} = props ?? {};
+
+          return  reconcileMonetixCashbackOrder(orderId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReconcileMonetixCashbackOrderMutationResult = NonNullable<Awaited<ReturnType<typeof reconcileMonetixCashbackOrder>>>
+
+    export type ReconcileMonetixCashbackOrderMutationError = ErrorType<unknown>
+    export type ReconcileMonetixCashbackOrderMutationVariables = {orderId: string}
+
+    export const useReconcileMonetixCashbackOrder = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reconcileMonetixCashbackOrder>>, TError,ReconcileMonetixCashbackOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reconcileMonetixCashbackOrder>>,
+        TError,
+        ReconcileMonetixCashbackOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReconcileMonetixCashbackOrderMutationOptions(options));
+    }
+
+export const getExportMonetixCashbackReportUrl = (params?: ExportMonetixCashbackReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/monetix/admin/cashback/export?${stringifiedParams}` : `/api/monetix/admin/cashback/export`
+}
+
+export const exportMonetixCashbackReport = async (params?: ExportMonetixCashbackReportParams, options?: Parameters<typeof customFetch>[1]): Promise<string> => {
+
+  return customFetch<string>(getExportMonetixCashbackReportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportMonetixCashbackReportQueryKey = (params?: ExportMonetixCashbackReportParams,) => {
+    return [
+    `/api/monetix/admin/cashback/export`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getExportMonetixCashbackReportQueryOptions = <TData = Awaited<ReturnType<typeof exportMonetixCashbackReport>>, TError = ErrorType<unknown>>(params?: ExportMonetixCashbackReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportMonetixCashbackReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportMonetixCashbackReportQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportMonetixCashbackReport>>> = ({ signal }) => exportMonetixCashbackReport(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportMonetixCashbackReport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ExportMonetixCashbackReportQueryResult = NonNullable<Awaited<ReturnType<typeof exportMonetixCashbackReport>>>
+export type ExportMonetixCashbackReportQueryError = ErrorType<unknown>
+
+
+
+export function useExportMonetixCashbackReport<TData = Awaited<ReturnType<typeof exportMonetixCashbackReport>>, TError = ErrorType<unknown>>(
+ params?: ExportMonetixCashbackReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportMonetixCashbackReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getExportMonetixCashbackReportQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetQtoneAyrshareUrl = (params?: GetQtoneAyrshareParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/qtone/me/ayrshare?${stringifiedParams}` : `/api/qtone/me/ayrshare`
+}
+
+export const getQtoneAyrshare = async (params?: GetQtoneAyrshareParams, options?: Parameters<typeof customFetch>[1]): Promise<AyrshareCreatorStatus> => {
+
+  return customFetch<AyrshareCreatorStatus>(getGetQtoneAyrshareUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetQtoneAyrshareQueryKey = (params?: GetQtoneAyrshareParams,) => {
+    return [
+    `/api/qtone/me/ayrshare`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetQtoneAyrshareQueryOptions = <TData = Awaited<ReturnType<typeof getQtoneAyrshare>>, TError = ErrorType<void>>(params?: GetQtoneAyrshareParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneAyrshare>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetQtoneAyrshareQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getQtoneAyrshare>>> = ({ signal }) => getQtoneAyrshare(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getQtoneAyrshare>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetQtoneAyrshareQueryResult = NonNullable<Awaited<ReturnType<typeof getQtoneAyrshare>>>
+export type GetQtoneAyrshareQueryError = ErrorType<void>
+
+
+
+export function useGetQtoneAyrshare<TData = Awaited<ReturnType<typeof getQtoneAyrshare>>, TError = ErrorType<void>>(
+ params?: GetQtoneAyrshareParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneAyrshare>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetQtoneAyrshareQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getConnectQtoneAyrshareUrl = () => {
+
+
+
+
+  return `/api/qtone/me/ayrshare/connect`
+}
+
+export const connectQtoneAyrshare = async ( options?: Parameters<typeof customFetch>[1]): Promise<AyrshareLinkSession> => {
+
+  return customFetch<AyrshareLinkSession>(getConnectQtoneAyrshareUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getConnectQtoneAyrshareMutationKey = () => ['connectQtoneAyrshare'] as const;
+
+export const getConnectQtoneAyrshareMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof connectQtoneAyrshare>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof connectQtoneAyrshare>>, TError,void, TContext> => {
+
+const mutationKey = getConnectQtoneAyrshareMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof connectQtoneAyrshare>>, void> = () => {
+
+
+          return  connectQtoneAyrshare(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConnectQtoneAyrshareMutationResult = NonNullable<Awaited<ReturnType<typeof connectQtoneAyrshare>>>
+
+    export type ConnectQtoneAyrshareMutationError = ErrorType<void>
+
+
+    export const useConnectQtoneAyrshare = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof connectQtoneAyrshare>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof connectQtoneAyrshare>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getConnectQtoneAyrshareMutationOptions(options));
+    }
+
+export const getPublishQtoneAyrshareUrl = () => {
+
+
+
+
+  return `/api/qtone/me/ayrshare/publish`
+}
+
+export const publishQtoneAyrshare = async (ayrsharePublicationInput: AyrsharePublicationInput, options?: Parameters<typeof customFetch>[1]): Promise<AyrsharePublicationResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AyrsharePublicationResult>(getPublishQtoneAyrshareUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(ayrsharePublicationInput)
+  }
+);}
+
+
+
+
+
+export const getPublishQtoneAyrshareMutationKey = () => ['publishQtoneAyrshare'] as const;
+
+export const getPublishQtoneAyrshareMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishQtoneAyrshare>>, TError,PublishQtoneAyrshareMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof publishQtoneAyrshare>>, TError,PublishQtoneAyrshareMutationVariables, TContext> => {
+
+const mutationKey = getPublishQtoneAyrshareMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publishQtoneAyrshare>>, PublishQtoneAyrshareMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  publishQtoneAyrshare(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PublishQtoneAyrshareMutationResult = NonNullable<Awaited<ReturnType<typeof publishQtoneAyrshare>>>
+    export type PublishQtoneAyrshareMutationBody = BodyType<AyrsharePublicationInput>
+    export type PublishQtoneAyrshareMutationError = ErrorType<void>
+    export type PublishQtoneAyrshareMutationVariables = {data: BodyType<AyrsharePublicationInput>}
+
+    export const usePublishQtoneAyrshare = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishQtoneAyrshare>>, TError,PublishQtoneAyrshareMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof publishQtoneAyrshare>>,
+        TError,
+        PublishQtoneAyrshareMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPublishQtoneAyrshareMutationOptions(options));
+    }
+
+export const getRefreshQtoneAyrshareMetricsUrl = () => {
+
+
+
+
+  return `/api/qtone/me/ayrshare/metrics`
+}
+
+export const refreshQtoneAyrshareMetrics = async ( options?: Parameters<typeof customFetch>[1]): Promise<AyrshareMetricsRefreshResult> => {
+
+  return customFetch<AyrshareMetricsRefreshResult>(getRefreshQtoneAyrshareMetricsUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRefreshQtoneAyrshareMetricsMutationKey = () => ['refreshQtoneAyrshareMetrics'] as const;
+
+export const getRefreshQtoneAyrshareMetricsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshQtoneAyrshareMetrics>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof refreshQtoneAyrshareMetrics>>, TError,void, TContext> => {
+
+const mutationKey = getRefreshQtoneAyrshareMetricsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refreshQtoneAyrshareMetrics>>, void> = () => {
+
+
+          return  refreshQtoneAyrshareMetrics(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RefreshQtoneAyrshareMetricsMutationResult = NonNullable<Awaited<ReturnType<typeof refreshQtoneAyrshareMetrics>>>
+
+    export type RefreshQtoneAyrshareMetricsMutationError = ErrorType<void>
+
+
+    export const useRefreshQtoneAyrshareMetrics = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshQtoneAyrshareMetrics>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof refreshQtoneAyrshareMetrics>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRefreshQtoneAyrshareMetricsMutationOptions(options));
+    }
+
+export const getCancelQtoneAyrsharePublicationUrl = (publicationId: string,) => {
+
+
+
+
+  return `/api/qtone/me/ayrshare/publications/${publicationId}`
+}
+
+export const cancelQtoneAyrsharePublication = async (publicationId: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getCancelQtoneAyrsharePublicationUrl(publicationId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getCancelQtoneAyrsharePublicationMutationKey = () => ['cancelQtoneAyrsharePublication'] as const;
+
+export const getCancelQtoneAyrsharePublicationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelQtoneAyrsharePublication>>, TError,CancelQtoneAyrsharePublicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelQtoneAyrsharePublication>>, TError,CancelQtoneAyrsharePublicationMutationVariables, TContext> => {
+
+const mutationKey = getCancelQtoneAyrsharePublicationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelQtoneAyrsharePublication>>, CancelQtoneAyrsharePublicationMutationVariables> = (props) => {
+          const {publicationId} = props ?? {};
+
+          return  cancelQtoneAyrsharePublication(publicationId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelQtoneAyrsharePublicationMutationResult = NonNullable<Awaited<ReturnType<typeof cancelQtoneAyrsharePublication>>>
+
+    export type CancelQtoneAyrsharePublicationMutationError = ErrorType<void>
+    export type CancelQtoneAyrsharePublicationMutationVariables = {publicationId: string}
+
+    export const useCancelQtoneAyrsharePublication = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelQtoneAyrsharePublication>>, TError,CancelQtoneAyrsharePublicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof cancelQtoneAyrsharePublication>>,
+        TError,
+        CancelQtoneAyrsharePublicationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelQtoneAyrsharePublicationMutationOptions(options));
+    }
+
+export const getGetQtoneAdminAyrshareReportUrl = (params?: GetQtoneAdminAyrshareReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/qtone/admin/ayrshare?${stringifiedParams}` : `/api/qtone/admin/ayrshare`
+}
+
+export const getQtoneAdminAyrshareReport = async (params?: GetQtoneAdminAyrshareReportParams, options?: Parameters<typeof customFetch>[1]): Promise<AyrshareAdminReport> => {
+
+  return customFetch<AyrshareAdminReport>(getGetQtoneAdminAyrshareReportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetQtoneAdminAyrshareReportQueryKey = (params?: GetQtoneAdminAyrshareReportParams,) => {
+    return [
+    `/api/qtone/admin/ayrshare`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetQtoneAdminAyrshareReportQueryOptions = <TData = Awaited<ReturnType<typeof getQtoneAdminAyrshareReport>>, TError = ErrorType<void>>(params?: GetQtoneAdminAyrshareReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneAdminAyrshareReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetQtoneAdminAyrshareReportQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getQtoneAdminAyrshareReport>>> = ({ signal }) => getQtoneAdminAyrshareReport(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getQtoneAdminAyrshareReport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetQtoneAdminAyrshareReportQueryResult = NonNullable<Awaited<ReturnType<typeof getQtoneAdminAyrshareReport>>>
+export type GetQtoneAdminAyrshareReportQueryError = ErrorType<void>
+
+
+
+export function useGetQtoneAdminAyrshareReport<TData = Awaited<ReturnType<typeof getQtoneAdminAyrshareReport>>, TError = ErrorType<void>>(
+ params?: GetQtoneAdminAyrshareReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneAdminAyrshareReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetQtoneAdminAyrshareReportQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRefreshQtoneAdminAyrshareMetricsUrl = () => {
+
+
+
+
+  return `/api/qtone/admin/ayrshare/metrics`
+}
+
+export const refreshQtoneAdminAyrshareMetrics = async (refreshQtoneAdminAyrshareMetricsBody: RefreshQtoneAdminAyrshareMetricsBody, options?: Parameters<typeof customFetch>[1]): Promise<AyrshareMetricsRefreshResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AyrshareMetricsRefreshResult>(getRefreshQtoneAdminAyrshareMetricsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(refreshQtoneAdminAyrshareMetricsBody)
+  }
+);}
+
+
+
+
+
+export const getRefreshQtoneAdminAyrshareMetricsMutationKey = () => ['refreshQtoneAdminAyrshareMetrics'] as const;
+
+export const getRefreshQtoneAdminAyrshareMetricsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshQtoneAdminAyrshareMetrics>>, TError,RefreshQtoneAdminAyrshareMetricsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof refreshQtoneAdminAyrshareMetrics>>, TError,RefreshQtoneAdminAyrshareMetricsMutationVariables, TContext> => {
+
+const mutationKey = getRefreshQtoneAdminAyrshareMetricsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refreshQtoneAdminAyrshareMetrics>>, RefreshQtoneAdminAyrshareMetricsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  refreshQtoneAdminAyrshareMetrics(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RefreshQtoneAdminAyrshareMetricsMutationResult = NonNullable<Awaited<ReturnType<typeof refreshQtoneAdminAyrshareMetrics>>>
+    export type RefreshQtoneAdminAyrshareMetricsMutationBody = BodyType<RefreshQtoneAdminAyrshareMetricsBody>
+    export type RefreshQtoneAdminAyrshareMetricsMutationError = ErrorType<void>
+    export type RefreshQtoneAdminAyrshareMetricsMutationVariables = {data: BodyType<RefreshQtoneAdminAyrshareMetricsBody>}
+
+    export const useRefreshQtoneAdminAyrshareMetrics = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshQtoneAdminAyrshareMetrics>>, TError,RefreshQtoneAdminAyrshareMetricsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof refreshQtoneAdminAyrshareMetrics>>,
+        TError,
+        RefreshQtoneAdminAyrshareMetricsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRefreshQtoneAdminAyrshareMetricsMutationOptions(options));
+    }
+
+export const getCancelQtoneAdminAyrsharePublicationUrl = (publicationId: string,) => {
+
+
+
+
+  return `/api/qtone/admin/ayrshare/${publicationId}`
+}
+
+export const cancelQtoneAdminAyrsharePublication = async (publicationId: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getCancelQtoneAdminAyrsharePublicationUrl(publicationId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getCancelQtoneAdminAyrsharePublicationMutationKey = () => ['cancelQtoneAdminAyrsharePublication'] as const;
+
+export const getCancelQtoneAdminAyrsharePublicationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelQtoneAdminAyrsharePublication>>, TError,CancelQtoneAdminAyrsharePublicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelQtoneAdminAyrsharePublication>>, TError,CancelQtoneAdminAyrsharePublicationMutationVariables, TContext> => {
+
+const mutationKey = getCancelQtoneAdminAyrsharePublicationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelQtoneAdminAyrsharePublication>>, CancelQtoneAdminAyrsharePublicationMutationVariables> = (props) => {
+          const {publicationId} = props ?? {};
+
+          return  cancelQtoneAdminAyrsharePublication(publicationId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelQtoneAdminAyrsharePublicationMutationResult = NonNullable<Awaited<ReturnType<typeof cancelQtoneAdminAyrsharePublication>>>
+
+    export type CancelQtoneAdminAyrsharePublicationMutationError = ErrorType<void>
+    export type CancelQtoneAdminAyrsharePublicationMutationVariables = {publicationId: string}
+
+    export const useCancelQtoneAdminAyrsharePublication = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelQtoneAdminAyrsharePublication>>, TError,CancelQtoneAdminAyrsharePublicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof cancelQtoneAdminAyrsharePublication>>,
+        TError,
+        CancelQtoneAdminAyrsharePublicationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelQtoneAdminAyrsharePublicationMutationOptions(options));
+    }
+
+export const getGetQtoneCreatorActivityUrl = (handle: string,) => {
+
+
+
+
+  return `/api/qtone/creator-activity/${handle}`
+}
+
+export const getQtoneCreatorActivity = async (handle: string, options?: Parameters<typeof customFetch>[1]): Promise<QtoneCreatorActivity> => {
+
+  return customFetch<QtoneCreatorActivity>(getGetQtoneCreatorActivityUrl(handle),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetQtoneCreatorActivityQueryKey = (handle: string,) => {
+    return [
+    `/api/qtone/creator-activity/${handle}`
+    ] as const;
+    }
+
+
+export const getGetQtoneCreatorActivityQueryOptions = <TData = Awaited<ReturnType<typeof getQtoneCreatorActivity>>, TError = ErrorType<unknown>>(handle: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneCreatorActivity>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetQtoneCreatorActivityQueryKey(handle);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getQtoneCreatorActivity>>> = ({ signal }) => getQtoneCreatorActivity(handle, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: handle !== null && handle !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getQtoneCreatorActivity>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetQtoneCreatorActivityQueryResult = NonNullable<Awaited<ReturnType<typeof getQtoneCreatorActivity>>>
+export type GetQtoneCreatorActivityQueryError = ErrorType<unknown>
+
+
+
+export function useGetQtoneCreatorActivity<TData = Awaited<ReturnType<typeof getQtoneCreatorActivity>>, TError = ErrorType<unknown>>(
+ handle: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneCreatorActivity>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetQtoneCreatorActivityQueryOptions(handle,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRecordQtoneCreatorPresenceUrl = (handle: string,) => {
+
+
+
+
+  return `/api/qtone/creators/${handle}/presence`
+}
+
+export const recordQtoneCreatorPresence = async (handle: string, options?: Parameters<typeof customFetch>[1]): Promise<QtoneCreatorPresence> => {
+
+  return customFetch<QtoneCreatorPresence>(getRecordQtoneCreatorPresenceUrl(handle),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRecordQtoneCreatorPresenceMutationKey = () => ['recordQtoneCreatorPresence'] as const;
+
+export const getRecordQtoneCreatorPresenceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordQtoneCreatorPresence>>, TError,RecordQtoneCreatorPresenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordQtoneCreatorPresence>>, TError,RecordQtoneCreatorPresenceMutationVariables, TContext> => {
+
+const mutationKey = getRecordQtoneCreatorPresenceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordQtoneCreatorPresence>>, RecordQtoneCreatorPresenceMutationVariables> = (props) => {
+          const {handle} = props ?? {};
+
+          return  recordQtoneCreatorPresence(handle,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordQtoneCreatorPresenceMutationResult = NonNullable<Awaited<ReturnType<typeof recordQtoneCreatorPresence>>>
+
+    export type RecordQtoneCreatorPresenceMutationError = ErrorType<void>
+    export type RecordQtoneCreatorPresenceMutationVariables = {handle: string}
+
+    export const useRecordQtoneCreatorPresence = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordQtoneCreatorPresence>>, TError,RecordQtoneCreatorPresenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof recordQtoneCreatorPresence>>,
+        TError,
+        RecordQtoneCreatorPresenceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordQtoneCreatorPresenceMutationOptions(options));
+    }
+
+export const getGetQtoneDirectoryUrl = (handle: string,) => {
+
+
+
+
+  return `/api/qtone/directory/${handle}`
+}
+
+export const getQtoneDirectory = async (handle: string, options?: Parameters<typeof customFetch>[1]): Promise<QtoneDirectory> => {
+
+  return customFetch<QtoneDirectory>(getGetQtoneDirectoryUrl(handle),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetQtoneDirectoryQueryKey = (handle: string,) => {
+    return [
+    `/api/qtone/directory/${handle}`
+    ] as const;
+    }
+
+
+export const getGetQtoneDirectoryQueryOptions = <TData = Awaited<ReturnType<typeof getQtoneDirectory>>, TError = ErrorType<void>>(handle: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneDirectory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetQtoneDirectoryQueryKey(handle);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getQtoneDirectory>>> = ({ signal }) => getQtoneDirectory(handle, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: handle !== null && handle !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getQtoneDirectory>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetQtoneDirectoryQueryResult = NonNullable<Awaited<ReturnType<typeof getQtoneDirectory>>>
+export type GetQtoneDirectoryQueryError = ErrorType<void>
+
+
+
+export function useGetQtoneDirectory<TData = Awaited<ReturnType<typeof getQtoneDirectory>>, TError = ErrorType<void>>(
+ handle: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneDirectory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetQtoneDirectoryQueryOptions(handle,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReviewQtoneDirectoryUrl = (handle: string,) => {
+
+
+
+
+  return `/api/qtone/directory/${handle}`
+}
+
+export const reviewQtoneDirectory = async (handle: string,
+    qtoneDirectoryDecision: QtoneDirectoryDecision, options?: Parameters<typeof customFetch>[1]): Promise<QtoneDirectory> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<QtoneDirectory>(getReviewQtoneDirectoryUrl(handle),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(qtoneDirectoryDecision)
+  }
+);}
+
+
+
+
+
+export const getReviewQtoneDirectoryMutationKey = () => ['reviewQtoneDirectory'] as const;
+
+export const getReviewQtoneDirectoryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewQtoneDirectory>>, TError,ReviewQtoneDirectoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewQtoneDirectory>>, TError,ReviewQtoneDirectoryMutationVariables, TContext> => {
+
+const mutationKey = getReviewQtoneDirectoryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewQtoneDirectory>>, ReviewQtoneDirectoryMutationVariables> = (props) => {
+          const {handle,data} = props ?? {};
+
+          return  reviewQtoneDirectory(handle,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewQtoneDirectoryMutationResult = NonNullable<Awaited<ReturnType<typeof reviewQtoneDirectory>>>
+    export type ReviewQtoneDirectoryMutationBody = BodyType<QtoneDirectoryDecision>
+    export type ReviewQtoneDirectoryMutationError = ErrorType<void>
+    export type ReviewQtoneDirectoryMutationVariables = {handle: string;data: BodyType<QtoneDirectoryDecision>}
+
+    export const useReviewQtoneDirectory = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewQtoneDirectory>>, TError,ReviewQtoneDirectoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewQtoneDirectory>>,
+        TError,
+        ReviewQtoneDirectoryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewQtoneDirectoryMutationOptions(options));
+    }
+
+export const getVisitQtoneDirectoryUrl = (handle: string,) => {
+
+
+
+
+  return `/api/qtone/directory/${handle}/visit`
+}
+
+export const visitQtoneDirectory = async (handle: string,
+    qtoneDirectoryVisit: QtoneDirectoryVisit, options?: Parameters<typeof customFetch>[1]): Promise<QtoneDirectoryDestination> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<QtoneDirectoryDestination>(getVisitQtoneDirectoryUrl(handle),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(qtoneDirectoryVisit)
+  }
+);}
+
+
+
+
+
+export const getVisitQtoneDirectoryMutationKey = () => ['visitQtoneDirectory'] as const;
+
+export const getVisitQtoneDirectoryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof visitQtoneDirectory>>, TError,VisitQtoneDirectoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof visitQtoneDirectory>>, TError,VisitQtoneDirectoryMutationVariables, TContext> => {
+
+const mutationKey = getVisitQtoneDirectoryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof visitQtoneDirectory>>, VisitQtoneDirectoryMutationVariables> = (props) => {
+          const {handle,data} = props ?? {};
+
+          return  visitQtoneDirectory(handle,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VisitQtoneDirectoryMutationResult = NonNullable<Awaited<ReturnType<typeof visitQtoneDirectory>>>
+    export type VisitQtoneDirectoryMutationBody = BodyType<QtoneDirectoryVisit>
+    export type VisitQtoneDirectoryMutationError = ErrorType<void>
+    export type VisitQtoneDirectoryMutationVariables = {handle: string;data: BodyType<QtoneDirectoryVisit>}
+
+    export const useVisitQtoneDirectory = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof visitQtoneDirectory>>, TError,VisitQtoneDirectoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof visitQtoneDirectory>>,
+        TError,
+        VisitQtoneDirectoryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVisitQtoneDirectoryMutationOptions(options));
+    }
+
+export const getGetCentralSocialBrowserUrl = () => {
+
+
+
+
+  return `/api/qtone/admin/central-browser`
+}
+
+export const getCentralSocialBrowser = async ( options?: Parameters<typeof customFetch>[1]): Promise<CentralSocialBrowserStatus> => {
+
+  return customFetch<CentralSocialBrowserStatus>(getGetCentralSocialBrowserUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCentralSocialBrowserQueryKey = () => {
+    return [
+    `/api/qtone/admin/central-browser`
+    ] as const;
+    }
+
+
+export const getGetCentralSocialBrowserQueryOptions = <TData = Awaited<ReturnType<typeof getCentralSocialBrowser>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCentralSocialBrowser>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCentralSocialBrowserQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCentralSocialBrowser>>> = ({ signal }) => getCentralSocialBrowser({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCentralSocialBrowser>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCentralSocialBrowserQueryResult = NonNullable<Awaited<ReturnType<typeof getCentralSocialBrowser>>>
+export type GetCentralSocialBrowserQueryError = ErrorType<void>
+
+
+
+export function useGetCentralSocialBrowser<TData = Awaited<ReturnType<typeof getCentralSocialBrowser>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCentralSocialBrowser>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCentralSocialBrowserQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getResetCentralSocialBrowserUrl = () => {
+
+
+
+
+  return `/api/qtone/admin/central-browser`
+}
+
+export const resetCentralSocialBrowser = async ( options?: Parameters<typeof customFetch>[1]): Promise<CentralSocialBrowserStatus> => {
+
+  return customFetch<CentralSocialBrowserStatus>(getResetCentralSocialBrowserUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getResetCentralSocialBrowserMutationKey = () => ['resetCentralSocialBrowser'] as const;
+
+export const getResetCentralSocialBrowserMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetCentralSocialBrowser>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetCentralSocialBrowser>>, TError,void, TContext> => {
+
+const mutationKey = getResetCentralSocialBrowserMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetCentralSocialBrowser>>, void> = () => {
+
+
+          return  resetCentralSocialBrowser(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetCentralSocialBrowserMutationResult = NonNullable<Awaited<ReturnType<typeof resetCentralSocialBrowser>>>
+
+    export type ResetCentralSocialBrowserMutationError = ErrorType<void>
+
+
+    export const useResetCentralSocialBrowser = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetCentralSocialBrowser>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof resetCentralSocialBrowser>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getResetCentralSocialBrowserMutationOptions(options));
+    }
+
+export const getStartCentralSocialBrowserUrl = () => {
+
+
+
+
+  return `/api/qtone/admin/central-browser/sessions`
+}
+
+export const startCentralSocialBrowser = async (centralSocialBrowserSessionInput: CentralSocialBrowserSessionInput, options?: Parameters<typeof customFetch>[1]): Promise<QtoneRemoteBrowserSession> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<QtoneRemoteBrowserSession>(getStartCentralSocialBrowserUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(centralSocialBrowserSessionInput)
+  }
+);}
+
+
+
+
+
+export const getStartCentralSocialBrowserMutationKey = () => ['startCentralSocialBrowser'] as const;
+
+export const getStartCentralSocialBrowserMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startCentralSocialBrowser>>, TError,StartCentralSocialBrowserMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startCentralSocialBrowser>>, TError,StartCentralSocialBrowserMutationVariables, TContext> => {
+
+const mutationKey = getStartCentralSocialBrowserMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startCentralSocialBrowser>>, StartCentralSocialBrowserMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  startCentralSocialBrowser(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartCentralSocialBrowserMutationResult = NonNullable<Awaited<ReturnType<typeof startCentralSocialBrowser>>>
+    export type StartCentralSocialBrowserMutationBody = BodyType<CentralSocialBrowserSessionInput>
+    export type StartCentralSocialBrowserMutationError = ErrorType<void>
+    export type StartCentralSocialBrowserMutationVariables = {data: BodyType<CentralSocialBrowserSessionInput>}
+
+    export const useStartCentralSocialBrowser = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startCentralSocialBrowser>>, TError,StartCentralSocialBrowserMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startCentralSocialBrowser>>,
+        TError,
+        StartCentralSocialBrowserMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartCentralSocialBrowserMutationOptions(options));
+    }
 
 export const getStartQtoneRemoteBrowserSessionUrl = () => {
 
@@ -6010,6 +8024,391 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getSavePublishedRadioStationMutationOptions(options));
     }
 
+export const getRecordQtoneMediaObservationUrl = (contentId: string,) => {
+
+
+
+
+  return `/api/qtone/content/${contentId}/observations`
+}
+
+export const recordQtoneMediaObservation = async (contentId: string,
+    qtoneMediaObservationInput: QtoneMediaObservationInput, options?: Parameters<typeof customFetch>[1]): Promise<QtoneMediaObservationResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<QtoneMediaObservationResult>(getRecordQtoneMediaObservationUrl(contentId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(qtoneMediaObservationInput)
+  }
+);}
+
+
+
+
+
+export const getRecordQtoneMediaObservationMutationKey = () => ['recordQtoneMediaObservation'] as const;
+
+export const getRecordQtoneMediaObservationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordQtoneMediaObservation>>, TError,RecordQtoneMediaObservationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordQtoneMediaObservation>>, TError,RecordQtoneMediaObservationMutationVariables, TContext> => {
+
+const mutationKey = getRecordQtoneMediaObservationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordQtoneMediaObservation>>, RecordQtoneMediaObservationMutationVariables> = (props) => {
+          const {contentId,data} = props ?? {};
+
+          return  recordQtoneMediaObservation(contentId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordQtoneMediaObservationMutationResult = NonNullable<Awaited<ReturnType<typeof recordQtoneMediaObservation>>>
+    export type RecordQtoneMediaObservationMutationBody = BodyType<QtoneMediaObservationInput>
+    export type RecordQtoneMediaObservationMutationError = ErrorType<void>
+    export type RecordQtoneMediaObservationMutationVariables = {contentId: string;data: BodyType<QtoneMediaObservationInput>}
+
+    export const useRecordQtoneMediaObservation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordQtoneMediaObservation>>, TError,RecordQtoneMediaObservationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof recordQtoneMediaObservation>>,
+        TError,
+        RecordQtoneMediaObservationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordQtoneMediaObservationMutationOptions(options));
+    }
+
+export const getGetQtoneDiscoveryCreatorsUrl = () => {
+
+
+
+
+  return `/api/qtone/discovery/creators`
+}
+
+export const getQtoneDiscoveryCreators = async ( options?: Parameters<typeof customFetch>[1]): Promise<QtoneCreatorDiscovery> => {
+
+  return customFetch<QtoneCreatorDiscovery>(getGetQtoneDiscoveryCreatorsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetQtoneDiscoveryCreatorsQueryKey = () => {
+    return [
+    `/api/qtone/discovery/creators`
+    ] as const;
+    }
+
+
+export const getGetQtoneDiscoveryCreatorsQueryOptions = <TData = Awaited<ReturnType<typeof getQtoneDiscoveryCreators>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneDiscoveryCreators>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetQtoneDiscoveryCreatorsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getQtoneDiscoveryCreators>>> = ({ signal }) => getQtoneDiscoveryCreators({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getQtoneDiscoveryCreators>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetQtoneDiscoveryCreatorsQueryResult = NonNullable<Awaited<ReturnType<typeof getQtoneDiscoveryCreators>>>
+export type GetQtoneDiscoveryCreatorsQueryError = ErrorType<unknown>
+
+
+
+export function useGetQtoneDiscoveryCreators<TData = Awaited<ReturnType<typeof getQtoneDiscoveryCreators>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneDiscoveryCreators>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetQtoneDiscoveryCreatorsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListQtoneDiscoveryCreatorDirectoryUrl = (params?: ListQtoneDiscoveryCreatorDirectoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/qtone/discovery/creators/directory?${stringifiedParams}` : `/api/qtone/discovery/creators/directory`
+}
+
+export const listQtoneDiscoveryCreatorDirectory = async (params?: ListQtoneDiscoveryCreatorDirectoryParams, options?: Parameters<typeof customFetch>[1]): Promise<QtoneCreatorDirectoryPage> => {
+
+  return customFetch<QtoneCreatorDirectoryPage>(getListQtoneDiscoveryCreatorDirectoryUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListQtoneDiscoveryCreatorDirectoryQueryKey = (params?: ListQtoneDiscoveryCreatorDirectoryParams,) => {
+    return [
+    `/api/qtone/discovery/creators/directory`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListQtoneDiscoveryCreatorDirectoryQueryOptions = <TData = Awaited<ReturnType<typeof listQtoneDiscoveryCreatorDirectory>>, TError = ErrorType<void>>(params?: ListQtoneDiscoveryCreatorDirectoryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listQtoneDiscoveryCreatorDirectory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListQtoneDiscoveryCreatorDirectoryQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listQtoneDiscoveryCreatorDirectory>>> = ({ signal }) => listQtoneDiscoveryCreatorDirectory(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listQtoneDiscoveryCreatorDirectory>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListQtoneDiscoveryCreatorDirectoryQueryResult = NonNullable<Awaited<ReturnType<typeof listQtoneDiscoveryCreatorDirectory>>>
+export type ListQtoneDiscoveryCreatorDirectoryQueryError = ErrorType<void>
+
+
+
+export function useListQtoneDiscoveryCreatorDirectory<TData = Awaited<ReturnType<typeof listQtoneDiscoveryCreatorDirectory>>, TError = ErrorType<void>>(
+ params?: ListQtoneDiscoveryCreatorDirectoryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listQtoneDiscoveryCreatorDirectory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListQtoneDiscoveryCreatorDirectoryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetQtoneAdminDiscoveryUrl = () => {
+
+
+
+
+  return `/api/qtone/admin/discovery`
+}
+
+export const getQtoneAdminDiscovery = async ( options?: Parameters<typeof customFetch>[1]): Promise<QtoneDiscoveryManagement> => {
+
+  return customFetch<QtoneDiscoveryManagement>(getGetQtoneAdminDiscoveryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetQtoneAdminDiscoveryQueryKey = () => {
+    return [
+    `/api/qtone/admin/discovery`
+    ] as const;
+    }
+
+
+export const getGetQtoneAdminDiscoveryQueryOptions = <TData = Awaited<ReturnType<typeof getQtoneAdminDiscovery>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneAdminDiscovery>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetQtoneAdminDiscoveryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getQtoneAdminDiscovery>>> = ({ signal }) => getQtoneAdminDiscovery({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getQtoneAdminDiscovery>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetQtoneAdminDiscoveryQueryResult = NonNullable<Awaited<ReturnType<typeof getQtoneAdminDiscovery>>>
+export type GetQtoneAdminDiscoveryQueryError = ErrorType<void>
+
+
+
+export function useGetQtoneAdminDiscovery<TData = Awaited<ReturnType<typeof getQtoneAdminDiscovery>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneAdminDiscovery>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetQtoneAdminDiscoveryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateQtoneDiscoveryRulesUrl = () => {
+
+
+
+
+  return `/api/qtone/admin/discovery`
+}
+
+export const updateQtoneDiscoveryRules = async (qtoneDiscoveryRules: QtoneDiscoveryRules, options?: Parameters<typeof customFetch>[1]): Promise<QtoneDiscoveryRules> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<QtoneDiscoveryRules>(getUpdateQtoneDiscoveryRulesUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(qtoneDiscoveryRules)
+  }
+);}
+
+
+
+
+
+export const getUpdateQtoneDiscoveryRulesMutationKey = () => ['updateQtoneDiscoveryRules'] as const;
+
+export const getUpdateQtoneDiscoveryRulesMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateQtoneDiscoveryRules>>, TError,UpdateQtoneDiscoveryRulesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateQtoneDiscoveryRules>>, TError,UpdateQtoneDiscoveryRulesMutationVariables, TContext> => {
+
+const mutationKey = getUpdateQtoneDiscoveryRulesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateQtoneDiscoveryRules>>, UpdateQtoneDiscoveryRulesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateQtoneDiscoveryRules(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateQtoneDiscoveryRulesMutationResult = NonNullable<Awaited<ReturnType<typeof updateQtoneDiscoveryRules>>>
+    export type UpdateQtoneDiscoveryRulesMutationBody = BodyType<QtoneDiscoveryRules>
+    export type UpdateQtoneDiscoveryRulesMutationError = ErrorType<void>
+    export type UpdateQtoneDiscoveryRulesMutationVariables = {data: BodyType<QtoneDiscoveryRules>}
+
+    export const useUpdateQtoneDiscoveryRules = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateQtoneDiscoveryRules>>, TError,UpdateQtoneDiscoveryRulesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateQtoneDiscoveryRules>>,
+        TError,
+        UpdateQtoneDiscoveryRulesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateQtoneDiscoveryRulesMutationOptions(options));
+    }
+
 export const getGetQtoneDiscoveryUrl = (params?: GetQtoneDiscoveryParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -9056,6 +11455,91 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getValidateQtoneUtilityMutationOptions(options));
     }
 
+export const getVerifyQtoneUtilityPayerUrl = () => {
+
+
+
+
+  return `/api/qtone/utilities/verify-payer`
+}
+
+/**
+ * Performs a name-only enquiry for the Rwanda MTN Mobile Money number that may be debited. It never starts a payment.
+ */
+export const verifyQtoneUtilityPayer = async (qtoneUtilityPayerInput: QtoneUtilityPayerInput, options?: Parameters<typeof customFetch>[1]): Promise<QtoneUtilityPayerVerification> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<QtoneUtilityPayerVerification>(getVerifyQtoneUtilityPayerUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(qtoneUtilityPayerInput)
+  }
+);}
+
+
+
+
+
+export const getVerifyQtoneUtilityPayerMutationKey = () => ['verifyQtoneUtilityPayer'] as const;
+
+export const getVerifyQtoneUtilityPayerMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyQtoneUtilityPayer>>, TError,VerifyQtoneUtilityPayerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyQtoneUtilityPayer>>, TError,VerifyQtoneUtilityPayerMutationVariables, TContext> => {
+
+const mutationKey = getVerifyQtoneUtilityPayerMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyQtoneUtilityPayer>>, VerifyQtoneUtilityPayerMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  verifyQtoneUtilityPayer(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyQtoneUtilityPayerMutationResult = NonNullable<Awaited<ReturnType<typeof verifyQtoneUtilityPayer>>>
+    export type VerifyQtoneUtilityPayerMutationBody = BodyType<QtoneUtilityPayerInput>
+    export type VerifyQtoneUtilityPayerMutationError = ErrorType<void>
+    export type VerifyQtoneUtilityPayerMutationVariables = {data: BodyType<QtoneUtilityPayerInput>}
+
+    export const useVerifyQtoneUtilityPayer = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyQtoneUtilityPayer>>, TError,VerifyQtoneUtilityPayerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof verifyQtoneUtilityPayer>>,
+        TError,
+        VerifyQtoneUtilityPayerMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVerifyQtoneUtilityPayerMutationOptions(options));
+    }
+
 export const getStartQtoneUtilityOrderUrl = () => {
 
 
@@ -9065,7 +11549,7 @@ export const getStartQtoneUtilityOrderUrl = () => {
 }
 
 /**
- * Requests collection through Mopay Mobile Money for QTONE utility purchases. eFashe delivery begins only after payment is confirmed.
+ * Requests collection through Mobile Money for QTONE utility purchases. eFashe delivery begins only after payment is confirmed.
  */
 export const startQtoneUtilityOrder = async (qtoneUtilityOrderInput: QtoneUtilityOrderInput, options?: Parameters<typeof customFetch>[1]): Promise<QtoneUtilityOrderResponse> => {
 
@@ -9698,7 +12182,7 @@ export const getGetQtoneUtilityReceiptMessageUrl = (orderId: string,) => {
 }
 
 /**
- * Prepares a full service receipt and a short SMS link to a protected downloadable PDF after confirmed delivery. SMS submission status is reported separately from delivery.
+ * Prepares the full digital receipt details after confirmed delivery. Customer receipt SMS is disabled; SMS is reserved for one-time passcodes.
  */
 export const getQtoneUtilityReceiptMessage = async (orderId: string, options?: Parameters<typeof customFetch>[1]): Promise<QtoneUtilityReceiptMessage> => {
 
@@ -9763,25 +12247,40 @@ export function useGetQtoneUtilityReceiptMessage<TData = Awaited<ReturnType<type
 
 
 
-export const getSendQtoneUtilityReceiptSmsUrl = (orderId: string,) => {
+export const getCreateMonetixUtilityReceiptLinkUrl = (orderId: string,) => {
 
 
 
 
-  return `/api/qtone/utilities/orders/${orderId}/receipt-sms`
+  return `/api/qtone/utilities/orders/${orderId}/receipt-link`
 }
 
 /**
- * Retries a failed QTONE PDF-receipt link SMS to the original payer through the configured sender. Automatic sending is initiated after confirmed payment and delivery. No cross-provider fallback or resend after submitted or uncertain requests.
+ * Creates a protected internal receipt reference for a signed Monetix WhatsApp session after confirmed payment and delivery. The reference is never sent to customers; WhatsApp receives the PDF as a document.
  */
-export const sendQtoneUtilityReceiptSms = async (orderId: string, options?: Parameters<typeof customFetch>[1]): Promise<QtoneUtilityReceiptMessage> => {
+export const createMonetixUtilityReceiptLink = async (orderId: string,
+    monetixUtilityReceiptLinkInput: MonetixUtilityReceiptLinkInput, options?: Parameters<typeof customFetch>[1]): Promise<MonetixUtilityReceiptLinkResponse> => {
 
-  return customFetch<QtoneUtilityReceiptMessage>(getSendQtoneUtilityReceiptSmsUrl(orderId),
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MonetixUtilityReceiptLinkResponse>(getCreateMonetixUtilityReceiptLinkUrl(orderId),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(monetixUtilityReceiptLinkInput)
   }
 );}
 
@@ -9789,13 +12288,13 @@ export const sendQtoneUtilityReceiptSms = async (orderId: string, options?: Para
 
 
 
-export const getSendQtoneUtilityReceiptSmsMutationKey = () => ['sendQtoneUtilityReceiptSms'] as const;
+export const getCreateMonetixUtilityReceiptLinkMutationKey = () => ['createMonetixUtilityReceiptLink'] as const;
 
-export const getSendQtoneUtilityReceiptSmsMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendQtoneUtilityReceiptSms>>, TError,SendQtoneUtilityReceiptSmsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof sendQtoneUtilityReceiptSms>>, TError,SendQtoneUtilityReceiptSmsMutationVariables, TContext> => {
+export const getCreateMonetixUtilityReceiptLinkMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMonetixUtilityReceiptLink>>, TError,CreateMonetixUtilityReceiptLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createMonetixUtilityReceiptLink>>, TError,CreateMonetixUtilityReceiptLinkMutationVariables, TContext> => {
 
-const mutationKey = getSendQtoneUtilityReceiptSmsMutationKey();
+const mutationKey = getCreateMonetixUtilityReceiptLinkMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -9805,10 +12304,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendQtoneUtilityReceiptSms>>, SendQtoneUtilityReceiptSmsMutationVariables> = (props) => {
-          const {orderId} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMonetixUtilityReceiptLink>>, CreateMonetixUtilityReceiptLinkMutationVariables> = (props) => {
+          const {orderId,data} = props ?? {};
 
-          return  sendQtoneUtilityReceiptSms(orderId,requestOptions)
+          return  createMonetixUtilityReceiptLink(orderId,data,requestOptions)
         }
 
 
@@ -9818,20 +12317,20 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SendQtoneUtilityReceiptSmsMutationResult = NonNullable<Awaited<ReturnType<typeof sendQtoneUtilityReceiptSms>>>
+    export type CreateMonetixUtilityReceiptLinkMutationResult = NonNullable<Awaited<ReturnType<typeof createMonetixUtilityReceiptLink>>>
+    export type CreateMonetixUtilityReceiptLinkMutationBody = BodyType<MonetixUtilityReceiptLinkInput>
+    export type CreateMonetixUtilityReceiptLinkMutationError = ErrorType<void>
+    export type CreateMonetixUtilityReceiptLinkMutationVariables = {orderId: string;data: BodyType<MonetixUtilityReceiptLinkInput>}
 
-    export type SendQtoneUtilityReceiptSmsMutationError = ErrorType<void>
-    export type SendQtoneUtilityReceiptSmsMutationVariables = {orderId: string}
-
-    export const useSendQtoneUtilityReceiptSms = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendQtoneUtilityReceiptSms>>, TError,SendQtoneUtilityReceiptSmsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+    export const useCreateMonetixUtilityReceiptLink = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMonetixUtilityReceiptLink>>, TError,CreateMonetixUtilityReceiptLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof sendQtoneUtilityReceiptSms>>,
+        Awaited<ReturnType<typeof createMonetixUtilityReceiptLink>>,
         TError,
-        SendQtoneUtilityReceiptSmsMutationVariables,
+        CreateMonetixUtilityReceiptLinkMutationVariables,
         TContext
       > => {
-      return useMutation(getSendQtoneUtilityReceiptSmsMutationOptions(options));
+      return useMutation(getCreateMonetixUtilityReceiptLinkMutationOptions(options));
     }
 
 export const getGetQtoneAdminSmsUrl = () => {
@@ -10067,6 +12566,552 @@ export function useGetQtoneAdminUtilityReport<TData = Awaited<ReturnType<typeof 
 
 
 
+
+export const getGetMonetixAdminGiftsUrl = () => {
+
+
+
+
+  return `/api/monetix/admin/gifts`
+}
+
+/**
+ * Lists administrator gift drafts and transfers with masked phone numbers, Rwanda and Tanzania BeSoft routes, and each recipient credit status.
+ */
+export const getMonetixAdminGifts = async ( options?: Parameters<typeof customFetch>[1]): Promise<MonetixAdminGiftDashboard> => {
+
+  return customFetch<MonetixAdminGiftDashboard>(getGetMonetixAdminGiftsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonetixAdminGiftsQueryKey = () => {
+    return [
+    `/api/monetix/admin/gifts`
+    ] as const;
+    }
+
+
+export const getGetMonetixAdminGiftsQueryOptions = <TData = Awaited<ReturnType<typeof getMonetixAdminGifts>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixAdminGifts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonetixAdminGiftsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonetixAdminGifts>>> = ({ signal }) => getMonetixAdminGifts({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonetixAdminGifts>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonetixAdminGiftsQueryResult = NonNullable<Awaited<ReturnType<typeof getMonetixAdminGifts>>>
+export type GetMonetixAdminGiftsQueryError = ErrorType<void>
+
+
+
+export function useGetMonetixAdminGifts<TData = Awaited<ReturnType<typeof getMonetixAdminGifts>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixAdminGifts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonetixAdminGiftsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateMonetixAdminGiftUrl = () => {
+
+
+
+
+  return `/api/monetix/admin/gifts`
+}
+
+/**
+ * Creates an audited gift draft only; it does not start a debit or credit.
+ */
+export const createMonetixAdminGift = async (monetixAdminGiftInput: MonetixAdminGiftInput, options?: Parameters<typeof customFetch>[1]): Promise<MonetixAdminGift> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MonetixAdminGift>(getCreateMonetixAdminGiftUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(monetixAdminGiftInput)
+  }
+);}
+
+
+
+
+
+export const getCreateMonetixAdminGiftMutationKey = () => ['createMonetixAdminGift'] as const;
+
+export const getCreateMonetixAdminGiftMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMonetixAdminGift>>, TError,CreateMonetixAdminGiftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createMonetixAdminGift>>, TError,CreateMonetixAdminGiftMutationVariables, TContext> => {
+
+const mutationKey = getCreateMonetixAdminGiftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMonetixAdminGift>>, CreateMonetixAdminGiftMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createMonetixAdminGift(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMonetixAdminGiftMutationResult = NonNullable<Awaited<ReturnType<typeof createMonetixAdminGift>>>
+    export type CreateMonetixAdminGiftMutationBody = BodyType<MonetixAdminGiftInput>
+    export type CreateMonetixAdminGiftMutationError = ErrorType<void>
+    export type CreateMonetixAdminGiftMutationVariables = {data: BodyType<MonetixAdminGiftInput>}
+
+    export const useCreateMonetixAdminGift = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMonetixAdminGift>>, TError,CreateMonetixAdminGiftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createMonetixAdminGift>>,
+        TError,
+        CreateMonetixAdminGiftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateMonetixAdminGiftMutationOptions(options));
+    }
+
+export const getStartMonetixAdminGiftUrl = (giftId: string,) => {
+
+
+
+
+  return `/api/monetix/admin/gifts/${giftId}/start`
+}
+
+/**
+ * After explicit administrator confirmation, asks BeSoft for one debit and multiple recipient credits. The payer must approve the Mobile Money prompt.
+ */
+export const startMonetixAdminGift = async (giftId: string,
+    startMonetixAdminGiftInput: StartMonetixAdminGiftInput, options?: Parameters<typeof customFetch>[1]): Promise<MonetixAdminGift> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MonetixAdminGift>(getStartMonetixAdminGiftUrl(giftId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(startMonetixAdminGiftInput)
+  }
+);}
+
+
+
+
+
+export const getStartMonetixAdminGiftMutationKey = () => ['startMonetixAdminGift'] as const;
+
+export const getStartMonetixAdminGiftMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startMonetixAdminGift>>, TError,StartMonetixAdminGiftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startMonetixAdminGift>>, TError,StartMonetixAdminGiftMutationVariables, TContext> => {
+
+const mutationKey = getStartMonetixAdminGiftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startMonetixAdminGift>>, StartMonetixAdminGiftMutationVariables> = (props) => {
+          const {giftId,data} = props ?? {};
+
+          return  startMonetixAdminGift(giftId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartMonetixAdminGiftMutationResult = NonNullable<Awaited<ReturnType<typeof startMonetixAdminGift>>>
+    export type StartMonetixAdminGiftMutationBody = BodyType<StartMonetixAdminGiftInput>
+    export type StartMonetixAdminGiftMutationError = ErrorType<void>
+    export type StartMonetixAdminGiftMutationVariables = {giftId: string;data: BodyType<StartMonetixAdminGiftInput>}
+
+    export const useStartMonetixAdminGift = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startMonetixAdminGift>>, TError,StartMonetixAdminGiftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startMonetixAdminGift>>,
+        TError,
+        StartMonetixAdminGiftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartMonetixAdminGiftMutationOptions(options));
+    }
+
+export const getRefreshMonetixAdminGiftUrl = (giftId: string,) => {
+
+
+
+
+  return `/api/monetix/admin/gifts/${giftId}/refresh`
+}
+
+/**
+ * Reads the existing BeSoft debit and credit status without creating another transfer.
+ */
+export const refreshMonetixAdminGift = async (giftId: string, options?: Parameters<typeof customFetch>[1]): Promise<MonetixAdminGift> => {
+
+  return customFetch<MonetixAdminGift>(getRefreshMonetixAdminGiftUrl(giftId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRefreshMonetixAdminGiftMutationKey = () => ['refreshMonetixAdminGift'] as const;
+
+export const getRefreshMonetixAdminGiftMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshMonetixAdminGift>>, TError,RefreshMonetixAdminGiftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof refreshMonetixAdminGift>>, TError,RefreshMonetixAdminGiftMutationVariables, TContext> => {
+
+const mutationKey = getRefreshMonetixAdminGiftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refreshMonetixAdminGift>>, RefreshMonetixAdminGiftMutationVariables> = (props) => {
+          const {giftId} = props ?? {};
+
+          return  refreshMonetixAdminGift(giftId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RefreshMonetixAdminGiftMutationResult = NonNullable<Awaited<ReturnType<typeof refreshMonetixAdminGift>>>
+
+    export type RefreshMonetixAdminGiftMutationError = ErrorType<void>
+    export type RefreshMonetixAdminGiftMutationVariables = {giftId: string}
+
+    export const useRefreshMonetixAdminGift = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshMonetixAdminGift>>, TError,RefreshMonetixAdminGiftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof refreshMonetixAdminGift>>,
+        TError,
+        RefreshMonetixAdminGiftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRefreshMonetixAdminGiftMutationOptions(options));
+    }
+
+export const getGetMonetixPlayPawaTestsUrl = () => {
+
+
+
+
+  return `/api/monetix/admin/playpawa-tests`
+}
+
+/**
+ * Lists recent masked PlayPawa test transfers and whether a live test can be submitted.
+ */
+export const getMonetixPlayPawaTests = async ( options?: Parameters<typeof customFetch>[1]): Promise<MonetixPlayPawaTestDashboard> => {
+
+  return customFetch<MonetixPlayPawaTestDashboard>(getGetMonetixPlayPawaTestsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonetixPlayPawaTestsQueryKey = () => {
+    return [
+    `/api/monetix/admin/playpawa-tests`
+    ] as const;
+    }
+
+
+export const getGetMonetixPlayPawaTestsQueryOptions = <TData = Awaited<ReturnType<typeof getMonetixPlayPawaTests>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixPlayPawaTests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonetixPlayPawaTestsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonetixPlayPawaTests>>> = ({ signal }) => getMonetixPlayPawaTests({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonetixPlayPawaTests>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonetixPlayPawaTestsQueryResult = NonNullable<Awaited<ReturnType<typeof getMonetixPlayPawaTests>>>
+export type GetMonetixPlayPawaTestsQueryError = ErrorType<void>
+
+
+
+export function useGetMonetixPlayPawaTests<TData = Awaited<ReturnType<typeof getMonetixPlayPawaTests>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixPlayPawaTests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonetixPlayPawaTestsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateMonetixPlayPawaTestUrl = () => {
+
+
+
+
+  return `/api/monetix/admin/playpawa-tests`
+}
+
+/**
+ * Sends one live RWF 100 PlayPawa collection-transfer request: RWF 98 collection and RWF 2 cashback to the same payer number. The payer must approve the debit on their phone.
+ */
+export const createMonetixPlayPawaTest = async (monetixPlayPawaTestInput: MonetixPlayPawaTestInput, options?: Parameters<typeof customFetch>[1]): Promise<MonetixPlayPawaTestTransfer> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MonetixPlayPawaTestTransfer>(getCreateMonetixPlayPawaTestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(monetixPlayPawaTestInput)
+  }
+);}
+
+
+
+
+
+export const getCreateMonetixPlayPawaTestMutationKey = () => ['createMonetixPlayPawaTest'] as const;
+
+export const getCreateMonetixPlayPawaTestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMonetixPlayPawaTest>>, TError,CreateMonetixPlayPawaTestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createMonetixPlayPawaTest>>, TError,CreateMonetixPlayPawaTestMutationVariables, TContext> => {
+
+const mutationKey = getCreateMonetixPlayPawaTestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMonetixPlayPawaTest>>, CreateMonetixPlayPawaTestMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createMonetixPlayPawaTest(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMonetixPlayPawaTestMutationResult = NonNullable<Awaited<ReturnType<typeof createMonetixPlayPawaTest>>>
+    export type CreateMonetixPlayPawaTestMutationBody = BodyType<MonetixPlayPawaTestInput>
+    export type CreateMonetixPlayPawaTestMutationError = ErrorType<void>
+    export type CreateMonetixPlayPawaTestMutationVariables = {data: BodyType<MonetixPlayPawaTestInput>}
+
+    export const useCreateMonetixPlayPawaTest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMonetixPlayPawaTest>>, TError,CreateMonetixPlayPawaTestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createMonetixPlayPawaTest>>,
+        TError,
+        CreateMonetixPlayPawaTestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateMonetixPlayPawaTestMutationOptions(options));
+    }
+
+export const getRefreshMonetixPlayPawaTestUrl = (testId: string,) => {
+
+
+
+
+  return `/api/monetix/admin/playpawa-tests/${testId}/refresh`
+}
+
+/**
+ * Checks the existing collection and transfer references without submitting another payment.
+ */
+export const refreshMonetixPlayPawaTest = async (testId: string, options?: Parameters<typeof customFetch>[1]): Promise<MonetixPlayPawaTestTransfer> => {
+
+  return customFetch<MonetixPlayPawaTestTransfer>(getRefreshMonetixPlayPawaTestUrl(testId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRefreshMonetixPlayPawaTestMutationKey = () => ['refreshMonetixPlayPawaTest'] as const;
+
+export const getRefreshMonetixPlayPawaTestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshMonetixPlayPawaTest>>, TError,RefreshMonetixPlayPawaTestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof refreshMonetixPlayPawaTest>>, TError,RefreshMonetixPlayPawaTestMutationVariables, TContext> => {
+
+const mutationKey = getRefreshMonetixPlayPawaTestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refreshMonetixPlayPawaTest>>, RefreshMonetixPlayPawaTestMutationVariables> = (props) => {
+          const {testId} = props ?? {};
+
+          return  refreshMonetixPlayPawaTest(testId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RefreshMonetixPlayPawaTestMutationResult = NonNullable<Awaited<ReturnType<typeof refreshMonetixPlayPawaTest>>>
+
+    export type RefreshMonetixPlayPawaTestMutationError = ErrorType<void>
+    export type RefreshMonetixPlayPawaTestMutationVariables = {testId: string}
+
+    export const useRefreshMonetixPlayPawaTest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshMonetixPlayPawaTest>>, TError,RefreshMonetixPlayPawaTestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof refreshMonetixPlayPawaTest>>,
+        TError,
+        RefreshMonetixPlayPawaTestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRefreshMonetixPlayPawaTestMutationOptions(options));
+    }
 
 export const getGetQtoneUtilitySettlementsUrl = () => {
 
@@ -13827,6 +16872,230 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCreateQtoneLiveGameMutationOptions(options));
+    }
+
+export const getGetQtoneMainLiveGameUrl = () => {
+
+
+
+
+  return `/api/qtone/main-live-game`
+}
+
+export const getQtoneMainLiveGame = async ( options?: Parameters<typeof customFetch>[1]): Promise<QtoneMainLiveGameResponse> => {
+
+  return customFetch<QtoneMainLiveGameResponse>(getGetQtoneMainLiveGameUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetQtoneMainLiveGameQueryKey = () => {
+    return [
+    `/api/qtone/main-live-game`
+    ] as const;
+    }
+
+
+export const getGetQtoneMainLiveGameQueryOptions = <TData = Awaited<ReturnType<typeof getQtoneMainLiveGame>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneMainLiveGame>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetQtoneMainLiveGameQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getQtoneMainLiveGame>>> = ({ signal }) => getQtoneMainLiveGame({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getQtoneMainLiveGame>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetQtoneMainLiveGameQueryResult = NonNullable<Awaited<ReturnType<typeof getQtoneMainLiveGame>>>
+export type GetQtoneMainLiveGameQueryError = ErrorType<unknown>
+
+
+
+export function useGetQtoneMainLiveGame<TData = Awaited<ReturnType<typeof getQtoneMainLiveGame>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneMainLiveGame>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetQtoneMainLiveGameQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetQtoneAdminMainLiveGameUrl = () => {
+
+
+
+
+  return `/api/qtone/admin/main-live-game`
+}
+
+export const getQtoneAdminMainLiveGame = async ( options?: Parameters<typeof customFetch>[1]): Promise<QtoneMainLiveGameResponse> => {
+
+  return customFetch<QtoneMainLiveGameResponse>(getGetQtoneAdminMainLiveGameUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetQtoneAdminMainLiveGameQueryKey = () => {
+    return [
+    `/api/qtone/admin/main-live-game`
+    ] as const;
+    }
+
+
+export const getGetQtoneAdminMainLiveGameQueryOptions = <TData = Awaited<ReturnType<typeof getQtoneAdminMainLiveGame>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneAdminMainLiveGame>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetQtoneAdminMainLiveGameQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getQtoneAdminMainLiveGame>>> = ({ signal }) => getQtoneAdminMainLiveGame({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getQtoneAdminMainLiveGame>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetQtoneAdminMainLiveGameQueryResult = NonNullable<Awaited<ReturnType<typeof getQtoneAdminMainLiveGame>>>
+export type GetQtoneAdminMainLiveGameQueryError = ErrorType<void>
+
+
+
+export function useGetQtoneAdminMainLiveGame<TData = Awaited<ReturnType<typeof getQtoneAdminMainLiveGame>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneAdminMainLiveGame>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetQtoneAdminMainLiveGameQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveQtoneAdminMainLiveGameUrl = () => {
+
+
+
+
+  return `/api/qtone/admin/main-live-game`
+}
+
+export const saveQtoneAdminMainLiveGame = async (qtoneMainLiveGameInput: QtoneMainLiveGameInput, options?: Parameters<typeof customFetch>[1]): Promise<QtoneMainLiveGameResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<QtoneMainLiveGameResponse>(getSaveQtoneAdminMainLiveGameUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(qtoneMainLiveGameInput)
+  }
+);}
+
+
+
+
+
+export const getSaveQtoneAdminMainLiveGameMutationKey = () => ['saveQtoneAdminMainLiveGame'] as const;
+
+export const getSaveQtoneAdminMainLiveGameMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveQtoneAdminMainLiveGame>>, TError,SaveQtoneAdminMainLiveGameMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveQtoneAdminMainLiveGame>>, TError,SaveQtoneAdminMainLiveGameMutationVariables, TContext> => {
+
+const mutationKey = getSaveQtoneAdminMainLiveGameMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveQtoneAdminMainLiveGame>>, SaveQtoneAdminMainLiveGameMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveQtoneAdminMainLiveGame(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveQtoneAdminMainLiveGameMutationResult = NonNullable<Awaited<ReturnType<typeof saveQtoneAdminMainLiveGame>>>
+    export type SaveQtoneAdminMainLiveGameMutationBody = BodyType<QtoneMainLiveGameInput>
+    export type SaveQtoneAdminMainLiveGameMutationError = ErrorType<void>
+    export type SaveQtoneAdminMainLiveGameMutationVariables = {data: BodyType<QtoneMainLiveGameInput>}
+
+    export const useSaveQtoneAdminMainLiveGame = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveQtoneAdminMainLiveGame>>, TError,SaveQtoneAdminMainLiveGameMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveQtoneAdminMainLiveGame>>,
+        TError,
+        SaveQtoneAdminMainLiveGameMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveQtoneAdminMainLiveGameMutationOptions(options));
     }
 
 export const getUpdateQtoneAdminEventUrl = (eventId: string,) => {
@@ -19734,6 +23003,768 @@ export function useGetQtoneUtilityChargeQuote<TData = Awaited<ReturnType<typeof 
 
 
 
+export const getGetQtoneRraSettingsUrl = () => {
+
+
+
+
+  return `/api/qtone/admin/rra/settings`
+}
+
+export const getQtoneRraSettings = async ( options?: Parameters<typeof customFetch>[1]): Promise<RraAdminSettings> => {
+
+  return customFetch<RraAdminSettings>(getGetQtoneRraSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetQtoneRraSettingsQueryKey = () => {
+    return [
+    `/api/qtone/admin/rra/settings`
+    ] as const;
+    }
+
+
+export const getGetQtoneRraSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getQtoneRraSettings>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneRraSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetQtoneRraSettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getQtoneRraSettings>>> = ({ signal }) => getQtoneRraSettings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getQtoneRraSettings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetQtoneRraSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getQtoneRraSettings>>>
+export type GetQtoneRraSettingsQueryError = ErrorType<unknown>
+
+
+
+export function useGetQtoneRraSettings<TData = Awaited<ReturnType<typeof getQtoneRraSettings>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneRraSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetQtoneRraSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getProposeQtoneRraPolicyUrl = () => {
+
+
+
+
+  return `/api/qtone/admin/rra/proposals`
+}
+
+export const proposeQtoneRraPolicy = async (rraPolicyProposalInput: RraPolicyProposalInput, options?: Parameters<typeof customFetch>[1]): Promise<CompanyPolicyChallenge> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CompanyPolicyChallenge>(getProposeQtoneRraPolicyUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(rraPolicyProposalInput)
+  }
+);}
+
+
+
+
+
+export const getProposeQtoneRraPolicyMutationKey = () => ['proposeQtoneRraPolicy'] as const;
+
+export const getProposeQtoneRraPolicyMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof proposeQtoneRraPolicy>>, TError,ProposeQtoneRraPolicyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof proposeQtoneRraPolicy>>, TError,ProposeQtoneRraPolicyMutationVariables, TContext> => {
+
+const mutationKey = getProposeQtoneRraPolicyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof proposeQtoneRraPolicy>>, ProposeQtoneRraPolicyMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  proposeQtoneRraPolicy(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProposeQtoneRraPolicyMutationResult = NonNullable<Awaited<ReturnType<typeof proposeQtoneRraPolicy>>>
+    export type ProposeQtoneRraPolicyMutationBody = BodyType<RraPolicyProposalInput>
+    export type ProposeQtoneRraPolicyMutationError = ErrorType<unknown>
+    export type ProposeQtoneRraPolicyMutationVariables = {data: BodyType<RraPolicyProposalInput>}
+
+    export const useProposeQtoneRraPolicy = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof proposeQtoneRraPolicy>>, TError,ProposeQtoneRraPolicyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof proposeQtoneRraPolicy>>,
+        TError,
+        ProposeQtoneRraPolicyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getProposeQtoneRraPolicyMutationOptions(options));
+    }
+
+export const getConfirmQtoneRraPolicyUrl = () => {
+
+
+
+
+  return `/api/qtone/admin/rra/confirm`
+}
+
+export const confirmQtoneRraPolicy = async (rraPolicyConfirmation: RraPolicyConfirmation, options?: Parameters<typeof customFetch>[1]): Promise<RraAdminSettings> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<RraAdminSettings>(getConfirmQtoneRraPolicyUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(rraPolicyConfirmation)
+  }
+);}
+
+
+
+
+
+export const getConfirmQtoneRraPolicyMutationKey = () => ['confirmQtoneRraPolicy'] as const;
+
+export const getConfirmQtoneRraPolicyMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmQtoneRraPolicy>>, TError,ConfirmQtoneRraPolicyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmQtoneRraPolicy>>, TError,ConfirmQtoneRraPolicyMutationVariables, TContext> => {
+
+const mutationKey = getConfirmQtoneRraPolicyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmQtoneRraPolicy>>, ConfirmQtoneRraPolicyMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  confirmQtoneRraPolicy(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmQtoneRraPolicyMutationResult = NonNullable<Awaited<ReturnType<typeof confirmQtoneRraPolicy>>>
+    export type ConfirmQtoneRraPolicyMutationBody = BodyType<RraPolicyConfirmation>
+    export type ConfirmQtoneRraPolicyMutationError = ErrorType<unknown>
+    export type ConfirmQtoneRraPolicyMutationVariables = {data: BodyType<RraPolicyConfirmation>}
+
+    export const useConfirmQtoneRraPolicy = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmQtoneRraPolicy>>, TError,ConfirmQtoneRraPolicyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof confirmQtoneRraPolicy>>,
+        TError,
+        ConfirmQtoneRraPolicyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfirmQtoneRraPolicyMutationOptions(options));
+    }
+
+export const getGetQtoneRraReportUrl = (params?: GetQtoneRraReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/qtone/admin/rra/report?${stringifiedParams}` : `/api/qtone/admin/rra/report`
+}
+
+export const getQtoneRraReport = async (params?: GetQtoneRraReportParams, options?: Parameters<typeof customFetch>[1]): Promise<RraReport> => {
+
+  return customFetch<RraReport>(getGetQtoneRraReportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetQtoneRraReportQueryKey = (params?: GetQtoneRraReportParams,) => {
+    return [
+    `/api/qtone/admin/rra/report`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetQtoneRraReportQueryOptions = <TData = Awaited<ReturnType<typeof getQtoneRraReport>>, TError = ErrorType<unknown>>(params?: GetQtoneRraReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneRraReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetQtoneRraReportQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getQtoneRraReport>>> = ({ signal }) => getQtoneRraReport(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getQtoneRraReport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetQtoneRraReportQueryResult = NonNullable<Awaited<ReturnType<typeof getQtoneRraReport>>>
+export type GetQtoneRraReportQueryError = ErrorType<unknown>
+
+
+
+export function useGetQtoneRraReport<TData = Awaited<ReturnType<typeof getQtoneRraReport>>, TError = ErrorType<unknown>>(
+ params?: GetQtoneRraReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQtoneRraReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetQtoneRraReportQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReconcileQtoneRraOrderUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/qtone/admin/rra/orders/${orderId}/reconcile`
+}
+
+export const reconcileQtoneRraOrder = async (orderId: string, options?: Parameters<typeof customFetch>[1]): Promise<RraReportItem> => {
+
+  return customFetch<RraReportItem>(getReconcileQtoneRraOrderUrl(orderId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getReconcileQtoneRraOrderMutationKey = () => ['reconcileQtoneRraOrder'] as const;
+
+export const getReconcileQtoneRraOrderMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reconcileQtoneRraOrder>>, TError,ReconcileQtoneRraOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reconcileQtoneRraOrder>>, TError,ReconcileQtoneRraOrderMutationVariables, TContext> => {
+
+const mutationKey = getReconcileQtoneRraOrderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reconcileQtoneRraOrder>>, ReconcileQtoneRraOrderMutationVariables> = (props) => {
+          const {orderId} = props ?? {};
+
+          return  reconcileQtoneRraOrder(orderId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReconcileQtoneRraOrderMutationResult = NonNullable<Awaited<ReturnType<typeof reconcileQtoneRraOrder>>>
+
+    export type ReconcileQtoneRraOrderMutationError = ErrorType<unknown>
+    export type ReconcileQtoneRraOrderMutationVariables = {orderId: string}
+
+    export const useReconcileQtoneRraOrder = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reconcileQtoneRraOrder>>, TError,ReconcileQtoneRraOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reconcileQtoneRraOrder>>,
+        TError,
+        ReconcileQtoneRraOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReconcileQtoneRraOrderMutationOptions(options));
+    }
+
+export const getGetMonetixRraSettingsUrl = () => {
+
+
+
+
+  return `/api/monetix/admin/rra/settings`
+}
+
+export const getMonetixRraSettings = async ( options?: Parameters<typeof customFetch>[1]): Promise<RraAdminSettings> => {
+
+  return customFetch<RraAdminSettings>(getGetMonetixRraSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonetixRraSettingsQueryKey = () => {
+    return [
+    `/api/monetix/admin/rra/settings`
+    ] as const;
+    }
+
+
+export const getGetMonetixRraSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getMonetixRraSettings>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixRraSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonetixRraSettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonetixRraSettings>>> = ({ signal }) => getMonetixRraSettings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonetixRraSettings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonetixRraSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getMonetixRraSettings>>>
+export type GetMonetixRraSettingsQueryError = ErrorType<unknown>
+
+
+
+export function useGetMonetixRraSettings<TData = Awaited<ReturnType<typeof getMonetixRraSettings>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixRraSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonetixRraSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getProposeMonetixRraPolicyUrl = () => {
+
+
+
+
+  return `/api/monetix/admin/rra/proposals`
+}
+
+export const proposeMonetixRraPolicy = async (rraPolicyProposalInput: RraPolicyProposalInput, options?: Parameters<typeof customFetch>[1]): Promise<CompanyPolicyChallenge> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CompanyPolicyChallenge>(getProposeMonetixRraPolicyUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(rraPolicyProposalInput)
+  }
+);}
+
+
+
+
+
+export const getProposeMonetixRraPolicyMutationKey = () => ['proposeMonetixRraPolicy'] as const;
+
+export const getProposeMonetixRraPolicyMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof proposeMonetixRraPolicy>>, TError,ProposeMonetixRraPolicyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof proposeMonetixRraPolicy>>, TError,ProposeMonetixRraPolicyMutationVariables, TContext> => {
+
+const mutationKey = getProposeMonetixRraPolicyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof proposeMonetixRraPolicy>>, ProposeMonetixRraPolicyMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  proposeMonetixRraPolicy(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProposeMonetixRraPolicyMutationResult = NonNullable<Awaited<ReturnType<typeof proposeMonetixRraPolicy>>>
+    export type ProposeMonetixRraPolicyMutationBody = BodyType<RraPolicyProposalInput>
+    export type ProposeMonetixRraPolicyMutationError = ErrorType<unknown>
+    export type ProposeMonetixRraPolicyMutationVariables = {data: BodyType<RraPolicyProposalInput>}
+
+    export const useProposeMonetixRraPolicy = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof proposeMonetixRraPolicy>>, TError,ProposeMonetixRraPolicyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof proposeMonetixRraPolicy>>,
+        TError,
+        ProposeMonetixRraPolicyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getProposeMonetixRraPolicyMutationOptions(options));
+    }
+
+export const getConfirmMonetixRraPolicyUrl = () => {
+
+
+
+
+  return `/api/monetix/admin/rra/confirm`
+}
+
+export const confirmMonetixRraPolicy = async (rraPolicyConfirmation: RraPolicyConfirmation, options?: Parameters<typeof customFetch>[1]): Promise<RraAdminSettings> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<RraAdminSettings>(getConfirmMonetixRraPolicyUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(rraPolicyConfirmation)
+  }
+);}
+
+
+
+
+
+export const getConfirmMonetixRraPolicyMutationKey = () => ['confirmMonetixRraPolicy'] as const;
+
+export const getConfirmMonetixRraPolicyMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmMonetixRraPolicy>>, TError,ConfirmMonetixRraPolicyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmMonetixRraPolicy>>, TError,ConfirmMonetixRraPolicyMutationVariables, TContext> => {
+
+const mutationKey = getConfirmMonetixRraPolicyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmMonetixRraPolicy>>, ConfirmMonetixRraPolicyMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  confirmMonetixRraPolicy(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmMonetixRraPolicyMutationResult = NonNullable<Awaited<ReturnType<typeof confirmMonetixRraPolicy>>>
+    export type ConfirmMonetixRraPolicyMutationBody = BodyType<RraPolicyConfirmation>
+    export type ConfirmMonetixRraPolicyMutationError = ErrorType<unknown>
+    export type ConfirmMonetixRraPolicyMutationVariables = {data: BodyType<RraPolicyConfirmation>}
+
+    export const useConfirmMonetixRraPolicy = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmMonetixRraPolicy>>, TError,ConfirmMonetixRraPolicyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof confirmMonetixRraPolicy>>,
+        TError,
+        ConfirmMonetixRraPolicyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfirmMonetixRraPolicyMutationOptions(options));
+    }
+
+export const getGetMonetixRraReportUrl = (params?: GetMonetixRraReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/monetix/admin/rra/report?${stringifiedParams}` : `/api/monetix/admin/rra/report`
+}
+
+export const getMonetixRraReport = async (params?: GetMonetixRraReportParams, options?: Parameters<typeof customFetch>[1]): Promise<RraReport> => {
+
+  return customFetch<RraReport>(getGetMonetixRraReportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonetixRraReportQueryKey = (params?: GetMonetixRraReportParams,) => {
+    return [
+    `/api/monetix/admin/rra/report`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetMonetixRraReportQueryOptions = <TData = Awaited<ReturnType<typeof getMonetixRraReport>>, TError = ErrorType<unknown>>(params?: GetMonetixRraReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixRraReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonetixRraReportQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonetixRraReport>>> = ({ signal }) => getMonetixRraReport(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonetixRraReport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonetixRraReportQueryResult = NonNullable<Awaited<ReturnType<typeof getMonetixRraReport>>>
+export type GetMonetixRraReportQueryError = ErrorType<unknown>
+
+
+
+export function useGetMonetixRraReport<TData = Awaited<ReturnType<typeof getMonetixRraReport>>, TError = ErrorType<unknown>>(
+ params?: GetMonetixRraReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixRraReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonetixRraReportQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReconcileMonetixRraOrderUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/monetix/admin/rra/orders/${orderId}/reconcile`
+}
+
+export const reconcileMonetixRraOrder = async (orderId: string, options?: Parameters<typeof customFetch>[1]): Promise<RraReportItem> => {
+
+  return customFetch<RraReportItem>(getReconcileMonetixRraOrderUrl(orderId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getReconcileMonetixRraOrderMutationKey = () => ['reconcileMonetixRraOrder'] as const;
+
+export const getReconcileMonetixRraOrderMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reconcileMonetixRraOrder>>, TError,ReconcileMonetixRraOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reconcileMonetixRraOrder>>, TError,ReconcileMonetixRraOrderMutationVariables, TContext> => {
+
+const mutationKey = getReconcileMonetixRraOrderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reconcileMonetixRraOrder>>, ReconcileMonetixRraOrderMutationVariables> = (props) => {
+          const {orderId} = props ?? {};
+
+          return  reconcileMonetixRraOrder(orderId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReconcileMonetixRraOrderMutationResult = NonNullable<Awaited<ReturnType<typeof reconcileMonetixRraOrder>>>
+
+    export type ReconcileMonetixRraOrderMutationError = ErrorType<unknown>
+    export type ReconcileMonetixRraOrderMutationVariables = {orderId: string}
+
+    export const useReconcileMonetixRraOrder = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reconcileMonetixRraOrder>>, TError,ReconcileMonetixRraOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reconcileMonetixRraOrder>>,
+        TError,
+        ReconcileMonetixRraOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReconcileMonetixRraOrderMutationOptions(options));
+    }
+
 export const getListMonetixWhatsAppNumberRequestsUrl = () => {
 
 
@@ -20486,5 +24517,941 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getChangeMonetixWhatsAppNumberStatusMutationOptions(options));
+    }
+
+export const getGetMonetixEjohezaOptionsUrl = () => {
+
+
+
+
+  return `/api/monetix/ejoheza/options`
+}
+
+export const getMonetixEjohezaOptions = async ( options?: Parameters<typeof customFetch>[1]): Promise<MonetixEjohezaOptions> => {
+
+  return customFetch<MonetixEjohezaOptions>(getGetMonetixEjohezaOptionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonetixEjohezaOptionsQueryKey = () => {
+    return [
+    `/api/monetix/ejoheza/options`
+    ] as const;
+    }
+
+
+export const getGetMonetixEjohezaOptionsQueryOptions = <TData = Awaited<ReturnType<typeof getMonetixEjohezaOptions>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixEjohezaOptions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonetixEjohezaOptionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonetixEjohezaOptions>>> = ({ signal }) => getMonetixEjohezaOptions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonetixEjohezaOptions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonetixEjohezaOptionsQueryResult = NonNullable<Awaited<ReturnType<typeof getMonetixEjohezaOptions>>>
+export type GetMonetixEjohezaOptionsQueryError = ErrorType<unknown>
+
+
+
+export function useGetMonetixEjohezaOptions<TData = Awaited<ReturnType<typeof getMonetixEjohezaOptions>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixEjohezaOptions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonetixEjohezaOptionsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMonetixAdminEjohezaOptionsUrl = () => {
+
+
+
+
+  return `/api/monetix/admin/ejoheza/options`
+}
+
+export const getMonetixAdminEjohezaOptions = async ( options?: Parameters<typeof customFetch>[1]): Promise<MonetixEjohezaOptions> => {
+
+  return customFetch<MonetixEjohezaOptions>(getGetMonetixAdminEjohezaOptionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonetixAdminEjohezaOptionsQueryKey = () => {
+    return [
+    `/api/monetix/admin/ejoheza/options`
+    ] as const;
+    }
+
+
+export const getGetMonetixAdminEjohezaOptionsQueryOptions = <TData = Awaited<ReturnType<typeof getMonetixAdminEjohezaOptions>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixAdminEjohezaOptions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonetixAdminEjohezaOptionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonetixAdminEjohezaOptions>>> = ({ signal }) => getMonetixAdminEjohezaOptions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonetixAdminEjohezaOptions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonetixAdminEjohezaOptionsQueryResult = NonNullable<Awaited<ReturnType<typeof getMonetixAdminEjohezaOptions>>>
+export type GetMonetixAdminEjohezaOptionsQueryError = ErrorType<unknown>
+
+
+
+export function useGetMonetixAdminEjohezaOptions<TData = Awaited<ReturnType<typeof getMonetixAdminEjohezaOptions>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixAdminEjohezaOptions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonetixAdminEjohezaOptionsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateMonetixEjohezaSettingsUrl = () => {
+
+
+
+
+  return `/api/monetix/admin/ejoheza/settings`
+}
+
+export const updateMonetixEjohezaSettings = async (monetixEjohezaSettingsInput: MonetixEjohezaSettingsInput, options?: Parameters<typeof customFetch>[1]): Promise<MonetixEjohezaOptions> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MonetixEjohezaOptions>(getUpdateMonetixEjohezaSettingsUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(monetixEjohezaSettingsInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateMonetixEjohezaSettingsMutationKey = () => ['updateMonetixEjohezaSettings'] as const;
+
+export const getUpdateMonetixEjohezaSettingsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMonetixEjohezaSettings>>, TError,UpdateMonetixEjohezaSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMonetixEjohezaSettings>>, TError,UpdateMonetixEjohezaSettingsMutationVariables, TContext> => {
+
+const mutationKey = getUpdateMonetixEjohezaSettingsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMonetixEjohezaSettings>>, UpdateMonetixEjohezaSettingsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateMonetixEjohezaSettings(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMonetixEjohezaSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateMonetixEjohezaSettings>>>
+    export type UpdateMonetixEjohezaSettingsMutationBody = BodyType<MonetixEjohezaSettingsInput>
+    export type UpdateMonetixEjohezaSettingsMutationError = ErrorType<unknown>
+    export type UpdateMonetixEjohezaSettingsMutationVariables = {data: BodyType<MonetixEjohezaSettingsInput>}
+
+    export const useUpdateMonetixEjohezaSettings = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMonetixEjohezaSettings>>, TError,UpdateMonetixEjohezaSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateMonetixEjohezaSettings>>,
+        TError,
+        UpdateMonetixEjohezaSettingsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateMonetixEjohezaSettingsMutationOptions(options));
+    }
+
+export const getGetMonetixEjohezaSettingsHistoryUrl = () => {
+
+
+
+
+  return `/api/monetix/admin/ejoheza/settings`
+}
+
+export const getMonetixEjohezaSettingsHistory = async ( options?: Parameters<typeof customFetch>[1]): Promise<MonetixEjohezaSettingsVersion[]> => {
+
+  return customFetch<MonetixEjohezaSettingsVersion[]>(getGetMonetixEjohezaSettingsHistoryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonetixEjohezaSettingsHistoryQueryKey = () => {
+    return [
+    `/api/monetix/admin/ejoheza/settings`
+    ] as const;
+    }
+
+
+export const getGetMonetixEjohezaSettingsHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getMonetixEjohezaSettingsHistory>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixEjohezaSettingsHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonetixEjohezaSettingsHistoryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonetixEjohezaSettingsHistory>>> = ({ signal }) => getMonetixEjohezaSettingsHistory({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonetixEjohezaSettingsHistory>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonetixEjohezaSettingsHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getMonetixEjohezaSettingsHistory>>>
+export type GetMonetixEjohezaSettingsHistoryQueryError = ErrorType<unknown>
+
+
+
+export function useGetMonetixEjohezaSettingsHistory<TData = Awaited<ReturnType<typeof getMonetixEjohezaSettingsHistory>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixEjohezaSettingsHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonetixEjohezaSettingsHistoryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMonetixAdminEjohezaReportUrl = (params?: GetMonetixAdminEjohezaReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/monetix/admin/ejoheza/report?${stringifiedParams}` : `/api/monetix/admin/ejoheza/report`
+}
+
+export const getMonetixAdminEjohezaReport = async (params?: GetMonetixAdminEjohezaReportParams, options?: Parameters<typeof customFetch>[1]): Promise<MonetixEjohezaReport> => {
+
+  return customFetch<MonetixEjohezaReport>(getGetMonetixAdminEjohezaReportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonetixAdminEjohezaReportQueryKey = (params?: GetMonetixAdminEjohezaReportParams,) => {
+    return [
+    `/api/monetix/admin/ejoheza/report`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetMonetixAdminEjohezaReportQueryOptions = <TData = Awaited<ReturnType<typeof getMonetixAdminEjohezaReport>>, TError = ErrorType<unknown>>(params?: GetMonetixAdminEjohezaReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixAdminEjohezaReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonetixAdminEjohezaReportQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonetixAdminEjohezaReport>>> = ({ signal }) => getMonetixAdminEjohezaReport(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonetixAdminEjohezaReport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonetixAdminEjohezaReportQueryResult = NonNullable<Awaited<ReturnType<typeof getMonetixAdminEjohezaReport>>>
+export type GetMonetixAdminEjohezaReportQueryError = ErrorType<unknown>
+
+
+
+export function useGetMonetixAdminEjohezaReport<TData = Awaited<ReturnType<typeof getMonetixAdminEjohezaReport>>, TError = ErrorType<unknown>>(
+ params?: GetMonetixAdminEjohezaReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixAdminEjohezaReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonetixAdminEjohezaReportQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRequestMonetixEjohezaReportCodeUrl = () => {
+
+
+
+
+  return `/api/monetix/ejoheza/report/challenge`
+}
+
+export const requestMonetixEjohezaReportCode = async (monetixEjohezaReportPhoneInput: MonetixEjohezaReportPhoneInput, options?: Parameters<typeof customFetch>[1]): Promise<MonetixEjohezaReportChallenge> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MonetixEjohezaReportChallenge>(getRequestMonetixEjohezaReportCodeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(monetixEjohezaReportPhoneInput)
+  }
+);}
+
+
+
+
+
+export const getRequestMonetixEjohezaReportCodeMutationKey = () => ['requestMonetixEjohezaReportCode'] as const;
+
+export const getRequestMonetixEjohezaReportCodeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestMonetixEjohezaReportCode>>, TError,RequestMonetixEjohezaReportCodeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestMonetixEjohezaReportCode>>, TError,RequestMonetixEjohezaReportCodeMutationVariables, TContext> => {
+
+const mutationKey = getRequestMonetixEjohezaReportCodeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestMonetixEjohezaReportCode>>, RequestMonetixEjohezaReportCodeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestMonetixEjohezaReportCode(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestMonetixEjohezaReportCodeMutationResult = NonNullable<Awaited<ReturnType<typeof requestMonetixEjohezaReportCode>>>
+    export type RequestMonetixEjohezaReportCodeMutationBody = BodyType<MonetixEjohezaReportPhoneInput>
+    export type RequestMonetixEjohezaReportCodeMutationError = ErrorType<unknown>
+    export type RequestMonetixEjohezaReportCodeMutationVariables = {data: BodyType<MonetixEjohezaReportPhoneInput>}
+
+    export const useRequestMonetixEjohezaReportCode = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestMonetixEjohezaReportCode>>, TError,RequestMonetixEjohezaReportCodeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestMonetixEjohezaReportCode>>,
+        TError,
+        RequestMonetixEjohezaReportCodeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestMonetixEjohezaReportCodeMutationOptions(options));
+    }
+
+export const getVerifyMonetixEjohezaReportCodeUrl = () => {
+
+
+
+
+  return `/api/monetix/ejoheza/report/verify`
+}
+
+export const verifyMonetixEjohezaReportCode = async (monetixEjohezaReportCodeInput: MonetixEjohezaReportCodeInput, options?: Parameters<typeof customFetch>[1]): Promise<MonetixEjohezaReport> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MonetixEjohezaReport>(getVerifyMonetixEjohezaReportCodeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(monetixEjohezaReportCodeInput)
+  }
+);}
+
+
+
+
+
+export const getVerifyMonetixEjohezaReportCodeMutationKey = () => ['verifyMonetixEjohezaReportCode'] as const;
+
+export const getVerifyMonetixEjohezaReportCodeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyMonetixEjohezaReportCode>>, TError,VerifyMonetixEjohezaReportCodeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyMonetixEjohezaReportCode>>, TError,VerifyMonetixEjohezaReportCodeMutationVariables, TContext> => {
+
+const mutationKey = getVerifyMonetixEjohezaReportCodeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyMonetixEjohezaReportCode>>, VerifyMonetixEjohezaReportCodeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  verifyMonetixEjohezaReportCode(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyMonetixEjohezaReportCodeMutationResult = NonNullable<Awaited<ReturnType<typeof verifyMonetixEjohezaReportCode>>>
+    export type VerifyMonetixEjohezaReportCodeMutationBody = BodyType<MonetixEjohezaReportCodeInput>
+    export type VerifyMonetixEjohezaReportCodeMutationError = ErrorType<unknown>
+    export type VerifyMonetixEjohezaReportCodeMutationVariables = {data: BodyType<MonetixEjohezaReportCodeInput>}
+
+    export const useVerifyMonetixEjohezaReportCode = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyMonetixEjohezaReportCode>>, TError,VerifyMonetixEjohezaReportCodeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof verifyMonetixEjohezaReportCode>>,
+        TError,
+        VerifyMonetixEjohezaReportCodeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVerifyMonetixEjohezaReportCodeMutationOptions(options));
+    }
+
+export const getGetMonetixEjohezaReportUrl = (params?: GetMonetixEjohezaReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/monetix/ejoheza/report?${stringifiedParams}` : `/api/monetix/ejoheza/report`
+}
+
+export const getMonetixEjohezaReport = async (params?: GetMonetixEjohezaReportParams, options?: Parameters<typeof customFetch>[1]): Promise<MonetixEjohezaReport> => {
+
+  return customFetch<MonetixEjohezaReport>(getGetMonetixEjohezaReportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonetixEjohezaReportQueryKey = (params?: GetMonetixEjohezaReportParams,) => {
+    return [
+    `/api/monetix/ejoheza/report`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetMonetixEjohezaReportQueryOptions = <TData = Awaited<ReturnType<typeof getMonetixEjohezaReport>>, TError = ErrorType<unknown>>(params?: GetMonetixEjohezaReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixEjohezaReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonetixEjohezaReportQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonetixEjohezaReport>>> = ({ signal }) => getMonetixEjohezaReport(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonetixEjohezaReport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonetixEjohezaReportQueryResult = NonNullable<Awaited<ReturnType<typeof getMonetixEjohezaReport>>>
+export type GetMonetixEjohezaReportQueryError = ErrorType<unknown>
+
+
+
+export function useGetMonetixEjohezaReport<TData = Awaited<ReturnType<typeof getMonetixEjohezaReport>>, TError = ErrorType<unknown>>(
+ params?: GetMonetixEjohezaReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixEjohezaReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonetixEjohezaReportQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMonetixUtilityChannelReportUrl = (params: GetMonetixUtilityChannelReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/monetix/admin/utility-channels/report?${stringifiedParams}` : `/api/monetix/admin/utility-channels/report`
+}
+
+export const getMonetixUtilityChannelReport = async (params: GetMonetixUtilityChannelReportParams, options?: Parameters<typeof customFetch>[1]): Promise<MonetixUtilityChannelReport> => {
+
+  return customFetch<MonetixUtilityChannelReport>(getGetMonetixUtilityChannelReportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonetixUtilityChannelReportQueryKey = (params?: GetMonetixUtilityChannelReportParams,) => {
+    return [
+    `/api/monetix/admin/utility-channels/report`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetMonetixUtilityChannelReportQueryOptions = <TData = Awaited<ReturnType<typeof getMonetixUtilityChannelReport>>, TError = ErrorType<void>>(params: GetMonetixUtilityChannelReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixUtilityChannelReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonetixUtilityChannelReportQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonetixUtilityChannelReport>>> = ({ signal }) => getMonetixUtilityChannelReport(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonetixUtilityChannelReport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonetixUtilityChannelReportQueryResult = NonNullable<Awaited<ReturnType<typeof getMonetixUtilityChannelReport>>>
+export type GetMonetixUtilityChannelReportQueryError = ErrorType<void>
+
+
+
+export function useGetMonetixUtilityChannelReport<TData = Awaited<ReturnType<typeof getMonetixUtilityChannelReport>>, TError = ErrorType<void>>(
+ params: GetMonetixUtilityChannelReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonetixUtilityChannelReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonetixUtilityChannelReportQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getHandleMonetixMotariUssdUrl = (params: HandleMonetixMotariUssdParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/motopay/ussd/handler?${stringifiedParams}` : `/api/motopay/ussd/handler`
+}
+
+export const handleMonetixMotariUssd = async (params: HandleMonetixMotariUssdParams, options?: Parameters<typeof customFetch>[1]): Promise<MonetixMotariUssdResponse> => {
+
+  return customFetch<MonetixMotariUssdResponse>(getHandleMonetixMotariUssdUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getHandleMonetixMotariUssdQueryKey = (params?: HandleMonetixMotariUssdParams,) => {
+    return [
+    `/api/motopay/ussd/handler`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getHandleMonetixMotariUssdQueryOptions = <TData = Awaited<ReturnType<typeof handleMonetixMotariUssd>>, TError = ErrorType<void>>(params: HandleMonetixMotariUssdParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof handleMonetixMotariUssd>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getHandleMonetixMotariUssdQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof handleMonetixMotariUssd>>> = ({ signal }) => handleMonetixMotariUssd(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof handleMonetixMotariUssd>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type HandleMonetixMotariUssdQueryResult = NonNullable<Awaited<ReturnType<typeof handleMonetixMotariUssd>>>
+export type HandleMonetixMotariUssdQueryError = ErrorType<void>
+
+
+
+export function useHandleMonetixMotariUssd<TData = Awaited<ReturnType<typeof handleMonetixMotariUssd>>, TError = ErrorType<void>>(
+ params: HandleMonetixMotariUssdParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof handleMonetixMotariUssd>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getHandleMonetixMotariUssdQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getHandleMonetixMotariUssdSessionUrl = () => {
+
+
+
+
+  return `/api/ussd/sessions`
+}
+
+export const handleMonetixMotariUssdSession = async (monetixMotariUssdInput: MonetixMotariUssdInput, options?: Parameters<typeof customFetch>[1]): Promise<MonetixMotariUssdResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MonetixMotariUssdResponse>(getHandleMonetixMotariUssdSessionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(monetixMotariUssdInput)
+  }
+);}
+
+
+
+
+
+export const getHandleMonetixMotariUssdSessionMutationKey = () => ['handleMonetixMotariUssdSession'] as const;
+
+export const getHandleMonetixMotariUssdSessionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof handleMonetixMotariUssdSession>>, TError,HandleMonetixMotariUssdSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof handleMonetixMotariUssdSession>>, TError,HandleMonetixMotariUssdSessionMutationVariables, TContext> => {
+
+const mutationKey = getHandleMonetixMotariUssdSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof handleMonetixMotariUssdSession>>, HandleMonetixMotariUssdSessionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  handleMonetixMotariUssdSession(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type HandleMonetixMotariUssdSessionMutationResult = NonNullable<Awaited<ReturnType<typeof handleMonetixMotariUssdSession>>>
+    export type HandleMonetixMotariUssdSessionMutationBody = BodyType<MonetixMotariUssdInput>
+    export type HandleMonetixMotariUssdSessionMutationError = ErrorType<void>
+    export type HandleMonetixMotariUssdSessionMutationVariables = {data: BodyType<MonetixMotariUssdInput>}
+
+    export const useHandleMonetixMotariUssdSession = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof handleMonetixMotariUssdSession>>, TError,HandleMonetixMotariUssdSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof handleMonetixMotariUssdSession>>,
+        TError,
+        HandleMonetixMotariUssdSessionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getHandleMonetixMotariUssdSessionMutationOptions(options));
+    }
+
+export const getUpdateMonetixUtilityChannelSupportUrl = (ticketId: string,) => {
+
+
+
+
+  return `/api/monetix/admin/utility-channels/support/${ticketId}`
+}
+
+export const updateMonetixUtilityChannelSupport = async (ticketId: string,
+    monetixUtilityChannelSupportUpdateInput: MonetixUtilityChannelSupportUpdateInput, options?: Parameters<typeof customFetch>[1]): Promise<MonetixUtilityChannelSupportUpdateResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MonetixUtilityChannelSupportUpdateResponse>(getUpdateMonetixUtilityChannelSupportUrl(ticketId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(monetixUtilityChannelSupportUpdateInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateMonetixUtilityChannelSupportMutationKey = () => ['updateMonetixUtilityChannelSupport'] as const;
+
+export const getUpdateMonetixUtilityChannelSupportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMonetixUtilityChannelSupport>>, TError,UpdateMonetixUtilityChannelSupportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMonetixUtilityChannelSupport>>, TError,UpdateMonetixUtilityChannelSupportMutationVariables, TContext> => {
+
+const mutationKey = getUpdateMonetixUtilityChannelSupportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMonetixUtilityChannelSupport>>, UpdateMonetixUtilityChannelSupportMutationVariables> = (props) => {
+          const {ticketId,data} = props ?? {};
+
+          return  updateMonetixUtilityChannelSupport(ticketId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMonetixUtilityChannelSupportMutationResult = NonNullable<Awaited<ReturnType<typeof updateMonetixUtilityChannelSupport>>>
+    export type UpdateMonetixUtilityChannelSupportMutationBody = BodyType<MonetixUtilityChannelSupportUpdateInput>
+    export type UpdateMonetixUtilityChannelSupportMutationError = ErrorType<void>
+    export type UpdateMonetixUtilityChannelSupportMutationVariables = {ticketId: string;data: BodyType<MonetixUtilityChannelSupportUpdateInput>}
+
+    export const useUpdateMonetixUtilityChannelSupport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMonetixUtilityChannelSupport>>, TError,UpdateMonetixUtilityChannelSupportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateMonetixUtilityChannelSupport>>,
+        TError,
+        UpdateMonetixUtilityChannelSupportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateMonetixUtilityChannelSupportMutationOptions(options));
     }
 

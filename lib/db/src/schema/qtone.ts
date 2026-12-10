@@ -14,8 +14,16 @@ import {
 import { z } from "zod/v4";
 
 export type QtoneSocialLinkRecord = {
-  platform: "youtube" | "tiktok" | "instagram" | "facebook" | "x" | "snapchat" | "website" | "other";
+  platform: "youtube" | "tiktok" | "instagram" | "facebook" | "x" | "snapchat" | "website" | "other" | "vimeo" | "dailymotion" | "spotify" | "apple_music" | "youtube_music" | "amazon_music" | "deezer" | "soundcloud" | "tidal" | "pandora" | "audiomack";
   url: string;
+  /** Server-managed review data. Never accepted from public profile input. */
+  directoryReview?: {
+    status: "pending" | "approved" | "rejected" | "revoked";
+    evidence?: string;
+    note?: string;
+    approvedUrl?: string;
+    reviewedAt?: string;
+  };
 };
 
 export type QtoneCreatorProfileDraft = {
@@ -27,6 +35,12 @@ export type QtoneCreatorProfileDraft = {
   avatarUrl: string | null;
   socialLinks: QtoneSocialLinkRecord[];
 };
+
+export const qtoneOriginalReleasesTable = pgTable("qtone_original_releases", {
+  contentId: uuid("content_id").primaryKey().references(() => qtoneContentTable.id, { onDelete: "cascade" }),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const qtoneUsersTable = pgTable("qtone_users", {
   clerkUserId: text("clerk_user_id").primaryKey(),

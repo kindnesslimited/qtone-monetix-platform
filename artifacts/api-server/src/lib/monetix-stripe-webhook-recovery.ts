@@ -7,13 +7,14 @@ const requiredEvents: Stripe.WebhookEndpointCreateParams.EnabledEvent[] = [
 ];
 type SavedEndpoint = { stripeAccountId: string; endpointId: string };
 type Endpoints = Pick<Stripe['webhookEndpoints'], 'retrieve' | 'create' | 'update'>;
+type AuthorizedLegacyEndpoint = { endpointId: string; url: string };
 
 /** Repair a missing endpoint or a copied development mapping on the approved
  * account. Never change or reactivate a disabled endpoint.
  */
 export async function recoverMonetixWebhook(
   endpoints: Endpoints, saved: SavedEndpoint | undefined, accountId: string, url: string,
-  workspaceId?: string,
+  workspaceId?: string, authorizedLegacyEndpoint?: AuthorizedLegacyEndpoint,
 ): Promise<{ endpointId: string; secret: string } | null> {
   let copiedDevelopmentEndpoint = false;
   if (saved) {
@@ -28,10 +29,15 @@ export async function recoverMonetixWebhook(
       if (endpoint.url !== url) {
         const previous = new URL(endpoint.url), target = new URL(url);
         // A historical publish copied a dev endpoint ID into the production
-        // row. Require this exact workspace and product, not any replit.dev URL.
-        copiedDevelopmentEndpoint = Boolean(workspaceId && /^[a-zA-Z0-9-]+$/.test(workspaceId)
-          && previous.protocol === 'https:' && previous.hostname.startsWith(`${workspaceId}-`)
-          && previous.hostname.endsWith('.replit.dev') && !previous.search && !previous.hash
+        // row. Allow either a same-workspace match or this exact, user-approved
+        // legacy endpoint; never migrate an arbitrary replit.dev webhook.
+        const sameWorkspace = Boolean(workspaceId && /^[a-zA-Z0-9-]+$/.test(workspaceId)
+          && previous.hostname.startsWith(`${workspaceId}-`));
+        const exactApprovedLegacy = authorizedLegacyEndpoint?.endpointId === endpoint.id
+          && authorizedLegacyEndpoint.url === endpoint.url;
+        copiedDevelopmentEndpoint = Boolean((sameWorkspace || exactApprovedLegacy)
+          && previous.protocol === 'https:' && previous.hostname.endsWith('.replit.dev')
+          && !previous.search && !previous.hash
           && target.origin === 'https://monetix.it' && target.pathname === '/api/monetix/card/webhook'
           && previous.pathname === target.pathname && endpoint.metadata?.product === 'monetix_card_access');
         if (!copiedDevelopmentEndpoint) throw new Error('Saved Monetix webhook points to a different address.');

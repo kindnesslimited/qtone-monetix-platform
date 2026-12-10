@@ -12,5 +12,18 @@ export interface QtoneUtilityTransferStatus {
   id: string | null;
   /** @nullable */
   transactionId: string | null;
+  /** @nullable */
+  providerReference: string | null;
   state: QtoneUtilityTransferStatusState;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  amount: number | null;
+  /** @nullable */
+  beneficiary: string | null;
+  /** @nullable */
+  recordedAt: Date | null;
+  /** @nullable */
+  confirmedAt: Date | null;
 }

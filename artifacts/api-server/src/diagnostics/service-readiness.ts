@@ -51,7 +51,7 @@ if (!process.argv.includes("--stripe-only")) {
   });
   const phone = process.argv.find(value => value.startsWith("--phone="))?.split("=")[1];
   if (phone && /^2507\d{8}$/.test(phone)) {
-    await check("mopay_account", async () => {
+    await check("mobile_money_account", async () => {
       const account = await getPlayPawaAccountBasicInfo(phone);
       return { numberMatched: account.phoneNumber === phone, nameAvailable: Boolean(account.registeredName) };
     });

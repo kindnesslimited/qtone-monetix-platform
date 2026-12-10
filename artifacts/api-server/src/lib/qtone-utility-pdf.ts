@@ -1,4 +1,16 @@
 export type QtoneUtilityPdfData = {
+  brand?: "QTONE" | "MONETIX" | "BEPAY POCHI APP";
+  language?: "en" | "rw";
+  cashback?: {
+    amount: number;
+    state: "pending" | "paid" | "review";
+    mobileMoneyTransactionId?: string | null;
+    recipientWalletConfirmed?: boolean;
+    providerDisbursementConfirmed?: boolean;
+    providerReference?: string | null;
+    rewardDestination?: "cashback" | "ejoheza";
+    destinationPhone?: string | null;
+  } | null;
   ebmInvoice?: import("./qtone-electricity-invoice").EfasheEbmInvoice | null;
   orderId: string;
   date: string;
@@ -6,14 +18,22 @@ export type QtoneUtilityPdfData = {
   productName: string;
   maskedServiceAccount: string;
   maskedPaymentPhone: string;
+  paymentMethod?: "Bank card" | "PayPal" | "Mobile Money";
   value: number;
   totalPaid: number;
+  paymentStartedAt?: string | null;
+  paymentConfirmedAt?: string | null;
+  deliveryCompletedAt?: string | null;
+  durationSeconds?: number | null;
+  providerFeeAmount?: number | null;
+  providerNetAmount?: number | null;
   paypalAmountMinor?: number;
   serviceCharge: number;
   paymentReference: string;
   accountName: string | null;
   voucher: string | null;
   receiptNumber: string | null;
+  businessReceiptNumber?: string | null;
   units: string | null;
   unitsWorth: number | null;
 };
@@ -45,14 +65,21 @@ function wrap(value: string, width = 72): string[] {
 
 /** Build a small A4 receipt using the PDF standard Helvetica font (ASCII-safe). */
 export function makeQtoneUtilityPdf(data: QtoneUtilityPdfData): Buffer {
+  const brand = data.brand ?? "QTONE";
+  const language = data.language ?? "en";
+  const rw = language === "rw";
+  const label = (english: string, kinyarwanda: string) => rw ? kinyarwanda : english;
   const pageStreams: string[][] = [];
   let stream: string[] = [];
   let y = 695;
   const newPage = () => {
     stream = [
-    "q 0.17 0.03 0.09 rg 0 742 595 100 re f Q",
-    "BT /F1 26 Tf 48 790 Td 1 1 1 rg (QTONE) Tj ET",
-    "BT /F1 11 Tf 48 770 Td 1 1 1 rg (RWANDA UTILITY PAYMENT RECEIPT) Tj ET",
+    brand !== "QTONE" ? "q 0.03 0.22 0.15 rg 0 742 595 100 re f Q" : "q 0.17 0.03 0.09 rg 0 742 595 100 re f Q",
+    `BT /F1 26 Tf 48 790 Td 1 1 1 rg (${brand}) Tj ET`,
+    `BT /F1 11 Tf 48 770 Td 1 1 1 rg (${rw ? "IKIMENYETSO CY'UBWISHYU BW'IBIKORWA BYO MU RWANDA" : "RWANDA UTILITY PAYMENT RECEIPT"}) Tj ET`,
+    ...(brand === "BEPAY POCHI APP"
+      ? ["BT /F1 10 Tf 48 752 Td 1 1 1 rg (PARTNERSHIP WITH EJOHEZA) Tj ET"]
+      : []),
     "0.68 0.53 0.25 RG 48 724 m 547 724 l S",
     ];
     pageStreams.push(stream);
@@ -68,40 +95,109 @@ export function makeQtoneUtilityPdf(data: QtoneUtilityPdfData): Buffer {
     }
     if (emphasized) stream.push("0.12 0.12 0.12 rg");
   };
-  add("Payment status", "PAID — SERVICE DELIVERED", true);
-  add("Service", data.serviceName, true);
-  add("Product", data.productName);
-  add("Purchased", data.date);
-  add("Service account", data.maskedServiceAccount);
-  if (data.accountName) add("Recipient name", data.accountName);
-  add(data.paypalAmountMinor !== undefined ? "Contact phone" : "Paid from",
-    data.paypalAmountMinor !== undefined ? data.maskedPaymentPhone : `Mobile Money ${data.maskedPaymentPhone}`);
-  add("Service value", `${data.value.toLocaleString("en-US")} RWF`);
-  if (data.serviceCharge > 0) add("Service charge", `${data.serviceCharge.toLocaleString("en-US")} RWF`);
+  add(label("Payment status", "Imiterere y'ubwishyu"), label("PAID - SERVICE DELIVERED", "YISHYUWE - SERIVISI YATANZWE"), true);
+  if (data.businessReceiptNumber) add(label("Receipt number", "Nomero y'inyemezabwishyu"), data.businessReceiptNumber, true);
+  add(label("Service", "Serivisi"), data.serviceName, true);
+  add(label("Product", "Igicuruzwa"), data.productName);
+  add(label("Purchased", "Byaguzwe ku"), data.date);
+  add(label("Service account", "Konti ya serivisi"), data.maskedServiceAccount);
+  if (data.accountName) add(label("Recipient name", "Amazina y'uwakiriye"), data.accountName);
+  const paymentMethod = data.paymentMethod ?? (data.paypalAmountMinor !== undefined ? "PayPal" : "Mobile Money");
+  const localizedPaymentMethod = rw
+    ? paymentMethod === "Bank card" ? "Ikarita ya banki"
+        : paymentMethod === "PayPal" ? "PayPal" : "Mobile Money"
+    : paymentMethod;
+  add(label("Payment method", "Uburyo bwo kwishyura"), localizedPaymentMethod);
+  if (data.maskedPaymentPhone && data.paymentMethod !== "Bank card") {
+    add(data.paypalAmountMinor !== undefined ? label("Contact phone", "Telefoni yo kuvugana") : label("Paid from", "Yishyuwe na"),
+      data.paypalAmountMinor !== undefined ? data.maskedPaymentPhone : `Mobile Money ${data.maskedPaymentPhone}`);
+  }
+  add(label("Service value", "Agaciro ka serivisi"), `${data.value.toLocaleString("en-US")} RWF`);
+  if (data.serviceCharge > 0) add(label("Service charge", "Amafaranga ya serivisi"), `${data.serviceCharge.toLocaleString("en-US")} RWF`);
   if (data.paypalAmountMinor !== undefined) {
-    add("Local service total", `${data.totalPaid.toLocaleString("en-US")} RWF`);
-    add("Paid with PayPal", `USD ${(data.paypalAmountMinor / 100).toFixed(2)}`, true);
-  } else add("Total paid", `${data.totalPaid.toLocaleString("en-US")} RWF`, true);
-  add("Payment reference", data.paymentReference);
-  if (data.receiptNumber) add("Supplier receipt", data.receiptNumber);
+    add(label("Local service total", "Igiteranyo cya serivisi"), `${data.totalPaid.toLocaleString("en-US")} RWF`);
+    add(label("Paid with PayPal", "Yishyuwe na PayPal"), `USD ${(data.paypalAmountMinor / 100).toFixed(2)}`, true);
+  } else add(label("Total paid", "Amafaranga yose yishyuwe"), `${data.totalPaid.toLocaleString("en-US")} RWF`, true);
+  if (data.providerFeeAmount !== null && data.providerFeeAmount !== undefined) {
+    add(label("Payment processing fee", "Ikiguzi cyo gutunganya ubwishyu"), `${data.providerFeeAmount.toLocaleString("en-US")} RWF`);
+  }
+  if (data.providerNetAmount !== null && data.providerNetAmount !== undefined) {
+    add(label("Net credit after fees", "Amafaranga yageze kuri konti nyuma y'ibiguzi"), `${data.providerNetAmount.toLocaleString("en-US")} RWF`, true);
+  }
+  if (data.paymentStartedAt) add(label("Payment started", "Kwishyura byatangiye"), data.paymentStartedAt);
+  if (data.paymentConfirmedAt) add(label("Payment confirmed", "Ubwishyu bwemejwe"), data.paymentConfirmedAt);
+  if (data.deliveryCompletedAt) add(label("Service completed", "Serivisi yarangiye"), data.deliveryCompletedAt);
+  if (data.durationSeconds !== null && data.durationSeconds !== undefined) {
+    const minutes = Math.floor(data.durationSeconds / 60);
+    const seconds = data.durationSeconds % 60;
+    add(label("Payment-to-delivery time", "Igihe kuva wishyuye kugeza serivisi itanzwe"), rw
+      ? `${minutes} min ${seconds} sec` : `${minutes} min ${seconds} sec`);
+  }
+  add(label("Payment reference", "Nomero y'ubwishyu"), data.paymentReference);
+  if (data.cashback) {
+    const isMonetix = data.brand === "MONETIX" || data.brand === "BEPAY POCHI APP";
+    const verifiedId = data.cashback.state === "paid" &&
+      data.cashback.recipientWalletConfirmed === true
+      ? data.cashback.mobileMoneyTransactionId?.trim() : null;
+    const providerReference = data.cashback.providerDisbursementConfirmed === true
+      ? data.cashback.providerReference?.trim() : null;
+    const savings = data.cashback.rewardDestination === "ejoheza";
+    const status = verifiedId
+      ? savings
+        ? label("received for savings collection", "yakiriwe yo kwizigamira")
+        : label("wallet receipt verified", "byemejwe ko yageze kuri Mobile Money")
+      : providerReference
+      ? label("provider-confirmed disbursement; wallet receipt not independently verified",
+        "utanga serivisi yemeje kohereza; ntibyemejwe ukwabyo ko yageze kuri konti")
+      : isMonetix && data.cashback.state === "review"
+      ? label("under review; provider has not confirmed the transfer",
+        "biracyagenzurwa; utanga serivisi ntiyemeje kohereza")
+      : savings
+      ? verifiedId ? label("received for savings collection", "yakiriwe yo kwizigamira")
+        : label("being sent for savings collection", "arimo koherezwa yo kwizigamira")
+      : verifiedId
+      ? label("sent to Mobile Money", "yoherejwe kuri Mobile Money")
+      : label("being sent to Mobile Money", "birimo koherezwa kuri Mobile Money");
+    add(savings ? label("Ejoheza savings", "Ayo kwizigamira muri EjoHeza") : label("Cashback", "Ayasubijwe"), `${data.cashback.amount.toLocaleString("en-US")} RWF - ${status}`);
+    if (data.cashback.destinationPhone) {
+      add(savings ? label("Savings destination", "Nomero yo kwizigamiraho") : label("Cashback transfer destination", "Nomero yo koherezaho cashback"),
+        `Mobile Money ${data.cashback.destinationPhone}`);
+    }
+    if (providerReference) add(
+      savings
+        ? label("Provider savings-transfer reference", "Kode y'iyohereza ry'ayo kwizigamira yatanzwe na API")
+        : label("Provider cashback-transfer reference", "Kode y'iyohereza rya cashback yatanzwe na API"),
+      providerReference,
+    );
+    if (verifiedId) add(
+      savings
+        ? label("Savings Mobile Money transaction reference", "Kode y'ikorwa ryo kwizigamira muri Mobile Money")
+        : label("Cashback Mobile Money transaction reference", "Kode y'ikorwa rya cashback muri Mobile Money"),
+      verifiedId,
+    );
+    if (savings) add(label("Note", "Icyitonderwa"), label("Collected funds are not confirmed official Ejoheza account credits.", "Ayo yegeranyijwe si icyemezo ko yageze kuri konti ya EjoHeza."));
+  }
   if (data.ebmInvoice) {
     const fiscal = data.ebmInvoice;
-    if (fiscal.invoiceNumber) add("eFashe EBM invoice", fiscal.invoiceNumber, true);
-    if (fiscal.tin) add("Supplier TIN", fiscal.tin);
-    if (fiscal.issuedAt) add("EBM issued", fiscal.issuedAt);
+    if (fiscal.invoiceNumber) add(label("eFashe EBM invoice", "Inyemezabwishyu ya EBM ya eFashe"), fiscal.invoiceNumber, true);
+    if (fiscal.tin) add(label("Supplier TIN", "TIN y'utanga serivisi"), fiscal.tin);
+    if (fiscal.issuedAt) add(label("EBM issued", "EBM yatanzwe ku"), fiscal.issuedAt);
     if (fiscal.sdcId) add("SDC ID", fiscal.sdcId);
     if (fiscal.mrc) add("MRC", fiscal.mrc);
     if (fiscal.signature) add("EBM signature", fiscal.signature);
     if (fiscal.verificationUrl) add("EBM verification", fiscal.verificationUrl);
-    add("Fiscal note", "These are supplier-returned EBM details. This QTONE receipt does not issue a new tax invoice.");
+    add(label("Fiscal note", "Icyitonderwa cy'umusoro"), rw
+      ? `Aya makuru ya EBM yatanzwe n'utanga serivisi. Iyi nyemezabwishyu ya ${brand} si inyemezabuguzi nshya y'umusoro.`
+      : `These are supplier-returned EBM details. This ${brand} receipt does not issue a new tax invoice.`);
   }
-  if (data.units) add("Units", data.units);
-  if (data.unitsWorth !== null) add("Units value", `${data.unitsWorth.toLocaleString("en-US")} RWF`);
-  if (data.voucher) add("Complete service token", data.voucher);
-  add("QTONE support order", data.orderId);
+  if (data.receiptNumber) add(label("Supplier receipt", "Nomero y'inyemezabwishyu y'utanga serivisi"), data.receiptNumber);
+  if (data.units) add(label("Units", "Ingano"), data.units);
+  if (data.unitsWorth !== null) add(label("Units value", "Agaciro k'ingano"), `${data.unitsWorth.toLocaleString("en-US")} RWF`);
+  if (data.voucher) add(label("Complete service token", "Kode yuzuye ya serivisi"), data.voucher);
+  add(label(`${brand} support order`, "Nomero yo gusabiraho ubufasha"), data.orderId);
   stream.push(
     "0.68 0.53 0.25 RG 48 40 m 547 40 l S",
-    "BT /F1 9 Tf 50 25 Td (Keep this receipt as proof of your confirmed QTONE utility purchase.) Tj ET",
+    `BT /F1 9 Tf 50 25 Td (${rw ? `Bika iyi nyemezabwishyu nk'ikimenyetso cy'ubwishyu bwawe bwa ${brand} bwemejwe.` : `Keep this receipt as proof of your confirmed ${brand} utility purchase.`}) Tj ET`,
   );
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
@@ -115,7 +211,7 @@ export function makeQtoneUtilityPdf(data: QtoneUtilityPdfData): Buffer {
     objects.push(`<< /Length ${Buffer.byteLength(contents, "ascii")} >>\nstream\n${contents}endstream`);
   }
   const infoObject = objects.length + 1;
-  objects.push("<< /Title (QTONE Utility Receipt) /Producer (QTONE) >>");
+  objects.push(`<< /Title (${brand} Utility Receipt) /Producer (${brand}) >>`);
   let pdf = "%PDF-1.4\n";
   const offsets = [0];
   objects.forEach((object, index) => {

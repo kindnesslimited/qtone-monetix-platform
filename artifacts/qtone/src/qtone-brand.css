@@ -406,11 +406,29 @@ html[data-platform="monetix"] .site-header :is(.header-cta,.preview-time,.previe
 html[data-platform="monetix"] .site-header .header-cta {
   min-height:40px;
 }
-html[data-platform="monetix"] #root :not(svg):not(svg *) {
+/* Keep our own app panels dark so the white foreground used by the brand
+   remains readable, including panels added by feature-specific stylesheets. */
+html[data-platform="monetix"] #root :is(
+  [class*="card"],[class*="panel"],[class*="notice"],[class*="banner"],[class*="block"],
+  [class*="summary"],[class*="receipt"],[class*="tile"],[class*="filter"],[class*="toolbar"],
+  [class*="form"],[class*="option"],[class*="workspace"],[class*="table"],
+  [class*="warning"],[class*="confirmation"],[class*="row"],[class*="account"],
+  .admin-communication-stats article,.admin-communications-compose,.qt-radio-secret-value
+) {
+  background-color:var(--monetix-surface) !important;
   color:#fff !important;
+  border-color:var(--monetix-line) !important;
 }
-html[data-platform="qtone"] #root :not(svg):not(svg *) {
+html[data-platform="qtone"] #root :is(
+  [class*="card"],[class*="panel"],[class*="notice"],[class*="banner"],[class*="block"],
+  [class*="summary"],[class*="receipt"],[class*="tile"],[class*="filter"],[class*="toolbar"],
+  [class*="form"],[class*="option"],[class*="workspace"],[class*="table"],
+  [class*="warning"],[class*="confirmation"],[class*="row"],[class*="account"],
+  .admin-communication-stats article,.admin-communications-compose,.qt-radio-secret-value
+) {
+  background-color:var(--qt-choc-raise) !important;
   color:#fff !important;
+  border-color:var(--qt-choc-line) !important;
 }
 html[data-platform="qtone"] :is(.creator-avatar,.profile-avatar,.summary-avatar,.lock-icon,.setup-icon,.managed-type) {
   background:var(--qt-choc-deep) !important;
@@ -475,7 +493,7 @@ html[data-platform="monetix"] .social-join-mark {
     align-items:center; flex-wrap:nowrap;
   }
   .site-header .mobile-menu { display:inline-grid !important; grid-area:menu; flex:none; }
-  .site-header .brand { grid-area:brand; }
+  .site-header .brand-stack { grid-area:brand; }
   .site-header .header-actions { grid-area:actions; min-width:0; }
   .site-header .main-nav {
     position:absolute; z-index:90; top:calc(100% + 3px); left:0;
@@ -596,4 +614,31 @@ html[data-platform="monetix"] .qtone-fullchannel__close :is(span,svg) { color:#f
   .creator-feed-section .content-grid { grid-template-columns:minmax(0,1fr); gap:14px; }
   .creator-feed-section .work-visual { aspect-ratio:4 / 3; }
   .creator-more-details__body { gap:10px; }
+}
+.creator-channel-join { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:5px 0 9px; }
+.creator-channel-join__button {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:34px;
+  padding:7px 12px; border:1px solid var(--qt-choc-line,#987d70); border-radius:999px;
+  background:var(--qt-choc-deep,#2e180f); color:#fff; font:inherit; font-size:13px; font-weight:600; line-height:1.1; cursor:pointer;
+}
+.creator-channel-join__button:disabled { opacity:.65; cursor:wait; }
+.creator-channel-join [role="alert"] { color:#ffcfbd; font-size:12px; }
+.discover-inline-intro,.creator-channel-intro {
+  display:flex; align-items:center; gap:12px; min-height:70px; margin:5px 0 12px;
+  padding:9px 12px; border:1px solid var(--qt-choc-line,#987d70); border-radius:14px;
+  background:var(--qt-choc-raise,#4b2c20); color:#fff;
+}
+.discover-inline-intro img,.creator-channel-intro img,.discover-inline-intro>span,.creator-channel-intro>span {
+  display:grid; place-items:center; width:52px; height:52px; flex:0 0 52px; border-radius:50%;
+  object-fit:cover; background:var(--qt-choc-deep,#2e180f); color:#fff; font-weight:700;
+}
+.discover-inline-intro strong,.creator-channel-intro strong { font-size:14px; }
+html[data-platform="monetix"] .creator-channel-join__button {
+  border-color:var(--monetix-line,#4c7565); background:var(--monetix-green,#0b4c3a); color:#fff;
+}
+html[data-platform="monetix"] :is(.discover-inline-intro,.creator-channel-intro) {
+  border-color:var(--monetix-line,#4c7565); background:var(--monetix-surface,#123c30); color:#fff;
+}
+html[data-platform="monetix"] :is(.discover-inline-intro img,.creator-channel-intro img,.discover-inline-intro>span,.creator-channel-intro>span) {
+  background:var(--monetix-deep-green,#082b22); color:#fff;
 }

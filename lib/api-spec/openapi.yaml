@@ -17,6 +17,377 @@ tags:
   - name: monetix
     description: Monetix-only creator services and administration
 paths:
+  /monetix/cashback/options:
+    get:
+      operationId: getMonetixCashbackOptions
+      tags: [monetix]
+      responses:
+        "200":
+          description: Current Mobile Money reward rates in basis points
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixCashbackPolicy" }
+  /monetix/admin/cashback/settings:
+    get:
+      operationId: getMonetixCashbackSettings
+      tags: [monetix]
+      responses:
+        "200":
+          description: Authorised settings and approval history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixCashbackSettings" }
+  /monetix/admin/cashback/proposals:
+    post:
+      operationId: proposeMonetixCashbackRates
+      tags: [monetix]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MonetixCashbackRateInput" }
+      responses:
+        "200":
+          description: Approval code emailed to the verified administrator
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixCashbackApprovalChallenge" }
+  /monetix/admin/cashback/confirm:
+    post:
+      operationId: confirmMonetixCashbackRates
+      tags: [monetix]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MonetixCashbackApprovalInput" }
+      responses:
+        "200":
+          description: Approved policy for new purchases only
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixCashbackPolicy" }
+  /monetix/admin/utility-chat-copy:
+    get:
+      operationId: getMonetixUtilityChatCopy
+      tags: [monetix]
+      responses:
+        "200":
+          description: Current editable customer chat messages
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixUtilityChatCopy" }
+    put:
+      operationId: updateMonetixUtilityChatCopy
+      tags: [monetix]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MonetixUtilityChatCopyUpdate" }
+      responses:
+        "200":
+          description: Saved customer messages
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixUtilityChatCopy" }
+  /monetix/admin/cashback/report:
+    get:
+      operationId: getMonetixCashbackReport
+      tags: [monetix]
+      parameters:
+        - { name: offset, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: utility, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [all, alerts, paid, pending, failed] } }
+        - { name: from, in: query, schema: { type: string } }
+        - { name: to, in: query, schema: { type: string } }
+        - { name: payerPhone, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Paginated reconciliation with whole-filter totals
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixCashbackReport" }
+  /monetix/admin/cashback/orders/{orderId}:
+    get:
+      operationId: getMonetixCashbackDetail
+      tags: [monetix]
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Original frozen split and complete observation history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixCashbackDetail" }
+  /monetix/admin/cashback/orders/{orderId}/reconcile:
+    post:
+      operationId: reconcileMonetixCashbackOrder
+      tags: [monetix]
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Read-only provider status check; never initiates another debit or credit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixCashbackDetail" }
+  /monetix/admin/cashback/export:
+    get:
+      operationId: exportMonetixCashbackReport
+      tags: [monetix]
+      parameters:
+        - { name: utility, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string } }
+        - { name: to, in: query, schema: { type: string } }
+        - { name: payerPhone, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Complete filtered reconciliation CSV
+          content:
+            text/csv:
+              schema: { type: string }
+  /qtone/me/ayrshare:
+    get:
+      operationId: getQtoneAyrshare
+      tags: [qtone]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        "200":
+          description: Creator-isolated Ayrshare connection status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AyrshareCreatorStatus" }
+        "401": { description: Sign-in required }
+        "403": { description: Active creator required }
+        "503": { description: Ayrshare unavailable }
+  /qtone/me/ayrshare/connect:
+    post:
+      operationId: connectQtoneAyrshare
+      tags: [qtone]
+      responses:
+        "200":
+          description: Private short-lived social linking URL
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AyrshareLinkSession" }
+        "401": { description: Sign-in required }
+        "409": { description: Profile provisioning requires reconciliation }
+        "503": { description: Ayrshare unavailable }
+  /qtone/me/ayrshare/publish:
+    post:
+      operationId: publishQtoneAyrshare
+      tags: [qtone]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AyrsharePublicationInput" }
+      responses:
+        "200":
+          description: Durable publishing result; pending is not confirmation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AyrsharePublicationResult" }
+        "400": { description: Invalid post or platform }
+        "401": { description: Sign-in required }
+        "404": { description: Published original post not found }
+        "409": { description: Account not connected }
+        "503": { description: Ayrshare unavailable }
+  /qtone/me/ayrshare/metrics:
+    post:
+      operationId: refreshQtoneAyrshareMetrics
+      tags: [qtone]
+      responses:
+        "200":
+          description: Latest provider-side social metrics for the signed-in creator
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AyrshareMetricsRefreshResult" }
+        "401": { description: Sign-in required }
+        "403": { description: Active creator required }
+        "503": { description: Ayrshare unavailable }
+  /qtone/me/ayrshare/publications/{publicationId}:
+    delete:
+      operationId: cancelQtoneAyrsharePublication
+      tags: [qtone]
+      parameters:
+        - { name: publicationId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scheduled post cancelled }
+        "401": { description: Sign-in required }
+        "403": { description: Active creator required }
+        "404": { description: Scheduled post not found }
+        "409": { description: Post is no longer scheduled }
+        "503": { description: Ayrshare unavailable }
+  /qtone/admin/ayrshare:
+    get:
+      operationId: getQtoneAdminAyrshareReport
+      tags: [qtone]
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: search, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        "200":
+          description: Market-scoped social publishing and metrics report
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AyrshareAdminReport" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator required }
+  /qtone/admin/ayrshare/metrics:
+    post:
+      operationId: refreshQtoneAdminAyrshareMetrics
+      tags: [qtone]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [creatorId]
+              properties:
+                creatorId: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Provider metrics refreshed for one creator
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AyrshareMetricsRefreshResult" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator required }
+        "503": { description: Ayrshare unavailable }
+  /qtone/admin/ayrshare/{publicationId}:
+    delete:
+      operationId: cancelQtoneAdminAyrsharePublication
+      tags: [qtone]
+      parameters:
+        - { name: publicationId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Scheduled post cancelled }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator required }
+        "404": { description: Scheduled post not found }
+        "409": { description: Post is no longer scheduled }
+  /qtone/creator-activity/{handle}:
+    get:
+      operationId: getQtoneCreatorActivity
+      tags: [qtone]
+      parameters:
+        - { name: handle, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Owner or admin activity reconciliation for the last 30 days
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QtoneCreatorActivity" }
+  /qtone/creators/{handle}/presence:
+    post:
+      operationId: recordQtoneCreatorPresence
+      tags: [qtone]
+      parameters:
+        - { name: handle, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Current distinct member count for the creator page
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QtoneCreatorPresence" }
+        "401": { description: Sign-in required }
+        "403": { description: Creator page access required }
+        "404": { description: Creator unavailable }
+  /qtone/directory/{handle}:
+    get:
+      operationId: getQtoneDirectory
+      parameters:
+        - { name: handle, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Approved links, or review details for the owner and administrators
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QtoneDirectory" }
+        "404": { description: Creator unavailable }
+    post:
+      operationId: reviewQtoneDirectory
+      parameters:
+        - { name: handle, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QtoneDirectoryDecision" }
+      responses:
+        "200":
+          description: Updated review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QtoneDirectory" }
+        "403": { description: Owner or administrator required }
+        "409": { description: Link changed; reload before reviewing }
+  /qtone/directory/{handle}/visit:
+    post:
+      operationId: visitQtoneDirectory
+      parameters:
+        - { name: handle, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QtoneDirectoryVisit" }
+      responses:
+        "200":
+          description: Recorded referral and server-approved destination
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QtoneDirectoryDestination" }
+        "404": { description: Approved destination unavailable }
+        "503": { description: Referral could not be recorded }
+  /qtone/admin/central-browser:
+    get:
+      operationId: getCentralSocialBrowser
+      responses:
+        "200":
+          description: Shared QTONE and Monetix operator browser status, never credentials
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CentralSocialBrowserStatus" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator required }
+        "503": { description: Status storage unavailable }
+    delete:
+      operationId: resetCentralSocialBrowser
+      responses:
+        "200":
+          description: Central authorization revoked and saved operator state cleared
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CentralSocialBrowserStatus" }
+        "401": { description: Private administrator sign-in required }
+        "403": { description: Administrator or same-origin authorization failed }
+        "503": { description: Revocation or storage cleanup could not be confirmed }
+  /qtone/admin/central-browser/sessions:
+    post:
+      operationId: startCentralSocialBrowser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CentralSocialBrowserSessionInput" }
+      responses:
+        "201":
+          description: Private operator viewer authorization; member access remains disabled
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QtoneRemoteBrowserSession" }
+        "400": { description: Invalid platform or viewport }
+        "401": { description: Private administrator sign-in required }
+        "403": { description: Administrator or same-origin authorization failed }
+        "503": { description: Browser or persistent storage unavailable }
   /qtone/social-browser/sessions:
     post:
       operationId: startQtoneRemoteBrowserSession
@@ -1254,6 +1625,82 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PublishedRadioStation"
+  /qtone/content/{contentId}/observations:
+    post:
+      operationId: recordQtoneMediaObservation
+      tags: [qtone]
+      parameters:
+        - name: contentId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QtoneMediaObservationInput" }
+      responses:
+        "200":
+          description: Observational native-media telemetry; never a financial qualification
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QtoneMediaObservationResult" }
+        "401": { description: Sign-in required }
+        "403": { description: Active access required }
+        "409": { description: Session belongs to another viewer or content }
+        "422": { description: Native playback measurement unavailable }
+  /qtone/discovery/creators:
+    get:
+      operationId: getQtoneDiscoveryCreators
+      tags: [qtone]
+      responses:
+        "200":
+          description: Market-isolated creator rankings and recent active creators; QTONE counts only
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QtoneCreatorDiscovery" }
+  /qtone/discovery/creators/directory:
+    get:
+      operationId: listQtoneDiscoveryCreatorDirectory
+      tags: [qtone]
+      parameters:
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, maximum: 1000000, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 30 } }
+        - { name: search, in: query, schema: { type: string, maxLength: 80 } }
+      responses:
+        "200":
+          description: One page of active creator profiles in the current market
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QtoneCreatorDirectoryPage" }
+        "400": { description: Invalid pagination or search parameters }
+  /qtone/admin/discovery:
+    get:
+      operationId: getQtoneAdminDiscovery
+      tags: [qtone]
+      responses:
+        "200":
+          description: Administrator ranking settings and connection health
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QtoneDiscoveryManagement" }
+        "403": { description: Administrator required }
+    put:
+      operationId: updateQtoneDiscoveryRules
+      tags: [qtone]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QtoneDiscoveryRules" }
+      responses:
+        "200":
+          description: Saved ranking settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QtoneDiscoveryRules" }
+        "400": { description: Invalid rules or featured creator }
+        "403": { description: Administrator required }
   /qtone/discovery:
     get:
       operationId: getQtoneDiscovery
@@ -1398,7 +1845,7 @@ paths:
           schema: { type: string, minLength: 3, maxLength: 30 }
       responses:
         "200":
-          description: Public creator identity and registered social-browser destinations
+          description: Public creator identity and approved social, music, and website destinations
           content:
             application/json:
               schema: { $ref: "#/components/schemas/QtoneCreatorBrowserLinks" }
@@ -1983,11 +2430,31 @@ paths:
           description: Service is unavailable or has no valid amount options
         "503":
           description: Service validation is temporarily unavailable
+  /qtone/utilities/verify-payer:
+    post:
+      operationId: verifyQtoneUtilityPayer
+      tags: [qtone]
+      description: Performs a name-only enquiry for the Rwanda MTN Mobile Money number that may be debited. It never starts a payment.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QtoneUtilityPayerInput"
+      responses:
+        "200":
+          description: Payer name check result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QtoneUtilityPayerVerification"
+        "400":
+          description: Invalid payer phone
   /qtone/utilities/orders:
     post:
       operationId: startQtoneUtilityOrder
       tags: [qtone]
-      description: Requests collection through Mopay Mobile Money for QTONE utility purchases. eFashe delivery begins only after payment is confirmed.
+      description: Requests collection through Mobile Money for QTONE utility purchases. eFashe delivery begins only after payment is confirmed.
       requestBody:
         required: true
         content:
@@ -2165,7 +2632,7 @@ paths:
     get:
       operationId: getQtoneUtilityReceiptMessage
       tags: [qtone]
-      description: Prepares a full service receipt and a short SMS link to a protected downloadable PDF after confirmed delivery. SMS submission status is reported separately from delivery.
+      description: Prepares the full digital receipt details after confirmed delivery. Customer receipt SMS is disabled; SMS is reserved for one-time passcodes.
       parameters:
         - name: orderId
           in: path
@@ -2173,7 +2640,7 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "200":
-          description: Receipt and SMS readiness
+          description: Confirmed service receipt details
           content:
             application/json:
               schema:
@@ -2182,29 +2649,37 @@ paths:
           description: Service delivery is not confirmed
         "404":
           description: Receipt not found for this customer
-  /qtone/utilities/orders/{orderId}/receipt-sms:
+  /qtone/utilities/orders/{orderId}/receipt-link:
     post:
-      operationId: sendQtoneUtilityReceiptSms
+      operationId: createMonetixUtilityReceiptLink
       tags: [qtone]
-      description: Retries a failed QTONE PDF-receipt link SMS to the original payer through the configured sender. Automatic sending is initiated after confirmed payment and delivery. No cross-provider fallback or resend after submitted or uncertain requests.
+      description: Creates a protected internal receipt reference for a signed Monetix WhatsApp session after confirmed payment and delivery. The reference is never sent to customers; WhatsApp receives the PDF as a document.
       parameters:
         - name: orderId
           in: path
           required: true
           schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MonetixUtilityReceiptLinkInput"
       responses:
         "200":
-          description: Receipt SMS request status, not delivery confirmation
+          description: Internal secure PDF reference
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/QtoneUtilityReceiptMessage"
+                $ref: "#/components/schemas/MonetixUtilityReceiptLinkResponse"
+        "403":
+          description: Request is not from a verified Monetix sales channel
         "404":
-          description: Receipt not found for this customer
+          description: Receipt not found or its access token does not match
         "409":
-          description: Receipt is not confirmed or cannot fit one SMS
+          description: Payment and delivery are not both confirmed
         "503":
-          description: Gateway configuration is incomplete
+          description: Secure receipt link is temporarily unavailable
   /qtone/admin/sms:
     get:
       operationId: getQtoneAdminSms
@@ -2275,6 +2750,167 @@ paths:
           description: Sign-in required
         "403":
           description: Administrator access required
+  /monetix/admin/gifts:
+    get:
+      operationId: getMonetixAdminGifts
+      tags: [monetix]
+      description: Lists administrator gift drafts and transfers with masked phone numbers, Rwanda and Tanzania BeSoft routes, and each recipient credit status.
+      responses:
+        "200":
+          description: Gift transfers and available provider routes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonetixAdminGiftDashboard"
+        "401":
+          description: Sign-in required
+        "403":
+          description: Administrator access required
+    post:
+      operationId: createMonetixAdminGift
+      tags: [monetix]
+      description: Creates an audited gift draft only; it does not start a debit or credit.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MonetixAdminGiftInput"
+      responses:
+        "201":
+          description: Gift draft created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonetixAdminGift"
+        "400":
+          description: Invalid gift or unavailable route
+        "401":
+          description: Sign-in required
+        "403":
+          description: Administrator access required
+  /monetix/admin/gifts/{giftId}/start:
+    post:
+      operationId: startMonetixAdminGift
+      tags: [monetix]
+      description: After explicit administrator confirmation, asks BeSoft for one debit and multiple recipient credits. The payer must approve the Mobile Money prompt.
+      parameters:
+        - name: giftId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartMonetixAdminGiftInput"
+      responses:
+        "200":
+          description: Gift transfer started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonetixAdminGift"
+        "400":
+          description: Number confirmation did not match
+        "401":
+          description: Sign-in required
+        "403":
+          description: Administrator access required
+        "404":
+          description: Gift not found
+        "409":
+          description: Gift is not eligible to start or the provider route changed
+  /monetix/admin/gifts/{giftId}/refresh:
+    post:
+      operationId: refreshMonetixAdminGift
+      tags: [monetix]
+      description: Reads the existing BeSoft debit and credit status without creating another transfer.
+      parameters:
+        - name: giftId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Latest gift transfer status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonetixAdminGift"
+        "401":
+          description: Sign-in required
+        "403":
+          description: Administrator access required
+        "404":
+          description: Gift not found
+  /monetix/admin/playpawa-tests:
+    get:
+      operationId: getMonetixPlayPawaTests
+      tags: [monetix]
+      description: Lists recent masked PlayPawa test transfers and whether a live test can be submitted.
+      responses:
+        "200":
+          description: Recent test transfers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonetixPlayPawaTestDashboard"
+        "401":
+          description: Sign-in required
+        "403":
+          description: Administrator access required
+    post:
+      operationId: createMonetixPlayPawaTest
+      tags: [monetix]
+      description: "Sends one live RWF 100 PlayPawa collection-transfer request: RWF 98 collection and RWF 2 cashback to the same payer number. The payer must approve the debit on their phone."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MonetixPlayPawaTestInput"
+      responses:
+        "202":
+          description: Live request submitted or awaiting reconciliation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonetixPlayPawaTestTransfer"
+        "400":
+          description: Phone confirmation or exact-split acknowledgement was invalid
+        "401":
+          description: Sign-in required
+        "403":
+          description: Administrator access required
+        "409":
+          description: Another unresolved test exists for this number
+  /monetix/admin/playpawa-tests/{testId}/refresh:
+    post:
+      operationId: refreshMonetixPlayPawaTest
+      tags: [monetix]
+      description: Checks the existing collection and transfer references without submitting another payment.
+      parameters:
+        - name: testId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Current collection and transfer statuses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonetixPlayPawaTestTransfer"
+        "401":
+          description: Sign-in required
+        "403":
+          description: Administrator access required
+        "404":
+          description: Test transfer not found
+        "409":
+          description: Provider references are incomplete and require review
   /qtone/admin/utilities/settlements:
     get:
       operationId: getQtoneUtilitySettlements
@@ -3259,6 +3895,54 @@ paths:
           description: QTONE administrator access required
         "502":
           description: Live streaming provider rejected the request
+  /qtone/main-live-game:
+    get:
+      operationId: getQtoneMainLiveGame
+      tags: [qtone]
+      responses:
+        "200":
+          description: Enabled main live game, if one is published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QtoneMainLiveGameResponse"
+  /qtone/admin/main-live-game:
+    get:
+      operationId: getQtoneAdminMainLiveGame
+      tags: [qtone]
+      responses:
+        "200":
+          description: Current main live-game settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QtoneMainLiveGameResponse"
+        "401":
+          description: Sign-in required
+        "403":
+          description: QTONE administrator access required
+    put:
+      operationId: saveQtoneAdminMainLiveGame
+      tags: [qtone]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QtoneMainLiveGameInput"
+      responses:
+        "200":
+          description: Main live-game settings saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QtoneMainLiveGameResponse"
+        "400":
+          description: Invalid or insecure player URL
+        "401":
+          description: Sign-in required
+        "403":
+          description: QTONE administrator access required
   /qtone/admin/events/{eventId}:
     patch:
       operationId: updateQtoneAdminEvent
@@ -4814,6 +5498,142 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CompanyUtilityChargeQuote"
+  /qtone/admin/rra/settings:
+    get:
+      operationId: getQtoneRraSettings
+      tags: [qtone]
+      responses:
+        "200":
+          description: QTONE-only RRA brackets, recipients and audit history.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RraAdminSettings" }
+  /qtone/admin/rra/proposals:
+    post:
+      operationId: proposeQtoneRraPolicy
+      tags: [qtone]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RraPolicyProposalInput" }
+      responses:
+        "200":
+          description: One-time approval code sent.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyPolicyChallenge" }
+  /qtone/admin/rra/confirm:
+    post:
+      operationId: confirmQtoneRraPolicy
+      tags: [qtone]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RraPolicyConfirmation" }
+      responses:
+        "200":
+          description: OTP-approved QTONE RRA settings.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RraAdminSettings" }
+  /qtone/admin/rra/report:
+    get:
+      operationId: getQtoneRraReport
+      tags: [qtone]
+      parameters:
+        - { in: query, name: from, schema: { type: string, format: date } }
+        - { in: query, name: to, schema: { type: string, format: date } }
+        - { in: query, name: payerPhone, schema: { type: string, maxLength: 24 } }
+        - { in: query, name: status, schema: { type: string, enum: [all, alerts, paid, pending, failed, review] } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 1000000 } }
+      responses:
+        "200":
+          description: QTONE RRA payment and credit reconciliation report.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RraReport" }
+  /qtone/admin/rra/orders/{orderId}/reconcile:
+    post:
+      operationId: reconcileQtoneRraOrder
+      tags: [qtone]
+      parameters:
+        - { in: path, name: orderId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Updated evidence from existing provider references only.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RraReportItem" }
+  /monetix/admin/rra/settings:
+    get:
+      operationId: getMonetixRraSettings
+      tags: [monetix]
+      responses:
+        "200":
+          description: Monetix-only RRA brackets, recipients and audit history.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RraAdminSettings" }
+  /monetix/admin/rra/proposals:
+    post:
+      operationId: proposeMonetixRraPolicy
+      tags: [monetix]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RraPolicyProposalInput" }
+      responses:
+        "200":
+          description: One-time approval code sent.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyPolicyChallenge" }
+  /monetix/admin/rra/confirm:
+    post:
+      operationId: confirmMonetixRraPolicy
+      tags: [monetix]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RraPolicyConfirmation" }
+      responses:
+        "200":
+          description: OTP-approved Monetix RRA settings.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RraAdminSettings" }
+  /monetix/admin/rra/report:
+    get:
+      operationId: getMonetixRraReport
+      tags: [monetix]
+      parameters:
+        - { in: query, name: from, schema: { type: string, format: date } }
+        - { in: query, name: to, schema: { type: string, format: date } }
+        - { in: query, name: payerPhone, schema: { type: string, maxLength: 24 } }
+        - { in: query, name: status, schema: { type: string, enum: [all, alerts, paid, pending, failed, review] } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 1000000 } }
+      responses:
+        "200":
+          description: Monetix RRA payment and credit reconciliation report.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RraReport" }
+  /monetix/admin/rra/orders/{orderId}/reconcile:
+    post:
+      operationId: reconcileMonetixRraOrder
+      tags: [monetix]
+      parameters:
+        - { in: path, name: orderId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Updated evidence from existing provider references only.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RraReportItem" }
   /qtone/me/monetix-whatsapp-number-requests:
     get:
       operationId: listMonetixWhatsAppNumberRequests
@@ -5008,8 +5828,330 @@ paths:
         "404": { description: Assignment not found }
         "409": { description: Invalid transition or provider number not ready }
         "503": { description: Live Meta verification unavailable }
+  /monetix/ejoheza/options:
+    get:
+      operationId: getMonetixEjohezaOptions
+      tags: [Monetix]
+      responses:
+        "200":
+          description: Current savings receiver and version to confirm before checkout
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixEjohezaOptions" }
+  /monetix/admin/ejoheza/options:
+    get:
+      operationId: getMonetixAdminEjohezaOptions
+      tags: [Monetix]
+      responses:
+        "200":
+          description: Current Ejoheza receiver for authorised Monetix administrators.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixEjohezaOptions" }
+  /monetix/admin/ejoheza/settings:
+    patch:
+      operationId: updateMonetixEjohezaSettings
+      tags: [Monetix]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MonetixEjohezaSettingsInput" }
+      responses:
+        "200":
+          description: Updated savings receiver
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixEjohezaOptions" }
+    get:
+      operationId: getMonetixEjohezaSettingsHistory
+      tags: [Monetix]
+      responses:
+        "200":
+          description: Audited receiver changes, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/MonetixEjohezaSettingsVersion" }
+  /monetix/admin/ejoheza/report:
+    get:
+      operationId: getMonetixAdminEjohezaReport
+      tags: [Monetix]
+      parameters:
+        - { name: payerPhone, in: query, schema: { type: string } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        "200":
+          description: Customer savings collection ledger
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixEjohezaReport" }
+  /monetix/ejoheza/report/challenge:
+    post:
+      operationId: requestMonetixEjohezaReportCode
+      tags: [Monetix]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MonetixEjohezaReportPhoneInput" }
+      responses:
+        "200":
+          description: A short-lived code was sent to the paying phone on WhatsApp
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonetixEjohezaReportChallenge"
+  /monetix/ejoheza/report/verify:
+    post:
+      operationId: verifyMonetixEjohezaReportCode
+      tags: [Monetix]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MonetixEjohezaReportCodeInput" }
+      responses:
+        "200":
+          description: Payer verified; short-lived report cookie issued
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixEjohezaReport" }
+  /monetix/ejoheza/report:
+    get:
+      operationId: getMonetixEjohezaReport
+      tags: [Monetix]
+      parameters:
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        "200":
+          description: Only the verified payer's savings collection report
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixEjohezaReport" }
+  /monetix/admin/utility-channels/report:
+    get:
+      operationId: getMonetixUtilityChannelReport
+      tags: [monetix]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: channel, in: query, schema: { type: string, enum: [ussd, whatsapp] } }
+        - { name: status, in: query, schema: { type: string, maxLength: 40 } }
+        - { name: search, in: query, schema: { type: string, maxLength: 80 } }
+        - { name: period, in: query, schema: { type: string, enum: [day, week, month], default: day } }
+      responses:
+        "200":
+          description: Monetix USSD and WhatsApp sessions, billable-session totals and open support requests
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixUtilityChannelReport" }
+        "400": { description: Invalid date range or filters }
+        "401": { description: Sign-in required }
+        "403": { description: Monetix administrator required }
+        "503": { description: Channel report unavailable }
+  /motopay/ussd/handler:
+    get:
+      operationId: handleMonetixMotariUssd
+      tags: [monetix]
+      parameters:
+        - { name: Authorization, in: header, required: true, schema: { type: string, minLength: 32, maxLength: 300 } }
+        - { name: Country, in: query, required: true, schema: { type: string } }
+        - { name: input, in: query, required: true, schema: { type: string, maxLength: 240 } }
+        - { name: language, in: query, required: true, schema: { type: string, maxLength: 200 } }
+        - { name: msisdn, in: query, required: true, schema: { type: string, maxLength: 200 } }
+        - { name: networkCode, in: query, required: true, schema: { type: string, maxLength: 200 } }
+        - { name: newRequest, in: query, required: true, schema: { type: string, maxLength: 200 } }
+        - { name: sessionId, in: query, required: true, schema: { type: string, maxLength: 200 } }
+      responses:
+        "200":
+          description: Motari-compatible USSD menu or transaction response
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixMotariUssdResponse" }
+        "400": { description: Invalid or unsupported USSD session fields }
+        "401": { description: Motari callback authentication failed }
+        "503": { description: Callback authentication or utility service is not ready }
+  /ussd/sessions:
+    post:
+      operationId: handleMonetixMotariUssdSession
+      tags: [monetix]
+      parameters:
+        - { name: Authorization, in: header, required: true, schema: { type: string, minLength: 32, maxLength: 300 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MonetixMotariUssdInput" }
+      responses:
+        "200":
+          description: Motari-compatible USSD menu or transaction response
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixMotariUssdResponse" }
+        "400": { description: Invalid or unsupported USSD session fields }
+        "401": { description: Motari callback authentication failed }
+        "503": { description: Callback authentication or utility service is not ready }
+  /monetix/admin/utility-channels/support/{ticketId}:
+    patch:
+      operationId: updateMonetixUtilityChannelSupport
+      tags: [monetix]
+      parameters:
+        - { name: ticketId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MonetixUtilityChannelSupportUpdateInput" }
+      responses:
+        "200":
+          description: Support ticket status updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonetixUtilityChannelSupportUpdateResponse" }
+        "400": { description: Invalid status or ticket ID }
+        "401": { description: Sign-in required }
+        "403": { description: Monetix administrator required }
+        "404": { description: Support ticket not found }
 components:
   schemas:
+    AyrshareCreatorStatus:
+      type: object
+      required: [configured, profileState, accounts, publicationTotal, publicationPage, publicationTotalPages, totalViewCount, totalImpressionCount]
+      properties:
+        configured: { type: boolean }
+        profileState: { type: string, enum: [not_created, provisioning, ready, reconciliation_required] }
+        accounts:
+          type: array
+          items: { $ref: "#/components/schemas/AyrshareAccount" }
+        publications:
+          type: array
+          items: { $ref: "#/components/schemas/AyrsharePublicationEntry" }
+        publicationTotal: { type: integer }
+        publicationPage: { type: integer }
+        publicationTotalPages: { type: integer }
+        totalViewCount: { type: integer }
+        totalImpressionCount: { type: integer }
+    AyrsharePublicationEntry:
+      type: object
+      required: [id, contentId, title, platform, state, message, createdAt, metricsUpdatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        contentId: { type: string, format: uuid }
+        title: { type: string }
+        platform: { type: string }
+        state: { type: string }
+        message: { type: string }
+        scheduledAt: { type: string, format: date-time, nullable: true }
+        viewCount: { type: integer, nullable: true }
+        impressionCount: { type: integer, nullable: true }
+        reachCount: { type: integer, nullable: true }
+        likeCount: { type: integer, nullable: true }
+        commentCount: { type: integer, nullable: true }
+        shareCount: { type: integer, nullable: true }
+        metricsState: { type: string, enum: [available, unavailable, error], nullable: true }
+        metricsUpdatedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    AyrshareAccount:
+      type: object
+      required: [platform, displayName]
+      properties:
+        platform: { type: string }
+        displayName: { type: string }
+    AyrshareLinkSession:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string, format: uri }
+    AyrsharePublicationInput:
+      type: object
+      required: [contentId, platforms, rightsConfirmed]
+      properties:
+        contentId: { type: string, format: uuid }
+        platforms:
+          type: array
+          minItems: 1
+          maxItems: 6
+          uniqueItems: true
+          items: { type: string, enum: [instagram, facebook, tiktok, youtube, snapchat, twitter] }
+        rightsConfirmed: { type: boolean }
+        publicPostingConfirmed: { type: boolean }
+        scheduledAt: { type: string, format: date-time }
+    AyrsharePublicationResult:
+      type: object
+      required: [state, message]
+      properties:
+        state: { type: string, enum: [scheduled, submitted, failed, unknown, cancelled] }
+        message: { type: string }
+    AyrshareMetricsRefreshResult:
+      type: object
+      required: [refreshed, unavailable]
+      properties:
+        refreshed: { type: integer }
+        unavailable: { type: integer }
+    AyrshareAdminPublication:
+      allOf:
+        - $ref: "#/components/schemas/AyrsharePublicationEntry"
+        - type: object
+          required: [creatorId, creatorName, creatorHandle]
+          properties:
+            creatorId: { type: string, format: uuid }
+            creatorName: { type: string }
+            creatorHandle: { type: string }
+    AyrshareAdminReport:
+      type: object
+      required: [generatedAt, totalPosts, scheduledPosts, publishedPosts, failedPosts, viewCount, impressionCount, page, totalPages, rows]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        totalPosts: { type: integer }
+        scheduledPosts: { type: integer }
+        publishedPosts: { type: integer }
+        failedPosts: { type: integer }
+        viewCount: { type: integer }
+        impressionCount: { type: integer }
+        page: { type: integer }
+        totalPages: { type: integer }
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/AyrshareAdminPublication" }
+    CentralSocialPlatform:
+      type: string
+      enum: [instagram, facebook, tiktok, x]
+    CentralSocialProviderStatus:
+      type: object
+      required: [platform, name, memberAccess, reason]
+      properties:
+        platform: { $ref: "#/components/schemas/CentralSocialPlatform" }
+        name: { type: string }
+        memberAccess: { type: string, enum: [disabled] }
+        reason: { type: string }
+    CentralSocialBrowserStatus:
+      type: object
+      required: [revision, profileState, savedAt, operatorSessionActive, privateAdminSignInRequired, cleanupPending, memberAccess, providers]
+      properties:
+        revision: { type: string, format: uuid }
+        profileState: { type: string, enum: [empty, saved_unverified] }
+        savedAt: { type: ["string", "null"], format: date-time }
+        operatorSessionActive: { type: boolean }
+        privateAdminSignInRequired: { type: boolean }
+        cleanupPending: { type: boolean }
+        memberAccess: { type: string, enum: [disabled] }
+        providers:
+          type: array
+          items: { $ref: "#/components/schemas/CentralSocialProviderStatus" }
+    CentralSocialBrowserSessionInput:
+      type: object
+      additionalProperties: false
+      required: [platform, viewport]
+      properties:
+        platform: { $ref: "#/components/schemas/CentralSocialPlatform" }
+        viewport:
+          type: object
+          required: [width, height]
+          properties:
+            width: { type: integer, minimum: 320, maximum: 3840 }
+            height: { type: integer, minimum: 64, maximum: 2160 }
     QtoneRemoteBrowserSessionInput:
       type: object
       required: [url, viewport]
@@ -5056,6 +6198,114 @@ components:
         phoneNumbers:
           type: array
           items: { $ref: "#/components/schemas/MonetixWhatsAppProviderPhone" }
+    MonetixUtilityChannelReport:
+      type: object
+      required: [readiness, summary, sessions, support, series]
+      properties:
+        readiness:
+          type: object
+          required: [motariAuthConfigured, motariEndActionConfigured, whatsappWebhookConfigured, whatsappSenderConfigured, assistantMode]
+          properties:
+            motariAuthConfigured: { type: boolean }
+            motariEndActionConfigured: { type: boolean }
+            whatsappWebhookConfigured: { type: boolean }
+            whatsappSenderConfigured: { type: boolean }
+            assistantMode: { type: string, enum: [scripted] }
+        summary:
+          type: object
+          required: [totalSessions, completedSessions, failedSessions, cancelledSessions, timedOutSessions, billableSessions, revenueRwf]
+          properties:
+            totalSessions: { type: integer }
+            completedSessions: { type: integer }
+            failedSessions: { type: integer }
+            cancelledSessions: { type: integer }
+            timedOutSessions: { type: integer }
+            billableSessions: { type: integer }
+            revenueRwf: { type: integer }
+        sessions:
+          type: array
+          items: { $ref: "#/components/schemas/MonetixUtilityChannelSession" }
+        support:
+          type: array
+          items: { $ref: "#/components/schemas/MonetixUtilityChannelSupportTicket" }
+        series:
+          type: array
+          items:
+            type: object
+            required: [bucket, totalSessions, billableSessions, revenueRwf]
+            properties:
+              bucket: { type: string }
+              totalSessions: { type: integer }
+              billableSessions: { type: integer }
+              revenueRwf: { type: integer }
+    MonetixMotariUssdInput:
+      type: object
+      additionalProperties: false
+      required: [Country, input, language, msisdn, networkCode, newRequest, sessionId]
+      properties:
+        Country: { type: string, maxLength: 200 }
+        input: { type: string, maxLength: 240 }
+        language: { type: string, maxLength: 200 }
+        msisdn: { type: string, maxLength: 200 }
+        networkCode: { type: string, maxLength: 200 }
+        newRequest: { type: string, maxLength: 200 }
+        sessionId: { type: string, minLength: 4, maxLength: 200 }
+    MonetixMotariUssdResponse:
+      type: object
+      additionalProperties: false
+      required: [action, message]
+      properties:
+        action: { type: string, maxLength: 12 }
+        message: { type: string, maxLength: 480 }
+    MonetixUtilityChannelSession:
+      type: object
+      required: [id, channel, sessionId, maskedPhone, countryCode, networkCode, status, selectedService, orderId, billingStatus, billingAmount, startedAt, endedAt, durationSeconds, interactionHistory]
+      properties:
+        id: { type: string, format: uuid }
+        channel: { type: string, enum: [ussd, whatsapp] }
+        sessionId: { type: string }
+        maskedPhone: { type: string }
+        countryCode: { type: ["string", "null"] }
+        networkCode: { type: ["string", "null"] }
+        status: { type: string }
+        selectedService: { type: ["string", "null"] }
+        orderId: { type: ["string", "null"] }
+        billingStatus: { type: string, enum: [non_billable, billable] }
+        billingAmount: { type: integer }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: ["string", "null"], format: date-time }
+        durationSeconds: { type: integer }
+        interactionHistory:
+          type: array
+          items:
+            type: object
+            required: [at, action]
+            properties:
+              at: { type: string, format: date-time }
+              action: { type: string }
+              status: { type: string }
+    MonetixUtilityChannelSupportTicket:
+      type: object
+      required: [id, channel, sessionId, maskedPhone, message, createdAt, status]
+      properties:
+        id: { type: string, format: uuid }
+        channel: { type: string, enum: [ussd, whatsapp] }
+        sessionId: { type: ["string", "null"], format: uuid }
+        maskedPhone: { type: string }
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
+        status: { type: string, enum: [open, resolved] }
+    MonetixUtilityChannelSupportUpdateInput:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { type: string, enum: [open, resolved] }
+    MonetixUtilityChannelSupportUpdateResponse:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
     MonetixWhatsAppAssignedNumber:
       type: object
       required: [id, displayPhoneNumber, businessDisplayName, status, qualityRating, lastVerifiedAt, createdAt]
@@ -5281,7 +6531,7 @@ components:
       type: object
       required: [id, label, enabled, available]
       properties:
-        id: { type: string, enum: [besoft, stripe, paypal] }
+        id: { type: string, enum: [besoft, playpawa, stripe, paypal] }
         label: { type: string }
         enabled: { type: boolean }
         available: { type: boolean }
@@ -5298,7 +6548,7 @@ components:
       type: object
       required: [method, idempotencyKey]
       properties:
-        method: { type: string, enum: [besoft, stripe, paypal] }
+        method: { type: string, enum: [besoft, playpawa, stripe, paypal] }
         phone: { type: string, minLength: 10, maxLength: 20 }
         idempotencyKey: { type: string, format: uuid }
     QtoneMembershipOrder:
@@ -5306,7 +6556,7 @@ components:
       required: [id, method, status, localAmountRwf, amountMinor, currency, approvalUrl, accessExpiresAt]
       properties:
         id: { type: string, format: uuid }
-        method: { type: string, enum: [besoft, stripe, paypal] }
+        method: { type: string, enum: [besoft, playpawa, stripe, paypal] }
         status: { type: string, enum: [pending, paid, failed, refunded, review] }
         localAmountRwf: { type: integer }
         amountMinor: { type: integer }
@@ -5471,8 +6721,16 @@ components:
     CompanyPaymentPolicy:
       type: object
       additionalProperties: false
-      required: [accounts, utilityCommissionBps, airtimeAllocationBps, utilityDirectAllocationBps, sigaShareBps, besoftShareBps, creatorContributionBps, companyFundingMethod, productMappings, rraBands]
+      required: [accounts, utilityCommissionBps, airtimeAllocationBps, utilityDirectAllocationBps, sigaShareBps, besoftShareBps, creatorContributionBps, customerMobileMoneyProviders, companyFundingMethod, productMappings, rraBands]
       properties:
+        customerMobileMoneyProviders:
+          type: object
+          additionalProperties: false
+          required: [mopay, besoft]
+          description: Controls new customer Mobile Money checkouts across the supported QTONE and Monetix flows. Existing attempts keep their original provider.
+          properties:
+            mopay: { type: boolean, description: "MoPay / PlayPawa. Disabled by default pending provider-confirmed recipient credits." }
+            besoft: { type: boolean }
         membershipPaymentMethods:
           type: object
           required: [besoft, stripe, paypal]
@@ -5600,6 +6858,134 @@ components:
         serviceCharge: { type: integer }
         totalAmount: { type: integer }
         agentEarning: { type: integer }
+        rraDistribution:
+          type: object
+          required: [sharedAmount, customerCashback, besoftShare, adminShare, collectionRemainder]
+          properties:
+            sharedAmount: { type: integer }
+            customerCashback: { type: integer }
+            besoftShare: { type: integer }
+            adminShare: { type: integer }
+            collectionRemainder: { type: integer }
+    RraPolicy:
+      type: object
+      additionalProperties: false
+      required: [bands, allocationBps, rounding, recipients]
+      properties:
+        bands:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            type: object
+            additionalProperties: false
+            required: [min, max, serviceCharge, sharedAmount]
+            properties:
+              min: { type: integer, minimum: 1, maximum: 2000000000 }
+              max: { type: [integer, "null"], minimum: 1, maximum: 2000000000 }
+              serviceCharge: { type: integer, minimum: 0, maximum: 100000000 }
+              sharedAmount: { type: integer, minimum: 0, maximum: 100000000 }
+        allocationBps:
+          type: object
+          additionalProperties: false
+          required: [customerCashback, besoft, admin]
+          properties:
+            customerCashback: { type: integer, minimum: 0, maximum: 10000 }
+            besoft: { type: integer, minimum: 0, maximum: 10000 }
+            admin: { type: integer, minimum: 0, maximum: 10000 }
+        rounding: { type: string, enum: [collection_remainder, admin_extra, besoft_extra] }
+        recipients:
+          type: object
+          additionalProperties: false
+          required: [besoft, admin, main]
+          properties:
+            besoft: { type: string, pattern: "^2507[0-9]{8}$" }
+            admin: { type: string, pattern: "^2507[0-9]{8}$" }
+            main: { type: string, pattern: "^2507[0-9]{8}$" }
+    RraPolicyProposalInput:
+      type: object
+      additionalProperties: false
+      required: [version, config]
+      properties:
+        version: { type: integer, minimum: 0 }
+        config: { $ref: "#/components/schemas/RraPolicy" }
+    RraPolicyConfirmation:
+      type: object
+      additionalProperties: false
+      required: [proposalId, code]
+      properties:
+        proposalId: { type: string, format: uuid }
+        code: { type: string, pattern: "^[0-9]{6}$" }
+    RraAdminSettings:
+      type: object
+      required: [market, version, active, config, approvedAt, auditProtectionReady, history]
+      properties:
+        market: { type: string, enum: [qtone, monetix] }
+        version: { type: integer }
+        active: { type: boolean }
+        config: { $ref: "#/components/schemas/RraPolicy" }
+        approvedAt: { type: [string, "null"] }
+        auditProtectionReady: { type: boolean }
+        history:
+          type: array
+          items: { $ref: "#/components/schemas/RraAdminAuditEntry" }
+    RraAdminAuditEntry:
+      type: object
+      required: [id, actorId, action, details, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        actorId: { type: string }
+        action: { type: string }
+        details: { type: object, additionalProperties: true }
+        createdAt: { type: string, format: date-time }
+    RraReport:
+      type: object
+      required: [market, offset, totalCount, hasMore, items]
+      properties:
+        market: { type: string, enum: [qtone, monetix] }
+        offset: { type: integer }
+        totalCount: { type: integer }
+        hasMore: { type: boolean }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/RraReportItem" }
+    RraReportItem:
+      type: object
+      required: [orderId, market, policyVersion, serviceName, payerPhone, serviceAmount, serviceCharge, totalAmount, customerCashback, besoftShare, adminShare, collectionRemainder, paymentStatus, deliveryStatus, collectionReference, createdAt, paymentConfirmedAt, disbursementStatus, settlementReference, transfers, alert]
+      properties:
+        orderId: { type: string, format: uuid }
+        market: { type: string, enum: [qtone, monetix] }
+        policyVersion: { type: integer }
+        serviceName: { type: string }
+        payerPhone: { type: string }
+        serviceAmount: { type: integer }
+        serviceCharge: { type: integer }
+        totalAmount: { type: integer }
+        customerCashback: { type: integer }
+        besoftShare: { type: integer }
+        adminShare: { type: integer }
+        collectionRemainder: { type: integer }
+        paymentStatus: { type: string }
+        deliveryStatus: { type: [string, "null"] }
+        collectionReference: { type: [string, "null"] }
+        createdAt: { type: string, format: date-time }
+        paymentConfirmedAt: { type: [string, "null"], format: date-time }
+        disbursementStatus: { type: string }
+        settlementReference: { type: [string, "null"] }
+        transfers:
+          type: array
+          items:
+            type: object
+            required: [beneficiary, recipientPhone, amount, status, reference, recordedAt, confirmedAt]
+            properties:
+              beneficiary: { type: string, enum: [cashback, besoft, admin, main] }
+              recipientPhone: { type: string }
+              amount: { type: integer }
+              status: { type: string }
+              reference: { type: [string, "null"] }
+              recordedAt: { type: [string, "null"], format: date-time }
+              confirmedAt: { type: [string, "null"], format: date-time }
+        alert: { type: [string, "null"] }
     CompanyFinanceLedgerRow:
       type: object
       required: [orderId, policyVersion, category, serviceAmount, collectedAmount, status, amountsRwf, collectionReference, deliveryReference, supplierCost, costReference, createdAt]
@@ -6252,11 +7638,51 @@ components:
       properties:
         platform:
           type: string
-          enum: [youtube, tiktok, instagram, facebook, x, snapchat, website, other]
+          enum: [youtube, tiktok, instagram, facebook, x, snapchat, website, other, vimeo, dailymotion, spotify, apple_music, youtube_music, amazon_music, deezer, soundcloud, tidal, pandora, audiomack]
         url:
           type: string
           format: uri
           maxLength: 500
+    QtoneDirectory:
+      type: object
+      required: [canManage, canReview, links, referralCount]
+      properties:
+        canManage: { type: boolean }
+        canReview: { type: boolean }
+        referralCount: { type: integer }
+        links:
+          type: array
+          items: { $ref: "#/components/schemas/QtoneDirectoryEntry" }
+    QtoneDirectoryEntry:
+      type: object
+      required: [platform, url, status]
+      properties:
+        platform: { type: string }
+        url: { type: string }
+        status: { type: string, enum: [pending, approved, rejected, revoked] }
+        evidence: { type: string }
+        note: { type: string }
+        approvedUrl: { type: string }
+    QtoneDirectoryDecision:
+      type: object
+      required: [platform, url, action, note]
+      properties:
+        platform: { type: string, maxLength: 30 }
+        url: { type: string, format: uri, maxLength: 500 }
+        action: { type: string, enum: [submit, approve, reject, revoke] }
+        note: { type: string, minLength: 3, maxLength: 1000 }
+    QtoneDirectoryVisit:
+      type: object
+      required: [platform, url, eventId]
+      properties:
+        platform: { type: string, maxLength: 30 }
+        url: { type: string, format: uri, maxLength: 500 }
+        eventId: { type: string, format: uuid }
+    QtoneDirectoryDestination:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string, format: uri }
     QtoneLivePlatform:
       type: string
       enum: [youtube, instagram, tiktok, facebook]
@@ -6374,7 +7800,7 @@ components:
           maxLength: 500
         socialLinks:
           type: array
-          maxItems: 10
+          maxItems: 20
           items:
             $ref: "#/components/schemas/QtoneSocialLink"
     QtoneCreatorProfileResponse:
@@ -6446,6 +7872,10 @@ components:
       type: object
       required: [id, creatorHandle, creatorName, title, description, category, contentType, thumbnailUrl, sourceUrl, embedUrl, mediaAssetId, status, views, createdAt]
       properties:
+        release:
+          anyOf:
+            - $ref: "#/components/schemas/QtoneOriginalRelease"
+            - type: "null"
         id:
           type: string
           format: uuid
@@ -6516,7 +7946,7 @@ components:
             properties:
               platform:
                 type: string
-                enum: [youtube, tiktok, instagram, facebook, x, snapchat]
+                enum: [youtube, tiktok, instagram, facebook, x, snapchat, website, other, vimeo, dailymotion, spotify, apple_music, youtube_music, amazon_music, deezer, soundcloud, tidal, pandora, audiomack]
               url:
                 type: string
                 format: uri
@@ -6540,6 +7970,97 @@ components:
           $ref: "#/components/schemas/QtoneSocialConnectionState"
         snapchat:
           $ref: "#/components/schemas/QtoneSocialConnectionState"
+    QtoneMediaObservationInput:
+      type: object
+      required: [sessionId, event, playedSeconds]
+      properties:
+        sessionId: { type: string, format: uuid }
+        event: { type: string, enum: [start, progress, pause, complete] }
+        playedSeconds: { type: integer, minimum: 0, maximum: 86400 }
+    QtoneMediaObservationResult:
+      type: object
+      required: [recorded]
+      properties:
+        recorded: { type: boolean }
+    QtoneMediaObservationSummary:
+      type: object
+      required: [sessions, observedSeconds, completions, unmeasurablePosts]
+      properties:
+        sessions: { type: integer }
+        observedSeconds: { type: integer }
+        completions: { type: integer }
+        unmeasurablePosts: { type: integer }
+    QtoneDiscoveryRules:
+      type: object
+      required: [windowDays, viewWeight, likeWeight, commentWeight, followerWeight, featuredHandles]
+      properties:
+        windowDays: { type: integer, minimum: 1, maximum: 90 }
+        viewWeight: { type: integer, minimum: 0, maximum: 100 }
+        likeWeight: { type: integer, minimum: 0, maximum: 100 }
+        commentWeight: { type: integer, minimum: 0, maximum: 100 }
+        followerWeight: { type: integer, minimum: 0, maximum: 100 }
+        featuredHandles:
+          type: array
+          maxItems: 10
+          items: { type: string, pattern: '^[a-z0-9_-]{2,50}$' }
+    QtoneDiscoveryCreator:
+      type: object
+      required: [id, handle, displayName, avatarUrl, primaryCategory, followers, qualifiedVisits, likes, comments, score, latestContentId, latestContentTitle]
+      properties:
+        id: { type: string }
+        handle: { type: string }
+        displayName: { type: string }
+        avatarUrl: { type: ["string", "null"] }
+        primaryCategory: { type: string }
+        followers: { type: integer }
+        qualifiedVisits: { type: integer }
+        likes: { type: integer }
+        comments: { type: integer }
+        score: { type: number }
+        latestContentId: { type: ["string", "null"] }
+        latestContentTitle: { type: ["string", "null"] }
+    QtoneCreatorDiscovery:
+      type: object
+      required: [top, latest, featured, windowDays, statisticsSource]
+      properties:
+        top:
+          type: array
+          items: { $ref: "#/components/schemas/QtoneDiscoveryCreator" }
+        latest:
+          type: array
+          items: { $ref: "#/components/schemas/QtoneDiscoveryCreator" }
+        featured:
+          type: array
+          items: { $ref: "#/components/schemas/QtoneDiscoveryCreator" }
+        windowDays: { type: integer }
+        statisticsSource: { type: string }
+    QtoneCreatorDirectoryPage:
+      type: object
+      required: [creators, total, nextOffset]
+      properties:
+        creators:
+          type: array
+          items: { $ref: "#/components/schemas/QtoneDiscoveryCreator" }
+        total: { type: integer }
+        nextOffset: { type: ["integer", "null"] }
+    QtoneDiscoveryLinkHealth:
+      type: object
+      required: [handle, platform, url, status, detail]
+      properties:
+        handle: { type: string }
+        platform: { type: string }
+        url: { type: string }
+        status: { type: string }
+        detail: { type: string }
+    QtoneDiscoveryManagement:
+      type: object
+      required: [rules, links, observations]
+      properties:
+        observations: { $ref: "#/components/schemas/QtoneMediaObservationSummary" }
+        rules: { $ref: "#/components/schemas/QtoneDiscoveryRules" }
+        links:
+          type: array
+          items: { $ref: "#/components/schemas/QtoneDiscoveryLinkHealth" }
     QtoneDiscovery:
       type: object
       required: [creators, content, categories, creatorCount, contentCount, hasMore]
@@ -6562,10 +8083,97 @@ components:
           type: integer
         contentCount:
           type: integer
+    QtoneOriginalRelease:
+      type: object
+      required: [kind, artist, releaseTitle, rightsBasis, rightsDeclaration, ownershipConfirmed, explicit]
+      properties:
+        kind: { type: string, enum: [music, podcast] }
+        artist: { type: string, minLength: 2, maxLength: 180 }
+        releaseTitle: { type: string, minLength: 2, maxLength: 180 }
+        albumTitle: { type: string, maxLength: 180 }
+        trackNumber: { type: integer, minimum: 1, maximum: 999 }
+        releaseDate: { type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$' }
+        genre: { type: string, maxLength: 80 }
+        language: { type: string, maxLength: 80 }
+        isrc: { type: string, pattern: '^$|^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$' }
+        credits: { type: string, maxLength: 2000 }
+        explicit: { type: boolean }
+        rightsBasis: { type: string, enum: [owner, licensed] }
+        rightsDeclaration: { type: string, minLength: 5, maxLength: 2000 }
+        ownershipConfirmed: { type: boolean }
+    QtoneActivityReferral:
+      type: object
+      required: [id, platform, destination, reference, source, occurredAt, memberReference, eligibilityReason, verifiedQtoneLinkVisit, verificationReason]
+      properties:
+        id: { type: string }
+        platform: { type: string }
+        destination: { type: string }
+        reference: { type: string }
+        source: { type: string }
+        occurredAt: { type: string, format: date-time }
+        memberReference: { type: string }
+        eligibilityReason: { type: string }
+        verifiedQtoneLinkVisit: { type: boolean }
+        verificationReason: { type: string }
+    QtoneActivityPlatform:
+      type: object
+      required: [platform, referrals, verifiedQtoneLinkVisits]
+      properties:
+        platform: { type: string }
+        referrals: { type: integer }
+        verifiedQtoneLinkVisits: { type: integer }
+    QtoneActivityPost:
+      type: object
+      required: [contentId, title, contentType, views, uniqueVisitors, eligibleViews]
+      properties:
+        contentId: { type: string, format: uuid }
+        title: { type: string }
+        contentType: { type: string }
+        views: { type: integer }
+        uniqueVisitors: { type: integer }
+        eligibleViews: { type: integer }
+    QtoneCreatorActivity:
+      type: object
+      required: [windowDays, rawReferrals, verifiedQtoneLinkVisits, qualifiedActivities, totalRecordedViews, postViews, postUniqueVisitors, uniqueVisitors, eligibleRewardViews, eligibleUniqueMembers, activePageViewers, nativeSessions, observedSeconds, completions, externalVerifiedPlays, platforms, posts, recent]
+      properties:
+        windowDays: { type: integer }
+        rawReferrals: { type: integer }
+        verifiedQtoneLinkVisits: { type: integer }
+        qualifiedActivities: { type: integer }
+        totalRecordedViews: { type: integer }
+        postViews: { type: integer }
+        postUniqueVisitors: { type: integer }
+        uniqueVisitors: { type: integer }
+        eligibleRewardViews: { type: integer }
+        eligibleUniqueMembers: { type: integer }
+        activePageViewers: { type: integer }
+        nativeSessions: { type: integer }
+        observedSeconds: { type: integer }
+        completions: { type: integer }
+        externalVerifiedPlays: { type: ["integer", "null"] }
+        platforms:
+          type: array
+          items: { $ref: "#/components/schemas/QtoneActivityPlatform" }
+        posts:
+          type: array
+          items: { $ref: "#/components/schemas/QtoneActivityPost" }
+        recent:
+          type: array
+          items: { $ref: "#/components/schemas/QtoneActivityReferral" }
+    QtoneCreatorPresence:
+      type: object
+      required: [activePageViewers, asOf]
+      properties:
+        activePageViewers: { type: integer }
+        asOf: { type: string, format: date-time }
     QtoneContentInput:
       type: object
       required: [title, description, category, contentType]
       properties:
+        release:
+          anyOf:
+            - $ref: "#/components/schemas/QtoneOriginalRelease"
+            - type: "null"
         title:
           type: string
           minLength: 2
@@ -6589,6 +8197,10 @@ components:
     QtoneContentUpdate:
       type: object
       properties:
+        release:
+          anyOf:
+            - $ref: "#/components/schemas/QtoneOriginalRelease"
+            - type: "null"
         title:
           type: string
           minLength: 2
@@ -6616,6 +8228,10 @@ components:
       type: object
       required: [id, title, description, category, contentType, mediaAssetId, thumbnailAssetId, sourcePlatform, sourceUrl, sourcePublishedAt, status, views, qualifiedViews, moderationNote, createdAt, updatedAt]
       properties:
+        release:
+          anyOf:
+            - $ref: "#/components/schemas/QtoneOriginalRelease"
+            - type: "null"
         id:
           type: string
           format: uuid
@@ -7090,13 +8706,15 @@ components:
           maxLength: 160
     QtoneUtilityCatalogResponse:
       type: object
-      required: [services, checkedAt]
+      required: [services, checkedAt, stripeCardAvailable]
       properties:
         playpawaAvailable:
           type: boolean
         paypalAvailable:
           type: boolean
         besoftAvailable:
+          type: boolean
+        stripeCardAvailable:
           type: boolean
         services:
           type: array
@@ -7117,6 +8735,27 @@ components:
           type: string
           minLength: 3
           maxLength: 80
+    QtoneUtilityPayerInput:
+      type: object
+      required: [payerPhone]
+      properties:
+        payerPhone:
+          type: string
+          minLength: 9
+          maxLength: 24
+    QtoneUtilityPayerVerification:
+      type: object
+      required: [network, verified, registeredName, reason]
+      properties:
+        network:
+          type: string
+          enum: [MTN]
+        verified:
+          type: boolean
+        registeredName:
+          type: ["string", "null"]
+        reason:
+          type: ["string", "null"]
     QtoneUtilityAmountOption:
       type: object
       required: [amount, currencyCode]
@@ -7150,6 +8789,12 @@ components:
         quoteId:
           type: string
           format: uuid
+        receiptToken:
+          type: string
+          minLength: 40
+          maxLength: 60
+          pattern: "^[A-Za-z0-9_-]+$"
+          description: Returned only to the signed internal Monetix utility-channel service; store encrypted and use only inside a secure receipt link, never as a standalone value.
         serviceName:
           type: string
         providerName:
@@ -7158,9 +8803,17 @@ components:
           type: string
         recipientName:
           type: ["string", "null"]
+        maskedServiceAccount:
+          type: string
+          maxLength: 24
         mtnRecipientVerified:
           type: boolean
         mtnRecipientPhone:
+          type: ["string", "null"]
+        airtelRecipientVerified:
+          type: boolean
+          description: True only when Airtel returned a successful registered-name lookup for this recipient.
+        airtelRecipientPhone:
           type: ["string", "null"]
         pricingType:
           type: string
@@ -7183,31 +8836,32 @@ components:
         expiresAt:
           type: string
           format: date-time
+    MonetixUtilityReceiptLinkInput:
+      type: object
+      required: [receiptToken]
+      properties:
+        receiptToken:
+          type: string
+          minLength: 40
+          maxLength: 60
+          pattern: "^[A-Za-z0-9_-]+$"
+        receiptStatus:
+          type: string
+          enum: [accepted, failed, failed_pdf, unknown]
+          description: Internal result of an attempted WhatsApp PDF delivery.
+    MonetixUtilityReceiptLinkResponse:
+      type: object
+      required: [receiptUrl]
+      properties:
+        receiptUrl:
+          type: ["string", "null"]
+          format: uri
     QtoneUtilityReceiptMessage:
       type: object
-      required: [fullMessage, smsMessage, smsCharacters, smsAvailable, unavailableReason, senderId, provider, smsStatus, statusMessage]
+      required: [fullMessage]
       properties:
-        provider:
-          type: string
-          enum: [galaxy, swiftcome]
-        senderId:
-          type: string
-          enum: [IZERE, BEPAY]
-        smsStatus:
-          type: string
-          enum: [not_requested, sending, submitted, failed, unknown]
-        statusMessage:
-          type: string
         fullMessage:
           type: string
-        smsMessage:
-          type: ["string", "null"]
-        smsCharacters:
-          type: ["integer", "null"]
-        smsAvailable:
-          type: boolean
-        unavailableReason:
-          type: ["string", "null"]
     QtoneUtilityReceiptPdfRequest:
       type: object
       properties:
@@ -7301,14 +8955,237 @@ components:
               failureCode: { type: ["string", "null"] }
               createdAt: { type: string, format: date-time }
               updatedAt: { type: string, format: date-time }
+    MonetixCashbackPolicy:
+      type: object
+      required: [version, rates, defaultBps, mobileMoneyOnly]
+      properties:
+        version: { type: integer }
+        rates: { type: object, additionalProperties: { type: integer, minimum: 0, maximum: 10000 } }
+        defaultBps: { type: integer }
+        mobileMoneyOnly: { type: boolean }
+    MonetixCashbackRateInput:
+      type: object
+      required: [version, rates]
+      properties:
+        version: { type: integer, minimum: 0 }
+        rates: { type: object, additionalProperties: { type: integer, minimum: 0, maximum: 10000 } }
+    MonetixCashbackApprovalChallenge:
+      type: object
+      required: [proposalId, expiresAt, maskedEmail]
+      properties:
+        proposalId: { type: string, format: uuid }
+        expiresAt: { type: string }
+        maskedEmail: { type: string }
+    MonetixCashbackApprovalInput:
+      type: object
+      required: [proposalId, code]
+      properties:
+        proposalId: { type: string, format: uuid }
+        code: { type: string, pattern: '^\d{6}$' }
+    MonetixCashbackPolicyVersion:
+      type: object
+      required: [version, rates, actorId, notificationStatus, createdAt]
+      properties:
+        version: { type: integer }
+        rates: { type: object, additionalProperties: { type: integer } }
+        actorId: { type: string }
+        notificationStatus: { type: string }
+        createdAt: { type: string }
+    MonetixCashbackSettings:
+      allOf:
+        - $ref: "#/components/schemas/MonetixCashbackPolicy"
+        - type: object
+          required: [history]
+          properties:
+            history: { type: array, items: { $ref: "#/components/schemas/MonetixCashbackPolicyVersion" } }
+    MonetixCashbackTransfer:
+      type: object
+      required: [beneficiary, recipient, amount, state, transferId, reference, networkReference, providerReference, providerDisbursementConfirmed]
+      properties:
+        beneficiary: { type: string }
+        recipient: { type: string }
+        amount: { type: integer }
+        state: { type: string }
+        transferId: { type: [string, "null"] }
+        reference: { type: [string, "null"] }
+        networkReference: { type: [string, "null"] }
+        providerReference: { type: [string, "null"] }
+        providerDisbursementConfirmed: { type: boolean }
+    MonetixCashbackTransaction:
+      type: object
+      required: [orderId, utility, serviceName, paymentStatus, deliveryStatus, disbursementStatus, amount, cashbackAmount, collectionAmount, rateBps, policyVersion, payerPhone, recipientPhone, collectionPhone, collectionId, collectionReference, providerStatus, networkReference, providerReference, providerDisbursementConfirmed, destination, fundingMode, createdAt, paymentConfirmedAt, confirmedAt, lastCheckedAt, nextCheckAt, checkAttempts, alert, transfers]
+      properties:
+        orderId: { type: string }
+        utility: { type: string }
+        serviceName: { type: string }
+        paymentStatus: { type: string }
+        deliveryStatus: { type: string }
+        disbursementStatus: { type: string }
+        amount: { type: integer }
+        cashbackAmount: { type: integer }
+        collectionAmount: { type: integer }
+        rateBps: { type: integer }
+        policyVersion: { type: integer }
+        payerPhone: { type: string }
+        recipientPhone: { type: string }
+        collectionPhone: { type: string }
+        collectionId: { type: [string, "null"] }
+        collectionReference: { type: [string, "null"] }
+        providerStatus: { type: [string, "null"] }
+        networkReference: { type: [string, "null"] }
+        providerReference: { type: [string, "null"] }
+        providerDisbursementConfirmed: { type: boolean }
+        destination: { type: string }
+        fundingMode: { type: string }
+        createdAt: { type: string }
+        paymentConfirmedAt: { type: [string, "null"] }
+        confirmedAt: { type: [string, "null"] }
+        lastCheckedAt: { type: [string, "null"] }
+        nextCheckAt: { type: [string, "null"] }
+        checkAttempts: { type: integer }
+        alert: { type: [string, "null"] }
+        transfers: { type: array, items: { $ref: "#/components/schemas/MonetixCashbackTransfer" } }
+    MonetixCashbackEvent:
+      type: object
+      required: [id, paymentStatus, disbursementStatus, createdAt]
+      properties:
+        id: { type: string }
+        paymentStatus: { type: string }
+        disbursementStatus: { type: string }
+        createdAt: { type: string }
+    MonetixCashbackDetail:
+      type: object
+      required: [transaction, events]
+      properties:
+        transaction: { $ref: "#/components/schemas/MonetixCashbackTransaction" }
+        events: { type: array, items: { $ref: "#/components/schemas/MonetixCashbackEvent" } }
+    MonetixCashbackReport:
+      type: object
+      required: [items, totalCount, offset, hasMore, chargedAmount, cashbackDue, cashbackPaid, cashbackOutstanding, alertCount]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/MonetixCashbackTransaction" } }
+        totalCount: { type: integer }
+        offset: { type: integer }
+        hasMore: { type: boolean }
+        chargedAmount: { type: number }
+        cashbackDue: { type: number }
+        cashbackPaid: { type: number }
+        cashbackOutstanding: { type: number }
+        alertCount: { type: integer }
+    MonetixUtilityChatMessage:
+      type: object
+      required: [key, rw, en, sw, fr]
+      properties:
+        key: { type: string }
+        rw: { type: string, minLength: 1, maxLength: 1200 }
+        en: { type: string, minLength: 1, maxLength: 1200 }
+        sw: { type: string, minLength: 1, maxLength: 1200 }
+        fr: { type: string, minLength: 1, maxLength: 1200 }
+    MonetixUtilityChatCopy:
+      type: object
+      required: [version, actorId, updatedAt, messages]
+      properties:
+        version: { type: integer, minimum: 0 }
+        actorId: { type: ["string", "null"] }
+        updatedAt: { type: ["string", "null"], format: date-time }
+        messages:
+          type: array
+          items: { $ref: "#/components/schemas/MonetixUtilityChatMessage" }
+    MonetixUtilityChatCopyUpdate:
+      type: object
+      required: [version, messages]
+      properties:
+        version: { type: integer, minimum: 0 }
+        messages:
+          type: array
+          items: { $ref: "#/components/schemas/MonetixUtilityChatMessage" }
+    MonetixEjohezaOptions:
+      type: object
+      required: [receiverPhone, version, cashbackBps]
+      properties:
+        receiverPhone: { type: string }
+        version: { type: integer }
+        cashbackBps: { type: integer, enum: [200] }
+    MonetixEjohezaSettingsInput:
+      type: object
+      required: [receiverPhone, version]
+      properties:
+        receiverPhone: { type: string, minLength: 9, maxLength: 24 }
+        version: { type: integer, minimum: 0 }
+    MonetixEjohezaSettingsVersion:
+      type: object
+      required: [receiverPhone, version, actorId, createdAt]
+      properties:
+        receiverPhone: { type: string }
+        version: { type: integer }
+        actorId: { type: string }
+        createdAt: { type: string, format: date-time }
+    MonetixEjohezaReportPhoneInput:
+      type: object
+      required: [payerPhone]
+      properties:
+        payerPhone: { type: string, minLength: 9, maxLength: 24 }
+    MonetixEjohezaReportChallenge:
+      type: object
+      required: [challengeId, expiresAt]
+      properties:
+        challengeId: { type: string, format: uuid }
+        expiresAt: { type: string, format: date-time }
+    MonetixEjohezaReportCodeInput:
+      type: object
+      required: [challengeId, code]
+      properties:
+        challengeId: { type: string, format: uuid }
+        code: { type: string, pattern: '^\d{6}$' }
+    MonetixEjohezaTransaction:
+      type: object
+      required: [orderId, payerPhone, customerName, receiverPhone, amount, status, mobileMoneyReference, collectionId, collectionReference, transfers, createdAt, confirmedAt]
+      properties:
+        orderId: { type: string, format: uuid }
+        payerPhone: { type: string }
+        customerName: { type: ["string", "null"] }
+        receiverPhone: { type: string }
+        amount: { type: integer }
+        status: { type: string, enum: [pending, collected, failed, review] }
+        mobileMoneyReference: { type: ["string", "null"] }
+        collectionId: { type: ["string", "null"] }
+        collectionReference: { type: ["string", "null"] }
+        transfers: { type: array, items: { $ref: "#/components/schemas/MonetixCashbackTransfer" } }
+        createdAt: { type: string, format: date-time }
+        confirmedAt: { type: ["string", "null"], format: date-time }
+    MonetixEjohezaCustomerTotal:
+      type: object
+      required: [payerPhone, collectedAmount, pendingAmount, transactionCount]
+      properties:
+        payerPhone: { type: string }
+        collectedAmount: { type: integer }
+        pendingAmount: { type: integer }
+        transactionCount: { type: integer }
+    MonetixEjohezaReport:
+      type: object
+      required: [collectedAmount, pendingAmount, transactionCount, officialEjohezaCreditConfirmed, items, customers, hasMore, offset]
+      properties:
+        collectedAmount: { type: integer }
+        pendingAmount: { type: integer }
+        transactionCount: { type: integer }
+        officialEjohezaCreditConfirmed: { type: boolean, enum: [false] }
+        offset: { type: integer }
+        hasMore: { type: boolean }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/MonetixEjohezaTransaction" }
+        customers:
+          type: array
+          items: { $ref: "#/components/schemas/MonetixEjohezaCustomerTotal" }
     QtoneUtilityOrderInput:
       type: object
-      required: [quoteId, amount, payerPhone]
+      required: [quoteId, amount]
       properties:
+        cashbackPolicyVersion: { type: integer, minimum: 0 }
         paymentProvider:
           type: string
-          description: Selected Rwanda provider. Mopay Mobile Money is the QTONE checkout default.
-          enum: [mobile_money, besoft, playpawa, paypal]
+          description: Selected payment method. Monetix supports Mobile Money and hosted Stripe card checkout; QTONE methods remain unchanged.
+          enum: [mobile_money, besoft, playpawa, paypal, stripe]
           default: mobile_money
         paypalQuoteId:
           type: string
@@ -7332,6 +9209,15 @@ components:
           maxLength: 100
         recipientConfirmed:
           type: boolean
+        detailsConfirmed:
+          type: boolean
+          description: Explicit approval of supplier-returned customer and service details
+        rewardDestination:
+          type: string
+          enum: [cashback, ejoheza]
+        savingsSettingsVersion:
+          type: integer
+          minimum: 0
     QtoneUtilityPaymentClaimInput:
       type: object
       required: [note]
@@ -7378,16 +9264,31 @@ components:
       type: object
       required: [id, serviceName, providerName, amount, currencyCode, status, paymentStatus, deliveryStatus, createdAt, updatedAt, accessExpiresAt, message, receipt, paymentRoute, supportClaimStatus, supportClaimNote, supportClaimReference, supportClaimedAt, adminSupportNote, adminSupportAt]
       properties:
+        market:
+          type: string
+          enum: [qtone, monetix]
+        cashback:
+          type: ["object", "null"]
+          required: [amount, collectionAmount, state, reference]
+          properties:
+            amount: { type: integer, minimum: 0 }
+            collectionAmount: { type: integer, minimum: 0 }
+            state: { type: string, enum: [pending, paid, review] }
+            reference: { type: ["string", "null"] }
+            rewardDestination: { type: string, enum: [cashback, ejoheza] }
+            providerDisbursementConfirmed: { type: boolean }
+            providerReference: { type: ["string", "null"] }
+            recipientWalletConfirmed: { type: boolean }
         verticalId: { type: string }
         checkoutUrl: { type: ["string", "null"] }
         paypalPaymentId: { type: ["string", "null"] }
         paypalAmountMinor: { type: ["integer", "null"] }
         collectionProvider:
           type: string
-          enum: [mobile_money, paypal]
+          enum: [mobile_money, paypal, stripe]
         paymentRoute:
           type: string
-          enum: [mobile_money, alternate_mobile_money, paypal]
+          enum: [mobile_money, alternate_mobile_money, paypal, card]
         totalAmount: { type: integer, minimum: 1 }
         serviceCharge: { type: integer, minimum: 0 }
         id:
@@ -7418,11 +9319,26 @@ components:
         updatedAt:
           type: string
           format: date-time
+        paymentStartedAt:
+          type: ["string", "null"]
+          format: date-time
+        paymentConfirmedAt:
+          type: ["string", "null"]
+          format: date-time
+        deliveryCompletedAt:
+          type: ["string", "null"]
+          format: date-time
+        durationSeconds:
+          type: ["integer", "null"]
+          minimum: 0
         accessExpiresAt:
           type: ["string", "null"]
           format: date-time
         message:
           type: string
+        receiptWhatsappStatus:
+          type: ["string", "null"]
+          enum: [sending, accepted, failed, failed_pdf, unknown, not_sent, null]
         receipt:
           oneOf:
             - $ref: "#/components/schemas/QtoneUtilityReceipt"
@@ -7435,16 +9351,35 @@ components:
         adminSupportAt: { type: ["string", "null"], format: date-time }
     QtoneUtilityTransferStatus:
       type: object
-      required: [id, transactionId, state]
+      required: [id, transactionId, providerReference, state, amount, beneficiary, recordedAt, confirmedAt]
       properties:
         id: { type: ["string", "null"] }
+        # transactionId is a verified recipient-side Mobile Money transaction ID.
         transactionId: { type: ["string", "null"] }
+        providerReference: { type: ["string", "null"] }
         state:
           type: string
           enum: [pending, succeeded, failed, review]
+        amount: { type: ["integer", "null"], minimum: 0 }
+        beneficiary: { type: ["string", "null"] }
+        recordedAt: { type: ["string", "null"], format: date-time }
+        confirmedAt: { type: ["string", "null"], format: date-time }
+    QtoneUtilityFinancialEntry:
+      type: object
+      required: [direction, amount, currencyCode, beneficiary, status, reference, providerReference, transferId, occurredAt]
+      properties:
+        direction: { type: string, enum: [debit, credit] }
+        amount: { type: integer, minimum: 0 }
+        currencyCode: { type: string, enum: [RWF] }
+        beneficiary: { type: string }
+        status: { type: string }
+        reference: { type: ["string", "null"] }
+        providerReference: { type: ["string", "null"] }
+        transferId: { type: ["string", "null"] }
+        occurredAt: { type: ["string", "null"], format: date-time }
     QtoneUtilityAdminOrder:
       type: object
-      required: [id, serviceName, providerName, amount, currencyCode, status, paymentStatus, deliveryStatus, paymentReference, collectionProvider, collectionProviderStatus, collectionConfirmed, collectedAmount, maskedPaymentPhone, maskedServiceAccount, createdAt, updatedAt, accessExpiresAt, supportClaimStatus, supportClaimNote, supportClaimReference, supportClaimedAt, adminSupportNote, adminSupportAt]
+      required: [id, serviceName, providerName, amount, currencyCode, status, paymentStatus, deliveryStatus, paymentReference, collectionProvider, collectionProviderStatus, collectionConfirmed, collectedAmount, maskedPaymentPhone, maskedServiceAccount, createdAt, updatedAt, paymentStartedAt, paymentConfirmedAt, deliveryCompletedAt, durationSeconds, debitAmount, creditAmount, financialEntries, accessExpiresAt, supportClaimStatus, supportClaimNote, supportClaimReference, supportClaimedAt, adminSupportNote, adminSupportAt]
       properties:
         collectionTransactionReference:
           type: ["string", "null"]
@@ -7478,7 +9413,7 @@ components:
           type: ["string", "null"]
         collectionProvider:
           type: string
-          enum: [besoft, playpawa, paypal]
+          enum: [besoft, playpawa, paypal, stripe]
         collectionProviderStatus:
           type: ["string", "null"]
         collectionConfirmed:
@@ -7496,6 +9431,28 @@ components:
         updatedAt:
           type: string
           format: date-time
+        paymentStartedAt:
+          type: ["string", "null"]
+          format: date-time
+        paymentConfirmedAt:
+          type: ["string", "null"]
+          format: date-time
+        deliveryCompletedAt:
+          type: ["string", "null"]
+          format: date-time
+        durationSeconds:
+          type: ["integer", "null"]
+          minimum: 0
+        debitAmount:
+          type: ["integer", "null"]
+          minimum: 0
+        creditAmount:
+          type: ["integer", "null"]
+          minimum: 0
+        financialEntries:
+          type: array
+          items:
+            $ref: "#/components/schemas/QtoneUtilityFinancialEntry"
         accessExpiresAt:
           type: ["string", "null"]
           format: date-time
@@ -7536,6 +9493,12 @@ components:
         confirmedCollectedRwf:
           type: integer
           minimum: 0
+        debitTotalRwf:
+          type: integer
+          minimum: 0
+        creditTotalRwf:
+          type: integer
+          minimum: 0
         orders:
           type: array
           items:
@@ -7544,6 +9507,130 @@ components:
         pageSize: { type: integer, minimum: 1, maximum: 100 }
         totalRows: { type: integer, minimum: 0 }
         totalPages: { type: integer, minimum: 1 }
+    MonetixAdminGiftRoute:
+      type: object
+      required: [provider, countryCode, currencyCode, debitMethod, debitName, creditMethod, creditName]
+      properties:
+        provider: { type: string, minLength: 1 }
+        countryCode: { type: string, pattern: "^[A-Z]{2}$" }
+        currencyCode: { type: string, pattern: "^[A-Z]{3}$" }
+        debitMethod: { type: string, minLength: 1 }
+        debitName: { type: string, minLength: 1 }
+        creditMethod: { type: string, minLength: 1 }
+        creditName: { type: string, minLength: 1 }
+    MonetixAdminGift:
+      type: object
+      required: [id, giftName, amount, countryCode, currencyCode, provider, debitMethod, creditMethod, maskedPayerPhone, maskedRecipientPhone, recipientCredits, status, providerTransactionId, providerStatus, debitReference, creditReference, failureCode, requestedAt, startedAt, paidAt]
+      properties:
+        id: { type: string, format: uuid }
+        giftName: { type: string }
+        amount: { type: number, exclusiveMinimum: 0, maximum: 1000000000000 }
+        countryCode: { type: string, pattern: "^[A-Z]{2}$" }
+        currencyCode: { type: string, pattern: "^[A-Z]{3}$" }
+        provider: { type: string }
+        debitMethod: { type: string }
+        creditMethod: { type: string }
+        maskedPayerPhone: { type: string }
+        maskedRecipientPhone: { type: string }
+        recipientCredits:
+          type: array
+          items: { $ref: "#/components/schemas/MonetixAdminGiftRecipientCredit" }
+        status: { type: string, enum: [draft, starting, awaiting_payer, processing, paid, failed, review] }
+        providerTransactionId: { type: ["string", "null"] }
+        providerStatus: { type: ["string", "null"] }
+        debitReference: { type: ["string", "null"] }
+        creditReference: { type: ["string", "null"] }
+        failureCode: { type: ["string", "null"] }
+        requestedAt: { type: string, format: date-time }
+        startedAt: { type: ["string", "null"], format: date-time }
+        paidAt: { type: ["string", "null"], format: date-time }
+    MonetixAdminGiftDashboard:
+      type: object
+      required: [generatedAt, providerStatus, routes, gifts]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        providerStatus: { type: string }
+        routes:
+          type: array
+          items: { $ref: "#/components/schemas/MonetixAdminGiftRoute" }
+        gifts:
+          type: array
+          items: { $ref: "#/components/schemas/MonetixAdminGift" }
+    MonetixAdminGiftRecipientCredit:
+      type: object
+      required: [maskedPhone, amount, status, reference]
+      properties:
+        maskedPhone: { type: string }
+        amount: { type: integer, minimum: 1, maximum: 1000000000000 }
+        status: { type: string, enum: [not_started, pending, succeeded, failed, review] }
+        reference: { type: ["string", "null"] }
+    MonetixAdminGiftInput:
+      type: object
+      required: [giftName, countryCode, payerPhone, recipientCredits]
+      properties:
+        giftName: { type: string, minLength: 2, maxLength: 100 }
+        countryCode: { type: string, enum: [RW, TZ] }
+        payerPhone: { type: string, minLength: 9, maxLength: 20 }
+        recipientCredits:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: object
+            required: [phone, amount]
+            properties:
+              phone: { type: string, minLength: 9, maxLength: 20 }
+              amount: { type: integer, minimum: 1, maximum: 1000000000000 }
+    StartMonetixAdminGiftInput:
+      type: object
+      required: [confirmPayerLast4, confirmRecipientLast4s]
+      properties:
+        confirmPayerLast4: { type: string, pattern: "^[0-9]{4}$" }
+        confirmRecipientLast4s:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { type: string, pattern: "^[0-9]{4}$" }
+    MonetixPlayPawaTestInput:
+      type: object
+      required: [phoneNumber, confirmPhoneLast4, acknowledgeExactSplit]
+      properties:
+        phoneNumber: { type: string, minLength: 9, maxLength: 16, pattern: "^\\+[1-9][0-9]{7,14}$" }
+        confirmPhoneLast4: { type: string, pattern: "^[0-9]{4}$" }
+        acknowledgeExactSplit: { type: boolean, enum: [true] }
+    MonetixPlayPawaTestTransfer:
+      type: object
+      required: [id, maskedPhone, amount, collectionAmount, cashbackAmount, status, providerStatus, collectionId, collectionReference, collectionStatus, collectionTransferId, collectionTransferReference, collectionTransferStatus, collectionNetworkReference, cashbackTransferId, cashbackTransferReference, cashbackTransferStatus, cashbackNetworkReference, failureCode, requestedAt, paidAt]
+      properties:
+        id: { type: string, format: uuid }
+        maskedPhone: { type: string }
+        amount: { type: integer, enum: [100] }
+        collectionAmount: { type: integer, enum: [98] }
+        cashbackAmount: { type: integer, enum: [2] }
+        status: { type: string, enum: [starting, awaiting_payer, processing, paid, failed, review] }
+        providerStatus: { type: ["string", "null"] }
+        collectionId: { type: ["string", "null"] }
+        collectionReference: { type: ["string", "null"] }
+        collectionStatus: { type: ["string", "null"] }
+        collectionTransferId: { type: ["string", "null"] }
+        collectionTransferReference: { type: ["string", "null"] }
+        collectionTransferStatus: { type: ["string", "null"] }
+        collectionNetworkReference: { type: ["string", "null"] }
+        cashbackTransferId: { type: ["string", "null"] }
+        cashbackTransferReference: { type: ["string", "null"] }
+        cashbackTransferStatus: { type: ["string", "null"] }
+        cashbackNetworkReference: { type: ["string", "null"] }
+        failureCode: { type: ["string", "null"] }
+        requestedAt: { type: string, format: date-time }
+        paidAt: { type: ["string", "null"], format: date-time }
+    MonetixPlayPawaTestDashboard:
+      type: object
+      required: [providerConfigured, tests]
+      properties:
+        providerConfigured: { type: boolean }
+        tests:
+          type: array
+          items: { $ref: "#/components/schemas/MonetixPlayPawaTestTransfer" }
     CreateQtoneUtilitySettlementBody:
       type: object
       required: [amount]
@@ -7743,6 +9830,42 @@ components:
           format: uri
         streamKey:
           type: string
+    QtoneMainLiveGame:
+      type: object
+      required: [title, playerUrl, enabled, updatedAt]
+      properties:
+        title:
+          type: string
+        playerUrl:
+          type: string
+          format: uri
+        enabled:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+    QtoneMainLiveGameResponse:
+      type: object
+      required: [game]
+      properties:
+        game:
+          oneOf:
+            - $ref: "#/components/schemas/QtoneMainLiveGame"
+            - type: "null"
+    QtoneMainLiveGameInput:
+      type: object
+      required: [title, playerUrl, enabled]
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 160
+        playerUrl:
+          type: string
+          format: uri
+          maxLength: 2000
+        enabled:
+          type: boolean
     QtoneEventInput:
       type: object
       required: [title, description, countryCode, countryName, city, venue, eventUrl, organizerHandle, status, startsAt, endsAt]
@@ -8279,7 +10402,7 @@ components:
           maxLength: 500
         socialLinks:
           type: array
-          maxItems: 10
+          maxItems: 20
           items:
             $ref: "#/components/schemas/QtoneSocialLink"
         status:
@@ -8344,7 +10467,7 @@ components:
               maxLength: 500
             socialLinks:
               type: array
-              maxItems: 10
+              maxItems: 20
               items:
                 $ref: "#/components/schemas/QtoneSocialLink"
     QtoneContentReviewInput:
@@ -8704,10 +10827,12 @@ components:
         minimumWatchSeconds: { type: integer }
     MonetixMobileConfig:
       type: object
-      required: [available, providerAvailable, amount, currency, countryCode, accessDays]
+      required: [available, providerAvailable, mopayAvailable, besoftAvailable, amount, currency, countryCode, accessDays]
       properties:
         available: { type: boolean }
         providerAvailable: { type: boolean }
+        mopayAvailable: { type: boolean }
+        besoftAvailable: { type: boolean }
         amount: { type: [integer, "null"] }
         currency: { type: string, enum: [RWF, TZS] }
         countryCode: { type: string, enum: [RW, TZ] }
@@ -8717,12 +10842,14 @@ components:
       required: [phone]
       properties:
         phone: { type: string, minLength: 10, maxLength: 24 }
+        provider: { type: string, enum: [playpawa, besoft] }
     MonetixMobilePassState:
       type: object
       required: [id, status, amount, currency, accessExpiresAt, message]
       properties:
         id: { type: [string, "null"] }
         status: { type: string, enum: [none, pending, paid, failed] }
+        provider: { type: [string, "null"], enum: [playpawa, besoft, null] }
         amount: { type: [integer, "null"] }
         currency: { type: string, enum: [RWF, TZS] }
         accessExpiresAt: { type: [string, "null"], format: date-time }
@@ -9151,7 +11278,7 @@ components:
           type: string
     PublicRadioStation:
       type: object
-      required: [slug, stationName, description, frequency, logoUrl, streamUrl, status, listeners, bitrate, nowPlaying, price, currency, accessDays, paymentMethod, checkoutEnabled]
+      required: [slug, stationName, description, frequency, logoUrl, streamUrl, status, listeners, bitrate, nowPlaying, price, currency, accessDays, paymentMethod, checkoutEnabled, mopayAvailable, besoftAvailable]
       properties:
         slug:
           type: string
@@ -9188,6 +11315,10 @@ components:
           enum: [mtn_momo_collection, azam_pay_collection]
         checkoutEnabled:
           type: boolean
+        mopayAvailable:
+          type: boolean
+        besoftAvailable:
+          type: boolean
     ListenerCheckoutInput:
       type: object
       required: [payerMsisdn, payerEmail, idempotencyKey]
@@ -9204,6 +11335,9 @@ components:
         idempotencyKey:
           type: string
           format: uuid
+        provider:
+          type: string
+          enum: [besoft, playpawa]
     ListenerAccessRecoveryInput:
       type: object
       required: [email, payerMsisdn]
@@ -9272,13 +11406,16 @@ components:
             $ref: "#/components/schemas/RecoveredListenerCode"
     ListenerCheckout:
       type: object
-      required: [id, stationSlug, status, amount, currency, accessDays, accessCode, message]
+      required: [id, stationSlug, status, amount, currency, accessDays, accessCode, message, provider]
       properties:
         id:
           type: string
           format: uuid
         stationSlug:
           type: string
+        provider:
+          type: string
+          enum: [besoft, playpawa]
         status:
           type: string
           enum: [pending, succeeded, failed]

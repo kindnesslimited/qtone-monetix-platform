@@ -5,6 +5,198 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type AyrshareCreatorStatusProfileState = typeof AyrshareCreatorStatusProfileState[keyof typeof AyrshareCreatorStatusProfileState];
+
+
+export const AyrshareCreatorStatusProfileState = {
+  not_created: 'not_created',
+  provisioning: 'provisioning',
+  ready: 'ready',
+  reconciliation_required: 'reconciliation_required',
+} as const;
+
+export interface AyrshareAccount {
+  platform: string;
+  displayName: string;
+}
+
+export type AyrsharePublicationEntryMetricsState = typeof AyrsharePublicationEntryMetricsState[keyof typeof AyrsharePublicationEntryMetricsState] | null;
+
+
+export const AyrsharePublicationEntryMetricsState = {
+  available: 'available',
+  unavailable: 'unavailable',
+  error: 'error',
+} as const;
+
+export interface AyrsharePublicationEntry {
+  id: string;
+  contentId: string;
+  title: string;
+  platform: string;
+  state: string;
+  message: string;
+  scheduledAt?: string | null;
+  viewCount?: number | null;
+  impressionCount?: number | null;
+  reachCount?: number | null;
+  likeCount?: number | null;
+  commentCount?: number | null;
+  shareCount?: number | null;
+  metricsState?: AyrsharePublicationEntryMetricsState;
+  metricsUpdatedAt: string | null;
+  createdAt: string;
+}
+
+export interface AyrshareCreatorStatus {
+  configured: boolean;
+  profileState: AyrshareCreatorStatusProfileState;
+  accounts: AyrshareAccount[];
+  publications?: AyrsharePublicationEntry[];
+  publicationTotal: number;
+  publicationPage: number;
+  publicationTotalPages: number;
+  totalViewCount: number;
+  totalImpressionCount: number;
+}
+
+export interface AyrshareLinkSession {
+  url: string;
+}
+
+export type AyrsharePublicationInputPlatformsItem = typeof AyrsharePublicationInputPlatformsItem[keyof typeof AyrsharePublicationInputPlatformsItem];
+
+
+export const AyrsharePublicationInputPlatformsItem = {
+  instagram: 'instagram',
+  facebook: 'facebook',
+  tiktok: 'tiktok',
+  youtube: 'youtube',
+  snapchat: 'snapchat',
+  twitter: 'twitter',
+} as const;
+
+export interface AyrsharePublicationInput {
+  contentId: string;
+  /**
+     * @minItems 1
+     * @maxItems 6
+     */
+  platforms: AyrsharePublicationInputPlatformsItem[];
+  rightsConfirmed: boolean;
+  publicPostingConfirmed?: boolean;
+  scheduledAt?: string;
+}
+
+export type AyrsharePublicationResultState = typeof AyrsharePublicationResultState[keyof typeof AyrsharePublicationResultState];
+
+
+export const AyrsharePublicationResultState = {
+  scheduled: 'scheduled',
+  submitted: 'submitted',
+  failed: 'failed',
+  unknown: 'unknown',
+  cancelled: 'cancelled',
+} as const;
+
+export interface AyrsharePublicationResult {
+  state: AyrsharePublicationResultState;
+  message: string;
+}
+
+export interface AyrshareMetricsRefreshResult {
+  refreshed: number;
+  unavailable: number;
+}
+
+export type AyrshareAdminPublication = AyrsharePublicationEntry & {
+  creatorId: string;
+  creatorName: string;
+  creatorHandle: string;
+};
+
+export interface AyrshareAdminReport {
+  generatedAt: string;
+  totalPosts: number;
+  scheduledPosts: number;
+  publishedPosts: number;
+  failedPosts: number;
+  viewCount: number;
+  impressionCount: number;
+  page: number;
+  totalPages: number;
+  rows: AyrshareAdminPublication[];
+}
+
+export type CentralSocialPlatform = typeof CentralSocialPlatform[keyof typeof CentralSocialPlatform];
+
+
+export const CentralSocialPlatform = {
+  instagram: 'instagram',
+  facebook: 'facebook',
+  tiktok: 'tiktok',
+  x: 'x',
+} as const;
+
+export type CentralSocialProviderStatusMemberAccess = typeof CentralSocialProviderStatusMemberAccess[keyof typeof CentralSocialProviderStatusMemberAccess];
+
+
+export const CentralSocialProviderStatusMemberAccess = {
+  disabled: 'disabled',
+} as const;
+
+export interface CentralSocialProviderStatus {
+  platform: CentralSocialPlatform;
+  name: string;
+  memberAccess: CentralSocialProviderStatusMemberAccess;
+  reason: string;
+}
+
+export type CentralSocialBrowserStatusProfileState = typeof CentralSocialBrowserStatusProfileState[keyof typeof CentralSocialBrowserStatusProfileState];
+
+
+export const CentralSocialBrowserStatusProfileState = {
+  empty: 'empty',
+  saved_unverified: 'saved_unverified',
+} as const;
+
+export type CentralSocialBrowserStatusMemberAccess = typeof CentralSocialBrowserStatusMemberAccess[keyof typeof CentralSocialBrowserStatusMemberAccess];
+
+
+export const CentralSocialBrowserStatusMemberAccess = {
+  disabled: 'disabled',
+} as const;
+
+export interface CentralSocialBrowserStatus {
+  revision: string;
+  profileState: CentralSocialBrowserStatusProfileState;
+  /** @nullable */
+  savedAt: string | null;
+  operatorSessionActive: boolean;
+  privateAdminSignInRequired: boolean;
+  cleanupPending: boolean;
+  memberAccess: CentralSocialBrowserStatusMemberAccess;
+  providers: CentralSocialProviderStatus[];
+}
+
+export type CentralSocialBrowserSessionInputViewport = {
+  /**
+     * @minimum 320
+     * @maximum 3840
+     */
+  width: number;
+  /**
+     * @minimum 64
+     * @maximum 2160
+     */
+  height: number;
+};
+
+export interface CentralSocialBrowserSessionInput {
+  platform: CentralSocialPlatform;
+  viewport: CentralSocialBrowserSessionInputViewport;
+}
+
 export type QtoneRemoteBrowserSessionInputViewport = {
   /**
      * @minimum 320
@@ -57,6 +249,161 @@ export interface MonetixWhatsAppProviderState {
   /** @nullable */
   errorCode: number | null;
   phoneNumbers: MonetixWhatsAppProviderPhone[];
+}
+
+export type MonetixUtilityChannelReportReadinessAssistantMode = typeof MonetixUtilityChannelReportReadinessAssistantMode[keyof typeof MonetixUtilityChannelReportReadinessAssistantMode];
+
+
+export const MonetixUtilityChannelReportReadinessAssistantMode = {
+  scripted: 'scripted',
+} as const;
+
+export type MonetixUtilityChannelReportReadiness = {
+  motariAuthConfigured: boolean;
+  motariEndActionConfigured: boolean;
+  whatsappWebhookConfigured: boolean;
+  whatsappSenderConfigured: boolean;
+  assistantMode: MonetixUtilityChannelReportReadinessAssistantMode;
+};
+
+export type MonetixUtilityChannelReportSummary = {
+  totalSessions: number;
+  completedSessions: number;
+  failedSessions: number;
+  cancelledSessions: number;
+  timedOutSessions: number;
+  billableSessions: number;
+  revenueRwf: number;
+};
+
+export type MonetixUtilityChannelReportSeriesItem = {
+  bucket: string;
+  totalSessions: number;
+  billableSessions: number;
+  revenueRwf: number;
+};
+
+export type MonetixUtilityChannelSessionChannel = typeof MonetixUtilityChannelSessionChannel[keyof typeof MonetixUtilityChannelSessionChannel];
+
+
+export const MonetixUtilityChannelSessionChannel = {
+  ussd: 'ussd',
+  whatsapp: 'whatsapp',
+} as const;
+
+export type MonetixUtilityChannelSessionBillingStatus = typeof MonetixUtilityChannelSessionBillingStatus[keyof typeof MonetixUtilityChannelSessionBillingStatus];
+
+
+export const MonetixUtilityChannelSessionBillingStatus = {
+  non_billable: 'non_billable',
+  billable: 'billable',
+} as const;
+
+export type MonetixUtilityChannelSessionInteractionHistoryItem = {
+  at: string;
+  action: string;
+  status?: string;
+};
+
+export interface MonetixUtilityChannelSession {
+  id: string;
+  channel: MonetixUtilityChannelSessionChannel;
+  sessionId: string;
+  maskedPhone: string;
+  /** @nullable */
+  countryCode: string | null;
+  /** @nullable */
+  networkCode: string | null;
+  status: string;
+  /** @nullable */
+  selectedService: string | null;
+  /** @nullable */
+  orderId: string | null;
+  billingStatus: MonetixUtilityChannelSessionBillingStatus;
+  billingAmount: number;
+  startedAt: string;
+  /** @nullable */
+  endedAt: string | null;
+  durationSeconds: number;
+  interactionHistory: MonetixUtilityChannelSessionInteractionHistoryItem[];
+}
+
+export type MonetixUtilityChannelSupportTicketChannel = typeof MonetixUtilityChannelSupportTicketChannel[keyof typeof MonetixUtilityChannelSupportTicketChannel];
+
+
+export const MonetixUtilityChannelSupportTicketChannel = {
+  ussd: 'ussd',
+  whatsapp: 'whatsapp',
+} as const;
+
+export type MonetixUtilityChannelSupportTicketStatus = typeof MonetixUtilityChannelSupportTicketStatus[keyof typeof MonetixUtilityChannelSupportTicketStatus];
+
+
+export const MonetixUtilityChannelSupportTicketStatus = {
+  open: 'open',
+  resolved: 'resolved',
+} as const;
+
+export interface MonetixUtilityChannelSupportTicket {
+  id: string;
+  channel: MonetixUtilityChannelSupportTicketChannel;
+  /** @nullable */
+  sessionId: string | null;
+  maskedPhone: string;
+  message: string;
+  createdAt: string;
+  status: MonetixUtilityChannelSupportTicketStatus;
+}
+
+export interface MonetixUtilityChannelReport {
+  readiness: MonetixUtilityChannelReportReadiness;
+  summary: MonetixUtilityChannelReportSummary;
+  sessions: MonetixUtilityChannelSession[];
+  support: MonetixUtilityChannelSupportTicket[];
+  series: MonetixUtilityChannelReportSeriesItem[];
+}
+
+export interface MonetixMotariUssdInput {
+  /** @maxLength 200 */
+  Country: string;
+  /** @maxLength 240 */
+  input: string;
+  /** @maxLength 200 */
+  language: string;
+  /** @maxLength 200 */
+  msisdn: string;
+  /** @maxLength 200 */
+  networkCode: string;
+  /** @maxLength 200 */
+  newRequest: string;
+  /**
+     * @minLength 4
+     * @maxLength 200
+     */
+  sessionId: string;
+}
+
+export interface MonetixMotariUssdResponse {
+  /** @maxLength 12 */
+  action: string;
+  /** @maxLength 480 */
+  message: string;
+}
+
+export type MonetixUtilityChannelSupportUpdateInputStatus = typeof MonetixUtilityChannelSupportUpdateInputStatus[keyof typeof MonetixUtilityChannelSupportUpdateInputStatus];
+
+
+export const MonetixUtilityChannelSupportUpdateInputStatus = {
+  open: 'open',
+  resolved: 'resolved',
+} as const;
+
+export interface MonetixUtilityChannelSupportUpdateInput {
+  status: MonetixUtilityChannelSupportUpdateInputStatus;
+}
+
+export interface MonetixUtilityChannelSupportUpdateResponse {
+  id: string;
 }
 
 export type MonetixWhatsAppAssignedNumberStatus = typeof MonetixWhatsAppAssignedNumberStatus[keyof typeof MonetixWhatsAppAssignedNumberStatus];
@@ -445,6 +792,7 @@ export type QtoneMembershipMethodId = typeof QtoneMembershipMethodId[keyof typeo
 
 export const QtoneMembershipMethodId = {
   besoft: 'besoft',
+  playpawa: 'playpawa',
   stripe: 'stripe',
   paypal: 'paypal',
 } as const;
@@ -481,6 +829,7 @@ export type QtoneMembershipInputMethod = typeof QtoneMembershipInputMethod[keyof
 
 export const QtoneMembershipInputMethod = {
   besoft: 'besoft',
+  playpawa: 'playpawa',
   stripe: 'stripe',
   paypal: 'paypal',
 } as const;
@@ -500,6 +849,7 @@ export type QtoneMembershipOrderMethod = typeof QtoneMembershipOrderMethod[keyof
 
 export const QtoneMembershipOrderMethod = {
   besoft: 'besoft',
+  playpawa: 'playpawa',
   stripe: 'stripe',
   paypal: 'paypal',
 } as const;
@@ -764,6 +1114,15 @@ export interface CompanySettlement {
   credits: CompanySettlementCredits;
 }
 
+/**
+ * Controls new customer Mobile Money checkouts across the supported QTONE and Monetix flows. Existing attempts keep their original provider.
+ */
+export type CompanyPaymentPolicyCustomerMobileMoneyProviders = {
+  /** MoPay / PlayPawa. Disabled by default pending provider-confirmed recipient credits. */
+  mopay: boolean;
+  besoft: boolean;
+};
+
 export type CompanyPaymentPolicyMembershipPaymentMethods = {
   besoft: boolean;
   stripe: boolean;
@@ -926,6 +1285,8 @@ export type CompanyPaymentPolicyRraBandsItem = {
 };
 
 export interface CompanyPaymentPolicy {
+  /** Controls new customer Mobile Money checkouts across the supported QTONE and Monetix flows. Existing attempts keep their original provider. */
+  customerMobileMoneyProviders: CompanyPaymentPolicyCustomerMobileMoneyProviders;
   membershipPaymentMethods?: CompanyPaymentPolicyMembershipPaymentMethods;
   accounts: CompanyPaymentPolicyAccounts;
   utilityCommissionBps: CompanyPaymentPolicyUtilityCommissionBps;
@@ -1005,6 +1366,14 @@ export interface CompanySupplierCostInput {
   reference: string;
 }
 
+export type CompanyUtilityChargeQuoteRraDistribution = {
+  sharedAmount: number;
+  customerCashback: number;
+  besoftShare: number;
+  adminShare: number;
+  collectionRemainder: number;
+};
+
 export interface CompanyUtilityChargeQuote {
   policyVersion: number;
   category: string;
@@ -1012,6 +1381,195 @@ export interface CompanyUtilityChargeQuote {
   serviceCharge: number;
   totalAmount: number;
   agentEarning: number;
+  rraDistribution?: CompanyUtilityChargeQuoteRraDistribution;
+}
+
+export type RraPolicyBandsItem = {
+  /**
+     * @minimum 1
+     * @maximum 2000000000
+     */
+  min: number;
+  /**
+     * @minimum 1
+     * @maximum 2000000000
+     * @nullable
+     */
+  max: number | null;
+  /**
+     * @minimum 0
+     * @maximum 100000000
+     */
+  serviceCharge: number;
+  /**
+     * @minimum 0
+     * @maximum 100000000
+     */
+  sharedAmount: number;
+};
+
+export type RraPolicyAllocationBps = {
+  /**
+     * @minimum 0
+     * @maximum 10000
+     */
+  customerCashback: number;
+  /**
+     * @minimum 0
+     * @maximum 10000
+     */
+  besoft: number;
+  /**
+     * @minimum 0
+     * @maximum 10000
+     */
+  admin: number;
+};
+
+export type RraPolicyRounding = typeof RraPolicyRounding[keyof typeof RraPolicyRounding];
+
+
+export const RraPolicyRounding = {
+  collection_remainder: 'collection_remainder',
+  admin_extra: 'admin_extra',
+  besoft_extra: 'besoft_extra',
+} as const;
+
+export type RraPolicyRecipients = {
+  /** @pattern ^2507[0-9]{8}$ */
+  besoft: string;
+  /** @pattern ^2507[0-9]{8}$ */
+  admin: string;
+  /** @pattern ^2507[0-9]{8}$ */
+  main: string;
+};
+
+export interface RraPolicy {
+  /**
+     * @minItems 1
+     * @maxItems 30
+     */
+  bands: RraPolicyBandsItem[];
+  allocationBps: RraPolicyAllocationBps;
+  rounding: RraPolicyRounding;
+  recipients: RraPolicyRecipients;
+}
+
+export interface RraPolicyProposalInput {
+  /** @minimum 0 */
+  version: number;
+  config: RraPolicy;
+}
+
+export interface RraPolicyConfirmation {
+  proposalId: string;
+  /** @pattern ^[0-9]{6}$ */
+  code: string;
+}
+
+export type RraAdminSettingsMarket = typeof RraAdminSettingsMarket[keyof typeof RraAdminSettingsMarket];
+
+
+export const RraAdminSettingsMarket = {
+  qtone: 'qtone',
+  monetix: 'monetix',
+} as const;
+
+export type RraAdminAuditEntryDetails = { [key: string]: unknown };
+
+export interface RraAdminAuditEntry {
+  id: string;
+  actorId: string;
+  action: string;
+  details: RraAdminAuditEntryDetails;
+  createdAt: string;
+}
+
+export interface RraAdminSettings {
+  market: RraAdminSettingsMarket;
+  version: number;
+  active: boolean;
+  config: RraPolicy;
+  /** @nullable */
+  approvedAt: string | null;
+  auditProtectionReady: boolean;
+  history: RraAdminAuditEntry[];
+}
+
+export type RraReportMarket = typeof RraReportMarket[keyof typeof RraReportMarket];
+
+
+export const RraReportMarket = {
+  qtone: 'qtone',
+  monetix: 'monetix',
+} as const;
+
+export type RraReportItemMarket = typeof RraReportItemMarket[keyof typeof RraReportItemMarket];
+
+
+export const RraReportItemMarket = {
+  qtone: 'qtone',
+  monetix: 'monetix',
+} as const;
+
+export type RraReportItemTransfersItemBeneficiary = typeof RraReportItemTransfersItemBeneficiary[keyof typeof RraReportItemTransfersItemBeneficiary];
+
+
+export const RraReportItemTransfersItemBeneficiary = {
+  cashback: 'cashback',
+  besoft: 'besoft',
+  admin: 'admin',
+  main: 'main',
+} as const;
+
+export type RraReportItemTransfersItem = {
+  beneficiary: RraReportItemTransfersItemBeneficiary;
+  recipientPhone: string;
+  amount: number;
+  status: string;
+  /** @nullable */
+  reference: string | null;
+  /** @nullable */
+  recordedAt: string | null;
+  /** @nullable */
+  confirmedAt: string | null;
+};
+
+export interface RraReportItem {
+  orderId: string;
+  market: RraReportItemMarket;
+  policyVersion: number;
+  serviceName: string;
+  payerPhone: string;
+  serviceAmount: number;
+  serviceCharge: number;
+  totalAmount: number;
+  customerCashback: number;
+  besoftShare: number;
+  adminShare: number;
+  collectionRemainder: number;
+  paymentStatus: string;
+  /** @nullable */
+  deliveryStatus: string | null;
+  /** @nullable */
+  collectionReference: string | null;
+  createdAt: string;
+  /** @nullable */
+  paymentConfirmedAt: string | null;
+  disbursementStatus: string;
+  /** @nullable */
+  settlementReference: string | null;
+  transfers: RraReportItemTransfersItem[];
+  /** @nullable */
+  alert: string | null;
+}
+
+export interface RraReport {
+  market: RraReportMarket;
+  offset: number;
+  totalCount: number;
+  hasMore: boolean;
+  items: RraReportItem[];
 }
 
 export type CompanyFinanceLedgerRowAmountsRwf = {[key: string]: string};
@@ -1860,11 +2418,83 @@ export const QtoneSocialLinkPlatform = {
   snapchat: 'snapchat',
   website: 'website',
   other: 'other',
+  vimeo: 'vimeo',
+  dailymotion: 'dailymotion',
+  spotify: 'spotify',
+  apple_music: 'apple_music',
+  youtube_music: 'youtube_music',
+  amazon_music: 'amazon_music',
+  deezer: 'deezer',
+  soundcloud: 'soundcloud',
+  tidal: 'tidal',
+  pandora: 'pandora',
+  audiomack: 'audiomack',
 } as const;
 
 export interface QtoneSocialLink {
   platform: QtoneSocialLinkPlatform;
   /** @maxLength 500 */
+  url: string;
+}
+
+export type QtoneDirectoryEntryStatus = typeof QtoneDirectoryEntryStatus[keyof typeof QtoneDirectoryEntryStatus];
+
+
+export const QtoneDirectoryEntryStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+  revoked: 'revoked',
+} as const;
+
+export interface QtoneDirectoryEntry {
+  platform: string;
+  url: string;
+  status: QtoneDirectoryEntryStatus;
+  evidence?: string;
+  note?: string;
+  approvedUrl?: string;
+}
+
+export interface QtoneDirectory {
+  canManage: boolean;
+  canReview: boolean;
+  referralCount: number;
+  links: QtoneDirectoryEntry[];
+}
+
+export type QtoneDirectoryDecisionAction = typeof QtoneDirectoryDecisionAction[keyof typeof QtoneDirectoryDecisionAction];
+
+
+export const QtoneDirectoryDecisionAction = {
+  submit: 'submit',
+  approve: 'approve',
+  reject: 'reject',
+  revoke: 'revoke',
+} as const;
+
+export interface QtoneDirectoryDecision {
+  /** @maxLength 30 */
+  platform: string;
+  /** @maxLength 500 */
+  url: string;
+  action: QtoneDirectoryDecisionAction;
+  /**
+     * @minLength 3
+     * @maxLength 1000
+     */
+  note: string;
+}
+
+export interface QtoneDirectoryVisit {
+  /** @maxLength 30 */
+  platform: string;
+  /** @maxLength 500 */
+  url: string;
+  eventId: string;
+}
+
+export interface QtoneDirectoryDestination {
   url: string;
 }
 
@@ -1971,7 +2601,7 @@ export interface QtoneCreatorProfileInput {
      * @nullable
      */
   avatarUrl?: string | null;
-  /** @maxItems 10 */
+  /** @maxItems 20 */
   socialLinks: QtoneSocialLink[];
 }
 
@@ -2051,7 +2681,63 @@ export const QtonePublicContentStatus = {
   published: 'published',
 } as const;
 
+export type QtoneOriginalReleaseKind = typeof QtoneOriginalReleaseKind[keyof typeof QtoneOriginalReleaseKind];
+
+
+export const QtoneOriginalReleaseKind = {
+  music: 'music',
+  podcast: 'podcast',
+} as const;
+
+export type QtoneOriginalReleaseRightsBasis = typeof QtoneOriginalReleaseRightsBasis[keyof typeof QtoneOriginalReleaseRightsBasis];
+
+
+export const QtoneOriginalReleaseRightsBasis = {
+  owner: 'owner',
+  licensed: 'licensed',
+} as const;
+
+export interface QtoneOriginalRelease {
+  kind: QtoneOriginalReleaseKind;
+  /**
+     * @minLength 2
+     * @maxLength 180
+     */
+  artist: string;
+  /**
+     * @minLength 2
+     * @maxLength 180
+     */
+  releaseTitle: string;
+  /** @maxLength 180 */
+  albumTitle?: string;
+  /**
+     * @minimum 1
+     * @maximum 999
+     */
+  trackNumber?: number;
+  /** @pattern ^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$ */
+  releaseDate?: string;
+  /** @maxLength 80 */
+  genre?: string;
+  /** @maxLength 80 */
+  language?: string;
+  /** @pattern ^$|^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$ */
+  isrc?: string;
+  /** @maxLength 2000 */
+  credits?: string;
+  explicit: boolean;
+  rightsBasis: QtoneOriginalReleaseRightsBasis;
+  /**
+     * @minLength 5
+     * @maxLength 2000
+     */
+  rightsDeclaration: string;
+  ownershipConfirmed: boolean;
+}
+
 export interface QtonePublicContent {
+  release?: QtoneOriginalRelease | null;
   id: string;
   creatorHandle: string;
   creatorName: string;
@@ -2121,6 +2807,19 @@ export const QtoneCreatorBrowserLinksSocialLinksItemPlatform = {
   facebook: 'facebook',
   x: 'x',
   snapchat: 'snapchat',
+  website: 'website',
+  other: 'other',
+  vimeo: 'vimeo',
+  dailymotion: 'dailymotion',
+  spotify: 'spotify',
+  apple_music: 'apple_music',
+  youtube_music: 'youtube_music',
+  amazon_music: 'amazon_music',
+  deezer: 'deezer',
+  soundcloud: 'soundcloud',
+  tidal: 'tidal',
+  pandora: 'pandora',
+  audiomack: 'audiomack',
 } as const;
 
 export type QtoneCreatorBrowserLinksSocialLinksItem = {
@@ -2135,6 +2834,117 @@ export interface QtoneCreatorBrowserLinks {
   socialLinks: QtoneCreatorBrowserLinksSocialLinksItem[];
 }
 
+export type QtoneMediaObservationInputEvent = typeof QtoneMediaObservationInputEvent[keyof typeof QtoneMediaObservationInputEvent];
+
+
+export const QtoneMediaObservationInputEvent = {
+  start: 'start',
+  progress: 'progress',
+  pause: 'pause',
+  complete: 'complete',
+} as const;
+
+export interface QtoneMediaObservationInput {
+  sessionId: string;
+  event: QtoneMediaObservationInputEvent;
+  /**
+     * @minimum 0
+     * @maximum 86400
+     */
+  playedSeconds: number;
+}
+
+export interface QtoneMediaObservationResult {
+  recorded: boolean;
+}
+
+export interface QtoneMediaObservationSummary {
+  sessions: number;
+  observedSeconds: number;
+  completions: number;
+  unmeasurablePosts: number;
+}
+
+export interface QtoneDiscoveryRules {
+  /**
+     * @minimum 1
+     * @maximum 90
+     */
+  windowDays: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  viewWeight: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  likeWeight: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  commentWeight: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  followerWeight: number;
+  /**
+     * @maxItems 10
+     * @items.pattern ^[a-z0-9_-]{2,50}$
+     */
+  featuredHandles: string[];
+}
+
+export interface QtoneDiscoveryCreator {
+  id: string;
+  handle: string;
+  displayName: string;
+  /** @nullable */
+  avatarUrl: string | null;
+  primaryCategory: string;
+  followers: number;
+  qualifiedVisits: number;
+  likes: number;
+  comments: number;
+  score: number;
+  /** @nullable */
+  latestContentId: string | null;
+  /** @nullable */
+  latestContentTitle: string | null;
+}
+
+export interface QtoneCreatorDiscovery {
+  top: QtoneDiscoveryCreator[];
+  latest: QtoneDiscoveryCreator[];
+  featured: QtoneDiscoveryCreator[];
+  windowDays: number;
+  statisticsSource: string;
+}
+
+export interface QtoneCreatorDirectoryPage {
+  creators: QtoneDiscoveryCreator[];
+  total: number;
+  /** @nullable */
+  nextOffset: number | null;
+}
+
+export interface QtoneDiscoveryLinkHealth {
+  handle: string;
+  platform: string;
+  url: string;
+  status: string;
+  detail: string;
+}
+
+export interface QtoneDiscoveryManagement {
+  observations: QtoneMediaObservationSummary;
+  rules: QtoneDiscoveryRules;
+  links: QtoneDiscoveryLinkHealth[];
+}
+
 export interface QtoneDiscovery {
   hasMore: boolean;
   creators: QtoneCreatorProfile[];
@@ -2142,6 +2952,61 @@ export interface QtoneDiscovery {
   categories: string[];
   creatorCount: number;
   contentCount: number;
+}
+
+export interface QtoneActivityReferral {
+  id: string;
+  platform: string;
+  destination: string;
+  reference: string;
+  source: string;
+  occurredAt: string;
+  memberReference: string;
+  eligibilityReason: string;
+  verifiedQtoneLinkVisit: boolean;
+  verificationReason: string;
+}
+
+export interface QtoneActivityPlatform {
+  platform: string;
+  referrals: number;
+  verifiedQtoneLinkVisits: number;
+}
+
+export interface QtoneActivityPost {
+  contentId: string;
+  title: string;
+  contentType: string;
+  views: number;
+  uniqueVisitors: number;
+  eligibleViews: number;
+}
+
+export interface QtoneCreatorActivity {
+  windowDays: number;
+  rawReferrals: number;
+  verifiedQtoneLinkVisits: number;
+  qualifiedActivities: number;
+  totalRecordedViews: number;
+  postViews: number;
+  postUniqueVisitors: number;
+  uniqueVisitors: number;
+  eligibleRewardViews: number;
+  eligibleUniqueMembers: number;
+  activePageViewers: number;
+  nativeSessions: number;
+  observedSeconds: number;
+  completions: number;
+  /** @nullable */
+  externalVerifiedPlays: number | null;
+  platforms: QtoneActivityPlatform[];
+  posts: QtoneActivityPost[];
+  recent: QtoneActivityReferral[];
+}
+
+export interface QtoneCreatorPresence {
+  activePageViewers: number;
+  asOf: string;
 }
 
 export type QtoneContentInputContentType = typeof QtoneContentInputContentType[keyof typeof QtoneContentInputContentType];
@@ -2156,6 +3021,7 @@ export const QtoneContentInputContentType = {
 } as const;
 
 export interface QtoneContentInput {
+  release?: QtoneOriginalRelease | null;
   /**
      * @minLength 2
      * @maxLength 180
@@ -2196,6 +3062,7 @@ export const QtoneContentUpdateStatus = {
 } as const;
 
 export interface QtoneContentUpdate {
+  release?: QtoneOriginalRelease | null;
   /**
      * @minLength 2
      * @maxLength 180
@@ -2239,6 +3106,7 @@ export const QtoneManagedContentStatus = {
 } as const;
 
 export interface QtoneManagedContent {
+  release?: QtoneOriginalRelease | null;
   id: string;
   title: string;
   description: string;
@@ -2835,6 +3703,7 @@ export interface QtoneUtilityCatalogResponse {
   playpawaAvailable?: boolean;
   paypalAvailable?: boolean;
   besoftAvailable?: boolean;
+  stripeCardAvailable: boolean;
   services: QtoneUtilityService[];
   checkedAt: string;
 }
@@ -2850,6 +3719,30 @@ export interface QtoneUtilityValidateInput {
      * @maxLength 80
      */
   customerAccountNumber: string;
+}
+
+export interface QtoneUtilityPayerInput {
+  /**
+     * @minLength 9
+     * @maxLength 24
+     */
+  payerPhone: string;
+}
+
+export type QtoneUtilityPayerVerificationNetwork = typeof QtoneUtilityPayerVerificationNetwork[keyof typeof QtoneUtilityPayerVerificationNetwork];
+
+
+export const QtoneUtilityPayerVerificationNetwork = {
+  MTN: 'MTN',
+} as const;
+
+export interface QtoneUtilityPayerVerification {
+  network: QtoneUtilityPayerVerificationNetwork;
+  verified: boolean;
+  /** @nullable */
+  registeredName: string | null;
+  /** @nullable */
+  reason: string | null;
 }
 
 export interface QtoneUtilityAmountOption {
@@ -2889,14 +3782,27 @@ export const QtoneUtilityQuoteResponseCurrencyCode = {
 
 export interface QtoneUtilityQuoteResponse {
   quoteId: string;
+  /**
+     * Returned only to the signed internal Monetix utility-channel service; store encrypted and use only inside a secure receipt link, never as a standalone value.
+     * @minLength 40
+     * @maxLength 60
+     * @pattern ^[A-Za-z0-9_-]+$
+     */
+  receiptToken?: string;
   serviceName: string;
   providerName: string;
   productName: string;
   /** @nullable */
   recipientName: string | null;
+  /** @maxLength 24 */
+  maskedServiceAccount?: string;
   mtnRecipientVerified?: boolean;
   /** @nullable */
   mtnRecipientPhone?: string | null;
+  /** True only when Airtel returned a successful registered-name lookup for this recipient. */
+  airtelRecipientVerified?: boolean;
+  /** @nullable */
+  airtelRecipientPhone?: string | null;
   pricingType: QtoneUtilityQuoteResponsePricingType;
   /** @minimum 0 */
   minAmount: number;
@@ -2908,46 +3814,37 @@ export interface QtoneUtilityQuoteResponse {
   expiresAt: string;
 }
 
-export type QtoneUtilityReceiptMessageProvider = typeof QtoneUtilityReceiptMessageProvider[keyof typeof QtoneUtilityReceiptMessageProvider];
+/**
+ * Internal result of an attempted WhatsApp PDF delivery.
+ */
+export type MonetixUtilityReceiptLinkInputReceiptStatus = typeof MonetixUtilityReceiptLinkInputReceiptStatus[keyof typeof MonetixUtilityReceiptLinkInputReceiptStatus];
 
 
-export const QtoneUtilityReceiptMessageProvider = {
-  galaxy: 'galaxy',
-  swiftcome: 'swiftcome',
-} as const;
-
-export type QtoneUtilityReceiptMessageSenderId = typeof QtoneUtilityReceiptMessageSenderId[keyof typeof QtoneUtilityReceiptMessageSenderId];
-
-
-export const QtoneUtilityReceiptMessageSenderId = {
-  IZERE: 'IZERE',
-  BEPAY: 'BEPAY',
-} as const;
-
-export type QtoneUtilityReceiptMessageSmsStatus = typeof QtoneUtilityReceiptMessageSmsStatus[keyof typeof QtoneUtilityReceiptMessageSmsStatus];
-
-
-export const QtoneUtilityReceiptMessageSmsStatus = {
-  not_requested: 'not_requested',
-  sending: 'sending',
-  submitted: 'submitted',
+export const MonetixUtilityReceiptLinkInputReceiptStatus = {
+  accepted: 'accepted',
   failed: 'failed',
+  failed_pdf: 'failed_pdf',
   unknown: 'unknown',
 } as const;
 
+export interface MonetixUtilityReceiptLinkInput {
+  /**
+     * @minLength 40
+     * @maxLength 60
+     * @pattern ^[A-Za-z0-9_-]+$
+     */
+  receiptToken: string;
+  /** Internal result of an attempted WhatsApp PDF delivery. */
+  receiptStatus?: MonetixUtilityReceiptLinkInputReceiptStatus;
+}
+
+export interface MonetixUtilityReceiptLinkResponse {
+  /** @nullable */
+  receiptUrl: string | null;
+}
+
 export interface QtoneUtilityReceiptMessage {
-  provider: QtoneUtilityReceiptMessageProvider;
-  senderId: QtoneUtilityReceiptMessageSenderId;
-  smsStatus: QtoneUtilityReceiptMessageSmsStatus;
-  statusMessage: string;
   fullMessage: string;
-  /** @nullable */
-  smsMessage: string | null;
-  /** @nullable */
-  smsCharacters: number | null;
-  smsAvailable: boolean;
-  /** @nullable */
-  unavailableReason: string | null;
 }
 
 export interface QtoneUtilityReceiptPdfRequest {
@@ -3108,8 +4005,271 @@ export interface QtoneSmsAdminSettings {
   recent: QtoneSmsAdminSettingsRecentItem[];
 }
 
+export type MonetixCashbackPolicyRates = {[key: string]: number};
+
+export interface MonetixCashbackPolicy {
+  version: number;
+  rates: MonetixCashbackPolicyRates;
+  defaultBps: number;
+  mobileMoneyOnly: boolean;
+}
+
+export type MonetixCashbackRateInputRates = {[key: string]: number};
+
+export interface MonetixCashbackRateInput {
+  /** @minimum 0 */
+  version: number;
+  rates: MonetixCashbackRateInputRates;
+}
+
+export interface MonetixCashbackApprovalChallenge {
+  proposalId: string;
+  expiresAt: string;
+  maskedEmail: string;
+}
+
+export interface MonetixCashbackApprovalInput {
+  proposalId: string;
+  /** @pattern ^\d{6}$ */
+  code: string;
+}
+
+export type MonetixCashbackPolicyVersionRates = {[key: string]: number};
+
+export interface MonetixCashbackPolicyVersion {
+  version: number;
+  rates: MonetixCashbackPolicyVersionRates;
+  actorId: string;
+  notificationStatus: string;
+  createdAt: string;
+}
+
+export type MonetixCashbackSettings = MonetixCashbackPolicy & {
+  history: MonetixCashbackPolicyVersion[];
+};
+
+export interface MonetixCashbackTransfer {
+  beneficiary: string;
+  recipient: string;
+  amount: number;
+  state: string;
+  /** @nullable */
+  transferId: string | null;
+  /** @nullable */
+  reference: string | null;
+  /** @nullable */
+  networkReference: string | null;
+  /** @nullable */
+  providerReference: string | null;
+  providerDisbursementConfirmed: boolean;
+}
+
+export interface MonetixCashbackTransaction {
+  orderId: string;
+  utility: string;
+  serviceName: string;
+  paymentStatus: string;
+  deliveryStatus: string;
+  disbursementStatus: string;
+  amount: number;
+  cashbackAmount: number;
+  collectionAmount: number;
+  rateBps: number;
+  policyVersion: number;
+  payerPhone: string;
+  recipientPhone: string;
+  collectionPhone: string;
+  /** @nullable */
+  collectionId: string | null;
+  /** @nullable */
+  collectionReference: string | null;
+  /** @nullable */
+  providerStatus: string | null;
+  /** @nullable */
+  networkReference: string | null;
+  /** @nullable */
+  providerReference: string | null;
+  providerDisbursementConfirmed: boolean;
+  destination: string;
+  fundingMode: string;
+  createdAt: string;
+  /** @nullable */
+  paymentConfirmedAt: string | null;
+  /** @nullable */
+  confirmedAt: string | null;
+  /** @nullable */
+  lastCheckedAt: string | null;
+  /** @nullable */
+  nextCheckAt: string | null;
+  checkAttempts: number;
+  /** @nullable */
+  alert: string | null;
+  transfers: MonetixCashbackTransfer[];
+}
+
+export interface MonetixCashbackEvent {
+  id: string;
+  paymentStatus: string;
+  disbursementStatus: string;
+  createdAt: string;
+}
+
+export interface MonetixCashbackDetail {
+  transaction: MonetixCashbackTransaction;
+  events: MonetixCashbackEvent[];
+}
+
+export interface MonetixCashbackReport {
+  items: MonetixCashbackTransaction[];
+  totalCount: number;
+  offset: number;
+  hasMore: boolean;
+  chargedAmount: number;
+  cashbackDue: number;
+  cashbackPaid: number;
+  cashbackOutstanding: number;
+  alertCount: number;
+}
+
+export interface MonetixUtilityChatMessage {
+  key: string;
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  rw: string;
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  en: string;
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  sw: string;
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  fr: string;
+}
+
+export interface MonetixUtilityChatCopy {
+  /** @minimum 0 */
+  version: number;
+  /** @nullable */
+  actorId: string | null;
+  /** @nullable */
+  updatedAt: string | null;
+  messages: MonetixUtilityChatMessage[];
+}
+
+export interface MonetixUtilityChatCopyUpdate {
+  /** @minimum 0 */
+  version: number;
+  messages: MonetixUtilityChatMessage[];
+}
+
+export type MonetixEjohezaOptionsCashbackBps = typeof MonetixEjohezaOptionsCashbackBps[keyof typeof MonetixEjohezaOptionsCashbackBps];
+
+
+export const MonetixEjohezaOptionsCashbackBps = {
+  NUMBER_200: 200,
+} as const;
+
+export interface MonetixEjohezaOptions {
+  receiverPhone: string;
+  version: number;
+  cashbackBps: MonetixEjohezaOptionsCashbackBps;
+}
+
+export interface MonetixEjohezaSettingsInput {
+  /**
+     * @minLength 9
+     * @maxLength 24
+     */
+  receiverPhone: string;
+  /** @minimum 0 */
+  version: number;
+}
+
+export interface MonetixEjohezaSettingsVersion {
+  receiverPhone: string;
+  version: number;
+  actorId: string;
+  createdAt: string;
+}
+
+export interface MonetixEjohezaReportPhoneInput {
+  /**
+     * @minLength 9
+     * @maxLength 24
+     */
+  payerPhone: string;
+}
+
+export interface MonetixEjohezaReportChallenge {
+  challengeId: string;
+  expiresAt: string;
+}
+
+export interface MonetixEjohezaReportCodeInput {
+  challengeId: string;
+  /** @pattern ^\d{6}$ */
+  code: string;
+}
+
+export type MonetixEjohezaTransactionStatus = typeof MonetixEjohezaTransactionStatus[keyof typeof MonetixEjohezaTransactionStatus];
+
+
+export const MonetixEjohezaTransactionStatus = {
+  pending: 'pending',
+  collected: 'collected',
+  failed: 'failed',
+  review: 'review',
+} as const;
+
+export interface MonetixEjohezaTransaction {
+  orderId: string;
+  payerPhone: string;
+  /** @nullable */
+  customerName: string | null;
+  receiverPhone: string;
+  amount: number;
+  status: MonetixEjohezaTransactionStatus;
+  /** @nullable */
+  mobileMoneyReference: string | null;
+  /** @nullable */
+  collectionId: string | null;
+  /** @nullable */
+  collectionReference: string | null;
+  transfers: MonetixCashbackTransfer[];
+  createdAt: string;
+  /** @nullable */
+  confirmedAt: string | null;
+}
+
+export interface MonetixEjohezaCustomerTotal {
+  payerPhone: string;
+  collectedAmount: number;
+  pendingAmount: number;
+  transactionCount: number;
+}
+
+export interface MonetixEjohezaReport {
+  collectedAmount: number;
+  pendingAmount: number;
+  transactionCount: number;
+  officialEjohezaCreditConfirmed: false;
+  offset: number;
+  hasMore: boolean;
+  items: MonetixEjohezaTransaction[];
+  customers: MonetixEjohezaCustomerTotal[];
+}
+
 /**
- * Selected Rwanda provider. Mopay Mobile Money is the QTONE checkout default.
+ * Selected payment method. Monetix supports Mobile Money and hosted Stripe card checkout; QTONE methods remain unchanged.
  */
 export type QtoneUtilityOrderInputPaymentProvider = typeof QtoneUtilityOrderInputPaymentProvider[keyof typeof QtoneUtilityOrderInputPaymentProvider];
 
@@ -3119,10 +4279,21 @@ export const QtoneUtilityOrderInputPaymentProvider = {
   besoft: 'besoft',
   playpawa: 'playpawa',
   paypal: 'paypal',
+  stripe: 'stripe',
+} as const;
+
+export type QtoneUtilityOrderInputRewardDestination = typeof QtoneUtilityOrderInputRewardDestination[keyof typeof QtoneUtilityOrderInputRewardDestination];
+
+
+export const QtoneUtilityOrderInputRewardDestination = {
+  cashback: 'cashback',
+  ejoheza: 'ejoheza',
 } as const;
 
 export interface QtoneUtilityOrderInput {
-  /** Selected Rwanda provider. Mopay Mobile Money is the QTONE checkout default. */
+  /** @minimum 0 */
+  cashbackPolicyVersion?: number;
+  /** Selected payment method. Monetix supports Mobile Money and hosted Stripe card checkout; QTONE methods remain unchanged. */
   paymentProvider?: QtoneUtilityOrderInputPaymentProvider;
   paypalQuoteId?: string;
   /** @minimum 0 */
@@ -3134,13 +4305,18 @@ export interface QtoneUtilityOrderInput {
      * @minLength 9
      * @maxLength 24
      */
-  payerPhone: string;
+  payerPhone?: string;
   /**
      * @minLength 1
      * @maxLength 100
      */
   bundleId?: string;
   recipientConfirmed?: boolean;
+  /** Explicit approval of supplier-returned customer and service details */
+  detailsConfirmed?: boolean;
+  rewardDestination?: QtoneUtilityOrderInputRewardDestination;
+  /** @minimum 0 */
+  savingsSettingsVersion?: number;
 }
 
 export interface QtoneUtilityPaymentClaimInput {
@@ -3209,12 +4385,56 @@ export interface QtoneUtilityReceipt {
   unitsWorth: number | null;
 }
 
+export type QtoneUtilityOrderResponseMarket = typeof QtoneUtilityOrderResponseMarket[keyof typeof QtoneUtilityOrderResponseMarket];
+
+
+export const QtoneUtilityOrderResponseMarket = {
+  qtone: 'qtone',
+  monetix: 'monetix',
+} as const;
+
+export type QtoneUtilityOrderResponseCashbackState = typeof QtoneUtilityOrderResponseCashbackState[keyof typeof QtoneUtilityOrderResponseCashbackState];
+
+
+export const QtoneUtilityOrderResponseCashbackState = {
+  pending: 'pending',
+  paid: 'paid',
+  review: 'review',
+} as const;
+
+export type QtoneUtilityOrderResponseCashbackRewardDestination = typeof QtoneUtilityOrderResponseCashbackRewardDestination[keyof typeof QtoneUtilityOrderResponseCashbackRewardDestination];
+
+
+export const QtoneUtilityOrderResponseCashbackRewardDestination = {
+  cashback: 'cashback',
+  ejoheza: 'ejoheza',
+} as const;
+
+/**
+ * @nullable
+ */
+export type QtoneUtilityOrderResponseCashback = {
+  /** @minimum 0 */
+  amount: number;
+  /** @minimum 0 */
+  collectionAmount: number;
+  state: QtoneUtilityOrderResponseCashbackState;
+  /** @nullable */
+  reference: string | null;
+  rewardDestination?: QtoneUtilityOrderResponseCashbackRewardDestination;
+  providerDisbursementConfirmed?: boolean;
+  /** @nullable */
+  providerReference?: string | null;
+  recipientWalletConfirmed?: boolean;
+} | null;
+
 export type QtoneUtilityOrderResponseCollectionProvider = typeof QtoneUtilityOrderResponseCollectionProvider[keyof typeof QtoneUtilityOrderResponseCollectionProvider];
 
 
 export const QtoneUtilityOrderResponseCollectionProvider = {
   mobile_money: 'mobile_money',
   paypal: 'paypal',
+  stripe: 'stripe',
 } as const;
 
 export type QtoneUtilityOrderResponsePaymentRoute = typeof QtoneUtilityOrderResponsePaymentRoute[keyof typeof QtoneUtilityOrderResponsePaymentRoute];
@@ -3224,6 +4444,7 @@ export const QtoneUtilityOrderResponsePaymentRoute = {
   mobile_money: 'mobile_money',
   alternate_mobile_money: 'alternate_mobile_money',
   paypal: 'paypal',
+  card: 'card',
 } as const;
 
 export type QtoneUtilityOrderResponseCurrencyCode = typeof QtoneUtilityOrderResponseCurrencyCode[keyof typeof QtoneUtilityOrderResponseCurrencyCode];
@@ -3264,6 +4485,21 @@ export const QtoneUtilityOrderResponseDeliveryStatus = {
   failed: 'failed',
 } as const;
 
+/**
+ * @nullable
+ */
+export type QtoneUtilityOrderResponseReceiptWhatsappStatus = typeof QtoneUtilityOrderResponseReceiptWhatsappStatus[keyof typeof QtoneUtilityOrderResponseReceiptWhatsappStatus] | null;
+
+
+export const QtoneUtilityOrderResponseReceiptWhatsappStatus = {
+  sending: 'sending',
+  accepted: 'accepted',
+  failed: 'failed',
+  failed_pdf: 'failed_pdf',
+  unknown: 'unknown',
+  not_sent: 'not_sent',
+} as const;
+
 export type QtoneUtilityOrderResponseSupportClaimStatus = typeof QtoneUtilityOrderResponseSupportClaimStatus[keyof typeof QtoneUtilityOrderResponseSupportClaimStatus];
 
 
@@ -3274,6 +4510,9 @@ export const QtoneUtilityOrderResponseSupportClaimStatus = {
 } as const;
 
 export interface QtoneUtilityOrderResponse {
+  market?: QtoneUtilityOrderResponseMarket;
+  /** @nullable */
+  cashback?: QtoneUtilityOrderResponseCashback;
   verticalId?: string;
   /** @nullable */
   checkoutUrl?: string | null;
@@ -3299,8 +4538,21 @@ export interface QtoneUtilityOrderResponse {
   createdAt: string;
   updatedAt: string;
   /** @nullable */
+  paymentStartedAt?: string | null;
+  /** @nullable */
+  paymentConfirmedAt?: string | null;
+  /** @nullable */
+  deliveryCompletedAt?: string | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  durationSeconds?: number | null;
+  /** @nullable */
   accessExpiresAt: string | null;
   message: string;
+  /** @nullable */
+  receiptWhatsappStatus?: QtoneUtilityOrderResponseReceiptWhatsappStatus;
   receipt: QtoneUtilityReceipt | null;
   supportClaimStatus: QtoneUtilityOrderResponseSupportClaimStatus;
   /** @nullable */
@@ -3330,7 +4582,52 @@ export interface QtoneUtilityTransferStatus {
   id: string | null;
   /** @nullable */
   transactionId: string | null;
+  /** @nullable */
+  providerReference: string | null;
   state: QtoneUtilityTransferStatusState;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  amount: number | null;
+  /** @nullable */
+  beneficiary: string | null;
+  /** @nullable */
+  recordedAt: string | null;
+  /** @nullable */
+  confirmedAt: string | null;
+}
+
+export type QtoneUtilityFinancialEntryDirection = typeof QtoneUtilityFinancialEntryDirection[keyof typeof QtoneUtilityFinancialEntryDirection];
+
+
+export const QtoneUtilityFinancialEntryDirection = {
+  debit: 'debit',
+  credit: 'credit',
+} as const;
+
+export type QtoneUtilityFinancialEntryCurrencyCode = typeof QtoneUtilityFinancialEntryCurrencyCode[keyof typeof QtoneUtilityFinancialEntryCurrencyCode];
+
+
+export const QtoneUtilityFinancialEntryCurrencyCode = {
+  RWF: 'RWF',
+} as const;
+
+export interface QtoneUtilityFinancialEntry {
+  direction: QtoneUtilityFinancialEntryDirection;
+  /** @minimum 0 */
+  amount: number;
+  currencyCode: QtoneUtilityFinancialEntryCurrencyCode;
+  beneficiary: string;
+  status: string;
+  /** @nullable */
+  reference: string | null;
+  /** @nullable */
+  providerReference: string | null;
+  /** @nullable */
+  transferId: string | null;
+  /** @nullable */
+  occurredAt: string | null;
 }
 
 export type QtoneUtilityAdminOrderCurrencyCode = typeof QtoneUtilityAdminOrderCurrencyCode[keyof typeof QtoneUtilityAdminOrderCurrencyCode];
@@ -3378,6 +4675,7 @@ export const QtoneUtilityAdminOrderCollectionProvider = {
   besoft: 'besoft',
   playpawa: 'playpawa',
   paypal: 'paypal',
+  stripe: 'stripe',
 } as const;
 
 export type QtoneUtilityAdminOrderSupportClaimStatus = typeof QtoneUtilityAdminOrderSupportClaimStatus[keyof typeof QtoneUtilityAdminOrderSupportClaimStatus];
@@ -3418,6 +4716,28 @@ export interface QtoneUtilityAdminOrder {
   createdAt: string;
   updatedAt: string;
   /** @nullable */
+  paymentStartedAt: string | null;
+  /** @nullable */
+  paymentConfirmedAt: string | null;
+  /** @nullable */
+  deliveryCompletedAt: string | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  durationSeconds: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  debitAmount: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  creditAmount: number | null;
+  financialEntries: QtoneUtilityFinancialEntry[];
+  /** @nullable */
   accessExpiresAt: string | null;
   supportClaimStatus: QtoneUtilityAdminOrderSupportClaimStatus;
   /** @nullable */
@@ -3450,6 +4770,10 @@ export interface QtoneUtilityAdminReport {
   grossPaidRwf: number;
   /** @minimum 0 */
   confirmedCollectedRwf: number;
+  /** @minimum 0 */
+  debitTotalRwf?: number;
+  /** @minimum 0 */
+  creditTotalRwf?: number;
   orders: QtoneUtilityAdminOrder[];
   /** @minimum 1 */
   page: number;
@@ -3462,6 +4786,241 @@ export interface QtoneUtilityAdminReport {
   totalRows: number;
   /** @minimum 1 */
   totalPages: number;
+}
+
+export interface MonetixAdminGiftRoute {
+  /** @minLength 1 */
+  provider: string;
+  /** @pattern ^[A-Z]{2}$ */
+  countryCode: string;
+  /** @pattern ^[A-Z]{3}$ */
+  currencyCode: string;
+  /** @minLength 1 */
+  debitMethod: string;
+  /** @minLength 1 */
+  debitName: string;
+  /** @minLength 1 */
+  creditMethod: string;
+  /** @minLength 1 */
+  creditName: string;
+}
+
+export type MonetixAdminGiftStatus = typeof MonetixAdminGiftStatus[keyof typeof MonetixAdminGiftStatus];
+
+
+export const MonetixAdminGiftStatus = {
+  draft: 'draft',
+  starting: 'starting',
+  awaiting_payer: 'awaiting_payer',
+  processing: 'processing',
+  paid: 'paid',
+  failed: 'failed',
+  review: 'review',
+} as const;
+
+export type MonetixAdminGiftRecipientCreditStatus = typeof MonetixAdminGiftRecipientCreditStatus[keyof typeof MonetixAdminGiftRecipientCreditStatus];
+
+
+export const MonetixAdminGiftRecipientCreditStatus = {
+  not_started: 'not_started',
+  pending: 'pending',
+  succeeded: 'succeeded',
+  failed: 'failed',
+  review: 'review',
+} as const;
+
+export interface MonetixAdminGiftRecipientCredit {
+  maskedPhone: string;
+  /**
+     * @minimum 1
+     * @maximum 1000000000000
+     */
+  amount: number;
+  status: MonetixAdminGiftRecipientCreditStatus;
+  /** @nullable */
+  reference: string | null;
+}
+
+export interface MonetixAdminGift {
+  id: string;
+  giftName: string;
+  /**
+     * @maximum 1000000000000
+     * @exclusiveMinimum 0
+     */
+  amount: number;
+  /** @pattern ^[A-Z]{2}$ */
+  countryCode: string;
+  /** @pattern ^[A-Z]{3}$ */
+  currencyCode: string;
+  provider: string;
+  debitMethod: string;
+  creditMethod: string;
+  maskedPayerPhone: string;
+  maskedRecipientPhone: string;
+  recipientCredits: MonetixAdminGiftRecipientCredit[];
+  status: MonetixAdminGiftStatus;
+  /** @nullable */
+  providerTransactionId: string | null;
+  /** @nullable */
+  providerStatus: string | null;
+  /** @nullable */
+  debitReference: string | null;
+  /** @nullable */
+  creditReference: string | null;
+  /** @nullable */
+  failureCode: string | null;
+  requestedAt: string;
+  /** @nullable */
+  startedAt: string | null;
+  /** @nullable */
+  paidAt: string | null;
+}
+
+export interface MonetixAdminGiftDashboard {
+  generatedAt: string;
+  providerStatus: string;
+  routes: MonetixAdminGiftRoute[];
+  gifts: MonetixAdminGift[];
+}
+
+export type MonetixAdminGiftInputCountryCode = typeof MonetixAdminGiftInputCountryCode[keyof typeof MonetixAdminGiftInputCountryCode];
+
+
+export const MonetixAdminGiftInputCountryCode = {
+  RW: 'RW',
+  TZ: 'TZ',
+} as const;
+
+export type MonetixAdminGiftInputRecipientCreditsItem = {
+  /**
+     * @minLength 9
+     * @maxLength 20
+     */
+  phone: string;
+  /**
+     * @minimum 1
+     * @maximum 1000000000000
+     */
+  amount: number;
+};
+
+export interface MonetixAdminGiftInput {
+  /**
+     * @minLength 2
+     * @maxLength 100
+     */
+  giftName: string;
+  countryCode: MonetixAdminGiftInputCountryCode;
+  /**
+     * @minLength 9
+     * @maxLength 20
+     */
+  payerPhone: string;
+  /**
+     * @minItems 1
+     * @maxItems 20
+     */
+  recipientCredits: MonetixAdminGiftInputRecipientCreditsItem[];
+}
+
+export interface StartMonetixAdminGiftInput {
+  /** @pattern ^[0-9]{4}$ */
+  confirmPayerLast4: string;
+  /**
+     * @minItems 1
+     * @maxItems 20
+     * @items.pattern ^[0-9]{4}$
+     */
+  confirmRecipientLast4s: string[];
+}
+
+export interface MonetixPlayPawaTestInput {
+  /**
+     * @minLength 9
+     * @maxLength 16
+     * @pattern ^\+[1-9][0-9]{7,14}$
+     */
+  phoneNumber: string;
+  /** @pattern ^[0-9]{4}$ */
+  confirmPhoneLast4: string;
+  acknowledgeExactSplit: true;
+}
+
+export type MonetixPlayPawaTestTransferAmount = typeof MonetixPlayPawaTestTransferAmount[keyof typeof MonetixPlayPawaTestTransferAmount];
+
+
+export const MonetixPlayPawaTestTransferAmount = {
+  NUMBER_100: 100,
+} as const;
+
+export type MonetixPlayPawaTestTransferCollectionAmount = typeof MonetixPlayPawaTestTransferCollectionAmount[keyof typeof MonetixPlayPawaTestTransferCollectionAmount];
+
+
+export const MonetixPlayPawaTestTransferCollectionAmount = {
+  NUMBER_98: 98,
+} as const;
+
+export type MonetixPlayPawaTestTransferCashbackAmount = typeof MonetixPlayPawaTestTransferCashbackAmount[keyof typeof MonetixPlayPawaTestTransferCashbackAmount];
+
+
+export const MonetixPlayPawaTestTransferCashbackAmount = {
+  NUMBER_2: 2,
+} as const;
+
+export type MonetixPlayPawaTestTransferStatus = typeof MonetixPlayPawaTestTransferStatus[keyof typeof MonetixPlayPawaTestTransferStatus];
+
+
+export const MonetixPlayPawaTestTransferStatus = {
+  starting: 'starting',
+  awaiting_payer: 'awaiting_payer',
+  processing: 'processing',
+  paid: 'paid',
+  failed: 'failed',
+  review: 'review',
+} as const;
+
+export interface MonetixPlayPawaTestTransfer {
+  id: string;
+  maskedPhone: string;
+  amount: MonetixPlayPawaTestTransferAmount;
+  collectionAmount: MonetixPlayPawaTestTransferCollectionAmount;
+  cashbackAmount: MonetixPlayPawaTestTransferCashbackAmount;
+  status: MonetixPlayPawaTestTransferStatus;
+  /** @nullable */
+  providerStatus: string | null;
+  /** @nullable */
+  collectionId: string | null;
+  /** @nullable */
+  collectionReference: string | null;
+  /** @nullable */
+  collectionStatus: string | null;
+  /** @nullable */
+  collectionTransferId: string | null;
+  /** @nullable */
+  collectionTransferReference: string | null;
+  /** @nullable */
+  collectionTransferStatus: string | null;
+  /** @nullable */
+  collectionNetworkReference: string | null;
+  /** @nullable */
+  cashbackTransferId: string | null;
+  /** @nullable */
+  cashbackTransferReference: string | null;
+  /** @nullable */
+  cashbackTransferStatus: string | null;
+  /** @nullable */
+  cashbackNetworkReference: string | null;
+  /** @nullable */
+  failureCode: string | null;
+  requestedAt: string;
+  /** @nullable */
+  paidAt: string | null;
+}
+
+export interface MonetixPlayPawaTestDashboard {
+  providerConfigured: boolean;
+  tests: MonetixPlayPawaTestTransfer[];
 }
 
 export interface CreateQtoneUtilitySettlementBody {
@@ -3679,6 +5238,28 @@ export interface QtoneLiveGameCreateResult {
   embedUrl: string;
   rtmpUrl: string;
   streamKey: string;
+}
+
+export interface QtoneMainLiveGame {
+  title: string;
+  playerUrl: string;
+  enabled: boolean;
+  updatedAt: string;
+}
+
+export interface QtoneMainLiveGameResponse {
+  game: QtoneMainLiveGame | null;
+}
+
+export interface QtoneMainLiveGameInput {
+  /**
+     * @minLength 3
+     * @maxLength 160
+     */
+  title: string;
+  /** @maxLength 2000 */
+  playerUrl: string;
+  enabled: boolean;
 }
 
 export type QtoneEventInputStatus = typeof QtoneEventInputStatus[keyof typeof QtoneEventInputStatus];
@@ -4185,7 +5766,7 @@ export interface QtoneAdminCreator {
      * @nullable
      */
   avatarUrl: string | null;
-  /** @maxItems 10 */
+  /** @maxItems 20 */
   socialLinks: QtoneSocialLink[];
   status: QtoneAdminCreatorStatus;
   isVerified: boolean;
@@ -4242,7 +5823,7 @@ export type QtoneCreatorStatusInputProfile = {
      * @nullable
      */
   avatarUrl: string | null;
-  /** @maxItems 10 */
+  /** @maxItems 20 */
   socialLinks: QtoneSocialLink[];
 };
 
@@ -4841,6 +6422,8 @@ export const MonetixMobileConfigCountryCode = {
 export interface MonetixMobileConfig {
   available: boolean;
   providerAvailable: boolean;
+  mopayAvailable: boolean;
+  besoftAvailable: boolean;
   /** @nullable */
   amount: number | null;
   currency: MonetixMobileConfigCurrency;
@@ -4848,12 +6431,21 @@ export interface MonetixMobileConfig {
   accessDays: number;
 }
 
+export type MonetixMobilePassInputProvider = typeof MonetixMobilePassInputProvider[keyof typeof MonetixMobilePassInputProvider];
+
+
+export const MonetixMobilePassInputProvider = {
+  playpawa: 'playpawa',
+  besoft: 'besoft',
+} as const;
+
 export interface MonetixMobilePassInput {
   /**
      * @minLength 10
      * @maxLength 24
      */
   phone: string;
+  provider?: MonetixMobilePassInputProvider;
 }
 
 export type MonetixMobilePassStateStatus = typeof MonetixMobilePassStateStatus[keyof typeof MonetixMobilePassStateStatus];
@@ -4864,6 +6456,17 @@ export const MonetixMobilePassStateStatus = {
   pending: 'pending',
   paid: 'paid',
   failed: 'failed',
+} as const;
+
+/**
+ * @nullable
+ */
+export type MonetixMobilePassStateProvider = typeof MonetixMobilePassStateProvider[keyof typeof MonetixMobilePassStateProvider] | null;
+
+
+export const MonetixMobilePassStateProvider = {
+  playpawa: 'playpawa',
+  besoft: 'besoft',
 } as const;
 
 export type MonetixMobilePassStateCurrency = typeof MonetixMobilePassStateCurrency[keyof typeof MonetixMobilePassStateCurrency];
@@ -4878,6 +6481,8 @@ export interface MonetixMobilePassState {
   /** @nullable */
   id: string | null;
   status: MonetixMobilePassStateStatus;
+  /** @nullable */
+  provider?: MonetixMobilePassStateProvider;
   /** @nullable */
   amount: number | null;
   currency: MonetixMobilePassStateCurrency;
@@ -5300,7 +6905,17 @@ export interface PublicRadioStation {
   accessDays: PublicRadioStationAccessDays;
   paymentMethod: PublicRadioStationPaymentMethod;
   checkoutEnabled: boolean;
+  mopayAvailable: boolean;
+  besoftAvailable: boolean;
 }
+
+export type ListenerCheckoutInputProvider = typeof ListenerCheckoutInputProvider[keyof typeof ListenerCheckoutInputProvider];
+
+
+export const ListenerCheckoutInputProvider = {
+  besoft: 'besoft',
+  playpawa: 'playpawa',
+} as const;
 
 export interface ListenerCheckoutInput {
   /**
@@ -5312,6 +6927,7 @@ export interface ListenerCheckoutInput {
   /** @maxLength 320 */
   payerEmail: string;
   idempotencyKey: string;
+  provider?: ListenerCheckoutInputProvider;
 }
 
 export interface ListenerAccessRecoveryInput {
@@ -5364,6 +6980,14 @@ export interface ListenerAccessRecoveryResult {
   codes: RecoveredListenerCode[];
 }
 
+export type ListenerCheckoutProvider = typeof ListenerCheckoutProvider[keyof typeof ListenerCheckoutProvider];
+
+
+export const ListenerCheckoutProvider = {
+  besoft: 'besoft',
+  playpawa: 'playpawa',
+} as const;
+
 export type ListenerCheckoutStatus = typeof ListenerCheckoutStatus[keyof typeof ListenerCheckoutStatus];
 
 
@@ -5384,6 +7008,7 @@ export const ListenerCheckoutCurrency = {
 export interface ListenerCheckout {
   id: string;
   stationSlug: string;
+  provider: ListenerCheckoutProvider;
   status: ListenerCheckoutStatus;
   amount: number;
   currency: ListenerCheckoutCurrency;
@@ -5602,6 +7227,61 @@ export interface RadioStationCreated {
   station: RadioStation;
   sourcePassword: string;
 }
+
+export type GetMonetixCashbackReportParams = {
+/**
+ * @minimum 0
+ */
+offset?: number;
+utility?: string;
+status?: GetMonetixCashbackReportStatus;
+from?: string;
+to?: string;
+payerPhone?: string;
+};
+
+export type GetMonetixCashbackReportStatus = typeof GetMonetixCashbackReportStatus[keyof typeof GetMonetixCashbackReportStatus];
+
+
+export const GetMonetixCashbackReportStatus = {
+  all: 'all',
+  alerts: 'alerts',
+  paid: 'paid',
+  pending: 'pending',
+  failed: 'failed',
+} as const;
+
+export type ExportMonetixCashbackReportParams = {
+utility?: string;
+status?: string;
+from?: string;
+to?: string;
+payerPhone?: string;
+};
+
+export type GetQtoneAyrshareParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+};
+
+export type GetQtoneAdminAyrshareReportParams = {
+from?: string;
+to?: string;
+/**
+ * @maxLength 120
+ */
+search?: string;
+/**
+ * @minimum 1
+ */
+page?: number;
+};
+
+export type RefreshQtoneAdminAyrshareMetricsBody = {
+  creatorId: string;
+};
 
 export type GetMonetixMonthlyRevenueParams = {
 /**
@@ -5901,6 +7581,23 @@ export type AuthorizeIcecastListenerParams = {
 continuation?: boolean;
 };
 
+export type ListQtoneDiscoveryCreatorDirectoryParams = {
+/**
+ * @minimum 0
+ * @maximum 1000000
+ */
+offset?: number;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: number;
+/**
+ * @maxLength 80
+ */
+search?: string;
+};
+
 export type GetQtoneDiscoveryParams = {
 feed?: GetQtoneDiscoveryFeed;
 /**
@@ -6086,5 +7783,134 @@ export type GetQtoneUtilityChargeQuoteParams = {
  * @maximum 2000000000
  */
 amount: number;
+};
+
+export type GetQtoneRraReportParams = {
+from?: string;
+to?: string;
+/**
+ * @maxLength 24
+ */
+payerPhone?: string;
+status?: GetQtoneRraReportStatus;
+/**
+ * @minimum 0
+ * @maximum 1000000
+ */
+offset?: number;
+};
+
+export type GetQtoneRraReportStatus = typeof GetQtoneRraReportStatus[keyof typeof GetQtoneRraReportStatus];
+
+
+export const GetQtoneRraReportStatus = {
+  all: 'all',
+  alerts: 'alerts',
+  paid: 'paid',
+  pending: 'pending',
+  failed: 'failed',
+  review: 'review',
+} as const;
+
+export type GetMonetixRraReportParams = {
+from?: string;
+to?: string;
+/**
+ * @maxLength 24
+ */
+payerPhone?: string;
+status?: GetMonetixRraReportStatus;
+/**
+ * @minimum 0
+ * @maximum 1000000
+ */
+offset?: number;
+};
+
+export type GetMonetixRraReportStatus = typeof GetMonetixRraReportStatus[keyof typeof GetMonetixRraReportStatus];
+
+
+export const GetMonetixRraReportStatus = {
+  all: 'all',
+  alerts: 'alerts',
+  paid: 'paid',
+  pending: 'pending',
+  failed: 'failed',
+  review: 'review',
+} as const;
+
+export type GetMonetixAdminEjohezaReportParams = {
+payerPhone?: string;
+/**
+ * @minimum 0
+ */
+offset?: number;
+};
+
+export type GetMonetixEjohezaReportParams = {
+/**
+ * @minimum 0
+ */
+offset?: number;
+};
+
+export type GetMonetixUtilityChannelReportParams = {
+from: string;
+to: string;
+channel?: GetMonetixUtilityChannelReportChannel;
+/**
+ * @maxLength 40
+ */
+status?: string;
+/**
+ * @maxLength 80
+ */
+search?: string;
+period?: GetMonetixUtilityChannelReportPeriod;
+};
+
+export type GetMonetixUtilityChannelReportChannel = typeof GetMonetixUtilityChannelReportChannel[keyof typeof GetMonetixUtilityChannelReportChannel];
+
+
+export const GetMonetixUtilityChannelReportChannel = {
+  ussd: 'ussd',
+  whatsapp: 'whatsapp',
+} as const;
+
+export type GetMonetixUtilityChannelReportPeriod = typeof GetMonetixUtilityChannelReportPeriod[keyof typeof GetMonetixUtilityChannelReportPeriod];
+
+
+export const GetMonetixUtilityChannelReportPeriod = {
+  day: 'day',
+  week: 'week',
+  month: 'month',
+} as const;
+
+export type HandleMonetixMotariUssdParams = {
+Country: string;
+/**
+ * @maxLength 240
+ */
+input: string;
+/**
+ * @maxLength 200
+ */
+language: string;
+/**
+ * @maxLength 200
+ */
+msisdn: string;
+/**
+ * @maxLength 200
+ */
+networkCode: string;
+/**
+ * @maxLength 200
+ */
+newRequest: string;
+/**
+ * @maxLength 200
+ */
+sessionId: string;
 };
 

@@ -47,7 +47,8 @@ export function collectionRequest(route: CollectionRoute) {
     })),
   };
 }
-export function collectionEvidence(body: unknown, route: CollectionRoute, reference: string) {
+export function collectionEvidence(body: unknown, route: CollectionRoute, reference: string,
+  creditBodies?: ReadonlyMap<string, unknown>) {
   const data = object(object(body)?.data);
   const debit = object(data?.debit) ?? object(data?.transaction) ?? data;
   let debitStatus: State = utilityCollectionStatus(body, reference, route.amount, route.currency) ?? "pending";
@@ -72,9 +73,25 @@ export function collectionEvidence(body: unknown, route: CollectionRoute, refere
         credit.currency === route.currency && credit.country === route.country &&
         credit.payee_identifier === expected.payee && credit.payment_method === route.creditMethod &&
         typeof credit.transaction_id === "string" && credit.transaction_id.length > 0;
-      const status = exactMatch && typeof credit.status === "string" ? credit.status.toLowerCase() : "";
+      let status = exactMatch && typeof credit.status === "string" ? credit.status.toLowerCase() : "";
+      if (creditBodies) {
+        const separateBody = object(creditBodies.get(String(credit?.transaction_id ?? "")));
+        const separateData = object(separateBody?.data);
+        const separate = object(separateData?.transaction) ?? separateData;
+        const separateMatches = exactMatch && separate && separate.id === credit.transaction_id &&
+          separate.transaction_type === "credit" &&
+          Number(separate.amount) === expected.amount && separate.currency === route.currency &&
+          separate.payee_identifier === expected.payee && separate.payment_method === route.creditMethod &&
+          (separate.country === undefined || separate.country === route.country);
+        // An aggregate credit status cannot overrule a missing, mismatched,
+        // failed or reversed individual credit. GETs never submit another payout.
+        const separateStatus = separateMatches && typeof separate.status === "string"
+          ? separate.status.toLowerCase() : "";
+        status = ["failed", "rejected", "cancelled", "canceled", "reversed", "expired"].includes(status)
+          ? status : separateStatus;
+      }
       const state: State = ["success", "succeeded", "completed"].includes(status) ? "succeeded"
-        : ["failed", "rejected", "cancelled", "canceled"].includes(status) ? "failed" : "pending";
+        : ["failed", "rejected", "cancelled", "canceled", "reversed", "expired"].includes(status) ? "failed" : "pending";
       const ref = exactMatch && typeof credit.transaction_id === "string" ? credit.transaction_id : null;
       creditEvidence.push({ beneficiary: expected.beneficiary, reference: ref, status: exactMatch ? state : "pending" });
     }

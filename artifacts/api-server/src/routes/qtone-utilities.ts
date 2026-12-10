@@ -1,6 +1,23 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createQtonePhoneChallenge } from "../lib/qtone-phone-onboarding";
 import { resolvePlatformMarket } from "../lib/platform-market";
+import { monetixStripeReady } from "../lib/monetix-stripe-setup";
+import {
+  createMonetixUtilityCardCheckout, refreshMonetixUtilityCardOrder,
+  MONETIX_UTILITY_CARD_MIN_RWF,
+} from "../lib/monetix-utility-card";
+import { monetixCollectionPayee } from "../lib/monetix-mobile-policy";
+import {
+  monetixCashbackState, monetixCustomerCashbackEvidence, utilitySplitCreditsConfirmed,
+} from "../lib/monetix-utility-policy";
+import { ejohezaOptions, recordSavingsElection, syncSavingsProof } from "../lib/monetix-ejoheza";
+import {
+  isRraUtilityOrder, openFinance, sealFinance,
+  type RraOrderSnapshot,
+} from "../lib/company-policy-service";
+import { decryptUtilityData as decrypt, encryptUtilityData as encrypt, hashUtilityData as hash } from "../lib/qtone-utility-crypto";
+import { cashbackCheckDelay, observeCashbackOrder, registerCashbackCredit } from "../lib/monetix-cashback-audit";
+import type { MonetixUtilitySnapshot } from "../lib/monetix-utility-policy";
 import { qtoneUtilityAccessExpiresAt } from "../lib/creator-page-access-policy";
 import { commercePaypalReady, requirePaypalUtilityQuote, createPaypalUtilityCheckout, utilityPaypalState } from "../lib/paypal-commerce";
 import { utilityCancellationAllowed } from "../lib/utility-cancellation";
@@ -10,6 +27,8 @@ import { getAuth } from "@clerk/express";
 import {
   CreateQtoneUtilitySettlementBody,
   CancelQtoneUtilityOrderParams,
+  CreateMonetixUtilityReceiptLinkBody,
+  CreateMonetixUtilityReceiptLinkResponse,
   CreateQtoneUtilitySettlementResponse,
   GetQtoneAdminUtilityReportResponse,
   GetQtoneAdminUtilityReportQueryParams,
@@ -23,12 +42,13 @@ import {
   GetQtoneUtilityReceiptMessageResponse,
   GetQtoneUtilityReceiptPdfBody,
   GetQtoneUtilityReceiptPdfParams,
-  SendQtoneUtilityReceiptSmsResponse,
   RefreshQtoneUtilitySettlementResponse,
   StartQtoneUtilitySettlementBody,
   StartQtoneUtilitySettlementResponse,
   CancelQtoneUtilitySettlementResponse,
   StartQtoneUtilityOrderBody,
+  VerifyQtoneUtilityPayerBody,
+  VerifyQtoneUtilityPayerResponse,
   ValidateQtoneUtilityBody,
   ValidateQtoneUtilityResponse,
 } from "@workspace/api-zod";
@@ -57,14 +77,26 @@ import { setQtonePaidAccessCookie } from "../lib/qtone-membership";
 import {
   UTILITY_UNAVAILABLE_MESSAGE, utilitySupplierBalanceAvailable, utilityAmountAllowed,
   utilityRecipientNameChanged, utilitySelectedBundle, isStarTimesService,
-  isStarTimesBouquetOption, normalizeStarTimesDuration, utilityRequiresBundleSelection,
+  isSafeUtilityExtraInfoKey, isStarTimesBouquetOption, starTimesBouquetDuration, utilityRequiresBundleSelection,
 } from "../lib/qtone-utility-rules";
 import { beSoftCollectionAvailable, readBeSoftCollection, submitBeSoftCollection } from "../lib/besoft-collections";
 import { utilityDeliveryRecoveryAllowed, utilityReceiptMessage, utilityReceiptAvailable } from "../lib/qtone-utility-receipts";
-import { getReceiptSmsState, requestReceiptSms } from "../lib/qtone-receipt-sms";
+import {
+  requireQtoneAuthOrMonetixUtilityChannel,
+  verifyMonetixUtilityChannelRequest,
+} from "../lib/monetix-utility-channel-security";
 import { makeQtoneUtilityPdf } from "../lib/qtone-utility-pdf";
-import { buildQtoneReceiptLink, buildCompactQtoneReceiptLink, qtoneReceiptLinkSms } from "../lib/qtone-utility-receipt-link";
-import { activeCompanyPolicy, utilityCompanyCharge, recordCompanyUtilitySale, mainCollectionNumber, utilityPaymentCreditsFromSnapshot } from "../lib/company-policy-service";
+import { buildQtoneReceiptLink, buildCompactQtoneReceiptLink } from "../lib/qtone-utility-receipt-link";
+import { monetixReceiptNumber } from "../lib/monetix-receipt-numbers";
+import { sendMonetixWhatsAppPdf } from "../lib/monetix-whatsapp-cloud";
+import {
+  findMonetixWhatsAppLocaleForOrder, findMonetixWhatsAppPhoneForOrder, monetixWhatsAppReceiptCaption,
+  monetixWhatsAppReceiptRecipient,
+} from "../lib/monetix-utility-channel-service";
+import {
+  activeCompanyPolicy, utilityCompanyCharge, recordCompanyUtilitySale, mainCollectionNumber,
+  customerMobileMoneyProviders, utilityPaymentCreditsFromSnapshot, type UtilityCompanyTransferProof,
+} from "../lib/company-policy-service";
 import {
   EfasheUnavailableError,
   executeEfasheVend,
@@ -80,43 +112,30 @@ import {
   normalizePlayPawaMtnPhone,
   PlayPawaRequestError,
   requiresMtnAirtimeAccountVerification,
-  playPawaConfigured, requestPlayPawaCollectionTransfer, getPlayPawaTransferStatus,
+  playPawaConfigured, requestPlayPawaCollectionTransfer, getPlayPawaTransferStatus, playPawaTransferEvidence,
   classifyPlayPawaTransfer, playPawaCollectionPayer, type PlayPawaCombinedEvidence,
   playPawaRejectedBeforeCollection, type PlayPawaTransferRequest,
 } from "../lib/qtone-playpawa";
+
+import { AIRTEL_NAME_SOURCE, getAirtelRecipient, isAirtelPhoneService, normalizeAirtelRwandaPhone, type AirtelRecipient } from "../lib/airtel-rwanda-kyc";
+import { verifyUtilityPayerName } from "../lib/qtone-utility-payer-verification";
+import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
 type Order = typeof qtoneUtilityOrdersTable.$inferSelect;
 type UtilitySettlement = typeof qtoneUtilitySettlementsTable.$inferSelect;
 const RECEIPT_COOKIE = "qtone_utility_receipt";
+const MONETIX_RECEIPT_MAX_ATTEMPTS = 3;
+const MONETIX_RECEIPT_RETRY_DELAY_MS = 65_000;
 const limits = new Map<string, { count: number; resetAt: number }>();
 const ACTIVE_UTILITY_SETTLEMENT_STATUSES = ["requested", "starting", "awaiting_debit", "processing", "review"] as const;
 
-function secret(): string {
-  const value = process.env.SESSION_SECRET;
-  if (!value || value.length < 32) throw new Error("Utility order security is unavailable.");
-  return value;
-}
-
-function hash(value: string): string {
-  return createHmac("sha256", secret()).update(`qtone-utility:${value}`).digest("hex");
-}
-
-function encrypt(value: string): string {
-  const iv = randomBytes(12);
-  const key = createHash("sha256").update(`qtone-utility:${secret()}`).digest();
-  const cipher = createCipheriv("aes-256-gcm", key, iv);
-  const data = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
-  return [iv, cipher.getAuthTag(), data].map(part => part.toString("base64url")).join(".");
-}
-
-function decrypt(value: string): string {
-  const [iv, tag, data] = value.split(".");
-  if (!iv || !tag || !data) throw new Error("Stored utility data is unavailable.");
-  const key = createHash("sha256").update(`qtone-utility:${secret()}`).digest();
-  const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(iv, "base64url"));
-  decipher.setAuthTag(Buffer.from(tag, "base64url"));
-  return Buffer.concat([decipher.update(Buffer.from(data, "base64url")), decipher.final()]).toString("utf8");
+function receiptTime(value: Date | null | undefined, rwanda: boolean): string | null {
+  if (!value) return null;
+  if (!rwanda) return value.toISOString();
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Kigali", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).format(value).replace(",", "");
 }
 
 function masked(value: string): string {
@@ -160,7 +179,8 @@ function setReceipt(req: Request, res: Response, id: string, token: string): voi
 async function receiptOrder(req: Request, id: string): Promise<Order | null> {
   if (!isQtoneSameOriginRequest(req)) return null;
   const [row] = await db.select().from(qtoneUtilityOrdersTable).where(eq(qtoneUtilityOrdersTable.id, id)).limit(1);
-  if (!row) return null;
+  if (!row || row.market !== resolvePlatformMarket(req)) return null;
+  if (row.market === "monetix" && verifyMonetixUtilityChannelRequest(req)) return row;
   // Signed-in owners can reopen an older receipt after a newer purchase has
   // replaced the single guest receipt cookie. A URL alone grants no access.
   if (row.userId && await getQtoneUserId(req) === row.userId) return row;
@@ -181,7 +201,7 @@ function receiptCookieToken(req: Request, row: Order): string | null {
   return cookieId === row.id && !extra && tokenMatchesReceipt(row, token) ? token : null;
 }
 
-function receiptLinkSms(req: Request, row: Order) {
+function receiptLink(req: Request, row: Order) {
   const token = receiptCookieToken(req, row);
   const referer = req.get("referer");
   if (!token || !referer) return null;
@@ -196,22 +216,211 @@ function receiptLinkSms(req: Request, row: Order) {
     const link = (row.verticalId === "electricity" ? buildCompactQtoneReceiptLink : buildQtoneReceiptLink)({
       origin: page.origin, appPath: page.pathname, orderId: row.id, token,
     });
-    const receipt = row.deliveryReceiptCipher ? JSON.parse(decrypt(row.deliveryReceiptCipher)) as QtoneUtilityReceipt : null;
-    return link ? qtoneReceiptLinkSms(link, row.verticalId === "electricity"
-      ? { amount: row.amount ?? 0, voucher: receipt?.voucher ?? null } : undefined) : null;
+    return link;
   } catch { return null; }
 }
 
-function startAutomaticReceiptSms(req: Request, row: Order): void {
-  if (!utilityReceiptAvailable(row) || !row.payerPhoneCipher) return;
-  try {
-    const message = receiptLinkSms(req, row);
-    if (!message) return;
-    void requestReceiptSms(row.id, decrypt(row.payerPhoneCipher), message.smsMessage, { retryFailed: false })
-      .catch(() => { /* SMS failure must never change confirmed payment or delivery. */ });
-  } catch {
-    // Receipt/SMS issues must never turn a confirmed payment or vend into an order failure.
+function monetixReceiptOrigin(req: Request): string | null {
+  if (process.env.NODE_ENV !== "production") return null;
+  const forwarded = req.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = (forwarded || req.get("host") || "").toLowerCase();
+  if (!["monetix.it", "www.monetix.it"].includes(host)) return null;
+  return `https://${host}`;
+}
+
+async function buildUtilityReceiptPdf(
+  row: Order,
+  recipientTransfersProviderConfirmed = false,
+): Promise<{ pdf: Buffer; receiptNumber: string | null; filename: string } | null> {
+  if (!utilityReceiptAvailable(row) || !row.amount || !row.deliveryReceiptCipher) return null;
+  if ((row.collectionProvider === "playpawa" ||
+      (row.market === "monetix" && row.collectionProvider === "besoft")) &&
+      !recipientTransfersProviderConfirmed) return null;
+  const receipt = JSON.parse(decrypt(row.deliveryReceiptCipher)) as QtoneUtilityReceipt;
+  const totalPaid = row.customerChargeAmount ?? row.amount;
+  const paypalPaymentId = row.collectionProvider === "paypal" && row.providerPaymentTransactionId?.startsWith("paypal:")
+    ? row.providerPaymentTransactionId.slice(7) : null;
+  const [paypalReceipt] = paypalPaymentId ? await db.select().from(paypalCommerceTable)
+    .where(eq(paypalCommerceTable.id, paypalPaymentId)) : [];
+  const monetixRwanda = row.market === "monetix" && row.currencyCode.toUpperCase() === "RWF";
+  const businessReceiptNumber = monetixRwanda ? await monetixReceiptNumber(`utility:${row.id}`) : null;
+  const customerCashback = row.cashbackEvidence
+    ? monetixCustomerCashbackEvidence(row.cashbackEvidence) : null;
+  const cashbackDestinationPhone = customerCashback?.rewardDestination === "ejoheza" && row.companyPolicyCipher
+    ? (() => {
+      const receiver = openFinance<Partial<MonetixUtilitySnapshot>>(row.companyPolicyCipher!).rewardReceiver;
+      return receiver ? masked(receiver) : null;
+    })()
+    : customerCashback ? row.maskedPaymentPhone : null;
+  const pdf = makeQtoneUtilityPdf({
+    brand: monetixRwanda ? "BEPAY POCHI APP" : row.market === "monetix" ? "MONETIX" : "QTONE",
+    language: row.market === "monetix" ? "rw" : "en",
+    businessReceiptNumber,
+    cashback: customerCashback ? {
+      amount: customerCashback.amount,
+      state: customerCashback.state,
+      mobileMoneyTransactionId: customerCashback.reference,
+      recipientWalletConfirmed: customerCashback.recipientWalletConfirmed,
+      providerDisbursementConfirmed: customerCashback.providerDisbursementConfirmed,
+      providerReference: customerCashback.providerReference,
+      rewardDestination: customerCashback.rewardDestination,
+      destinationPhone: cashbackDestinationPhone,
+    } : null,
+    paymentMethod: row.collectionProvider === "stripe" ? "Bank card" :
+      row.collectionProvider === "paypal" ? "PayPal" :
+        "Mobile Money",
+    ...(paypalReceipt ? { paypalAmountMinor: paypalReceipt.amountMinor } : {}),
+    orderId: row.id,
+    date: receiptTime(row.paymentConfirmedAt ?? row.paymentStartedAt ?? row.createdAt, monetixRwanda)!,
+    serviceName: row.serviceName,
+    productName: row.productName || row.serviceName,
+    maskedServiceAccount: row.maskedServiceAccount,
+    maskedPaymentPhone: row.maskedPaymentPhone,
+    value: row.amount,
+    totalPaid,
+    paymentStartedAt: receiptTime(row.paymentStartedAt, monetixRwanda),
+    paymentConfirmedAt: receiptTime(row.paymentConfirmedAt, monetixRwanda),
+    deliveryCompletedAt: receiptTime(row.deliveryCompletedAt, monetixRwanda),
+    durationSeconds: row.paymentStartedAt && row.deliveryCompletedAt
+      ? Math.max(0, Math.floor((row.deliveryCompletedAt.getTime() - row.paymentStartedAt.getTime()) / 1000)) : null,
+    providerFeeAmount: row.collectionProvider === "stripe" ? row.providerFeeAmount : null,
+    providerNetAmount: row.collectionProvider === "stripe" ? row.providerNetAmount : null,
+    serviceCharge: Math.max(0, totalPaid - row.amount),
+    paymentReference: row.providerPaymentTransactionId || row.id,
+    accountName: receipt.accountName,
+    voucher: receipt.voucher,
+    receiptNumber: receipt.receiptNumber,
+    units: receipt.units,
+    unitsWorth: receipt.unitsWorth,
+    ebmInvoice: receipt.ebmInvoice,
+  });
+  const filename = monetixRwanda
+    ? `BEPAY-POCHI-${businessReceiptNumber}.pdf`
+    : `${row.market === "monetix" ? "MONETIX" : "QTONE"}-receipt-${row.id}.pdf`;
+  return { pdf, receiptNumber: businessReceiptNumber, filename };
+}
+
+async function claimMonetixWhatsAppReceipt(
+  row: Order,
+  recipientTransfersProviderConfirmed = false,
+): Promise<Order | null> {
+  if (row.market !== "monetix" || row.currencyCode.toUpperCase() !== "RWF" ||
+    !row.deliveryReceiptCipher || !utilityReceiptAvailable(row)) return null;
+  if (["playpawa", "besoft"].includes(row.collectionProvider) &&
+      !recipientTransfersProviderConfirmed) return null;
+  const receipt = JSON.parse(decrypt(row.deliveryReceiptCipher)) as QtoneUtilityReceipt;
+  if (receipt.whatsappReceiptStatus === "sending") {
+    const lastUpdate = Date.parse(receipt.whatsappReceiptUpdatedAt ?? "");
+    if (Number.isFinite(lastUpdate) && Date.now() - lastUpdate < 120_000) return null;
+    await finishMonetixWhatsAppReceipt(row, "unknown").catch(() => {});
+    return null;
   }
+  if (receipt.whatsappReceiptStatus &&
+    !["failed_pdf", "failed"].includes(receipt.whatsappReceiptStatus)) return null;
+  if (["failed_pdf", "failed"].includes(receipt.whatsappReceiptStatus ?? "") &&
+    Date.now() - Date.parse(receipt.whatsappReceiptUpdatedAt ?? "") < 60_000) return null;
+  const nextReceipt: QtoneUtilityReceipt = {
+    ...receipt,
+    whatsappReceiptAttemptCount: (receipt.whatsappReceiptAttemptCount ?? 0) + 1,
+    whatsappReceiptStatus: "sending",
+    whatsappReceiptUpdatedAt: new Date().toISOString(),
+    whatsappReceiptMessageId: undefined,
+  };
+  const [claimed] = await db.update(qtoneUtilityOrdersTable).set({
+    deliveryReceiptCipher: encrypt(JSON.stringify(nextReceipt)),
+    updatedAt: new Date(),
+  }).where(and(
+    eq(qtoneUtilityOrdersTable.id, row.id),
+    eq(qtoneUtilityOrdersTable.status, "delivered"),
+    eq(qtoneUtilityOrdersTable.deliveryReceiptCipher, row.deliveryReceiptCipher),
+  )).returning();
+  return claimed ?? null;
+}
+
+async function finishMonetixWhatsAppReceipt(
+  row: Order,
+  status: NonNullable<QtoneUtilityReceipt["whatsappReceiptStatus"]>,
+  messageId?: string,
+): Promise<void> {
+  if (!row.deliveryReceiptCipher) return;
+  const receipt = JSON.parse(decrypt(row.deliveryReceiptCipher)) as QtoneUtilityReceipt;
+  if (receipt.whatsappReceiptStatus !== "sending") return;
+  const nextReceipt: QtoneUtilityReceipt = {
+    ...receipt,
+    whatsappReceiptStatus: status,
+    whatsappReceiptUpdatedAt: new Date().toISOString(),
+    ...(messageId ? { whatsappReceiptMessageId: messageId } : {}),
+  };
+  const [updated] = await db.update(qtoneUtilityOrdersTable).set({
+    deliveryReceiptCipher: encrypt(JSON.stringify(nextReceipt)),
+    updatedAt: new Date(),
+  }).where(and(
+    eq(qtoneUtilityOrdersTable.id, row.id),
+    eq(qtoneUtilityOrdersTable.status, "delivered"),
+    eq(qtoneUtilityOrdersTable.deliveryReceiptCipher, row.deliveryReceiptCipher),
+  )).returning({ id: qtoneUtilityOrdersTable.id });
+  if (updated && ["failed", "failed_pdf"].includes(status) &&
+    (nextReceipt.whatsappReceiptAttemptCount ?? 0) < MONETIX_RECEIPT_MAX_ATTEMPTS) {
+    const timer = setTimeout(() => {
+      void (async () => {
+        const [latest] = await db.select().from(qtoneUtilityOrdersTable)
+          .where(eq(qtoneUtilityOrdersTable.id, row.id)).limit(1);
+        if (latest) await startMonetixWhatsAppReceipt(latest);
+      })().catch(() => {
+        console.error("Monetix WhatsApp receipt retry failed.");
+      });
+    }, MONETIX_RECEIPT_RETRY_DELAY_MS);
+    timer.unref();
+  }
+}
+
+async function startMonetixWhatsAppReceipt(row: Order): Promise<void> {
+  if (row.market !== "monetix" || row.currencyCode.toUpperCase() !== "RWF" ||
+    !utilityReceiptAvailable(row)) return;
+  const proof = await refreshUtilityReceiptCreditProof(row);
+  if (!proof.confirmed) return;
+  row = proof.order;
+  const claimed = await claimMonetixWhatsAppReceipt(row, proof.confirmed);
+  if (!claimed) return;
+  void (async () => {
+    let messageRequestStarted = false;
+    try {
+      const whatsappPhone = await findMonetixWhatsAppPhoneForOrder(claimed.id);
+      const payerPhone = claimed.payerPhoneCipher ? decrypt(claimed.payerPhoneCipher) : null;
+      const recipient = monetixWhatsAppReceiptRecipient(whatsappPhone, payerPhone);
+      if (!recipient) throw new Error("A WhatsApp receipt recipient is not available.");
+      const prepared = await buildUtilityReceiptPdf(claimed, proof.confirmed);
+      if (!prepared?.receiptNumber) throw new Error("Receipt PDF is not ready.");
+      messageRequestStarted = true;
+      const receipt = claimed.deliveryReceiptCipher
+        ? JSON.parse(decrypt(claimed.deliveryReceiptCipher)) as QtoneUtilityReceipt : null;
+      const locale = await findMonetixWhatsAppLocaleForOrder(claimed.id, recipient);
+       const customerCashback = claimed.cashbackEvidence
+         ? monetixCustomerCashbackEvidence(claimed.cashbackEvidence) : null;
+      const result = await sendMonetixWhatsAppPdf(
+        recipient,
+        prepared.pdf,
+        prepared.filename,
+        monetixWhatsAppReceiptCaption({
+          locale,
+          reference: claimed.id.slice(0, 8).toUpperCase(),
+          voucher: receipt?.voucher ?? null,
+          units: receipt?.units ?? null,
+          cashback: customerCashback,
+          receiptNumber: prepared.receiptNumber,
+        }),
+      );
+      await finishMonetixWhatsAppReceipt(
+        claimed,
+        result.accepted ? "accepted" : result.status === null || result.status >= 500 ? "unknown" : "failed",
+        result.providerMessageId,
+      );
+    } catch {
+      await finishMonetixWhatsAppReceipt(claimed, messageRequestStarted ? "unknown" : "failed_pdf").catch(() => {});
+    }
+  })().catch(() => {
+    // Receipt messaging cannot reverse a confirmed payment or delivered service.
+  });
 }
 
 function quoteDetails(validation: EfasheValidation) {
@@ -224,11 +433,7 @@ function quoteDetails(validation: EfasheValidation) {
         description: option.description, extraInfoKey: option.extraInfoKey } : {}) }));
   const amountOptions = isStarTimes
     ? allAmountOptions.flatMap(option => {
-      const duration = normalizeStarTimesDuration(option.duration) ??
-        normalizeStarTimesDuration(option.label) ??
-        normalizeStarTimesDuration(option.description);
-      if (!duration) return [];
-      const identified = { ...option, duration };
+      const identified = { ...option, duration: starTimesBouquetDuration(option) };
       return isStarTimesBouquetOption(identified) ? [identified] : [];
     })
     : allAmountOptions;
@@ -280,6 +485,17 @@ function sameRegisteredName(left: string, right: string): boolean {
   return normalize(left) === normalize(right);
 }
 
+function storedAirtelRecipient(cipher: string | null): AirtelRecipient | null {
+  if (!cipher) return null;
+  try {
+    const value = record(JSON.parse(decrypt(cipher)));
+    if (value?.source !== AIRTEL_NAME_SOURCE || typeof value.phoneNumber !== "string" ||
+        typeof value.registeredName !== "string" || !value.registeredName.trim()) return null;
+    const phoneNumber = normalizeAirtelRwandaPhone(value.phoneNumber);
+    return phoneNumber ? { phoneNumber, registeredName: value.registeredName } : null;
+  } catch { return null; }
+}
+
 function responseFor(row: Order) {
   let receipt: QtoneUtilityReceipt | null = null;
   if (row.status === "delivered" && row.deliveryReceiptCipher) {
@@ -307,11 +523,29 @@ function responseFor(row: Order) {
     payment_failed: "Payment failed. Please try again.",
     delivery_failed: "Payment was received, but service delivery failed. Retry delivery checks the original service request. Do not pay again. If it remains unsuccessful, contact QTONE support with this order reference.",
   };
+  const monetixMessages: Record<string, string> = {
+    payment_pending: row.paymentStatus === "review"
+      ? "Payment needs confirmation. Do not pay again yet; check this reference later."
+      : row.collectionProvider === "stripe"
+        ? "Secure card checkout is ready. Complete payment in the Stripe page, then check this reference."
+        : "Mobile Money request sent. Approve it on your phone, then check this reference.",
+    fulfilling: "Payment received. The service network is confirming delivery.",
+    delivered: "Service delivered.",
+    cancelled: "Purchase cancelled before payment was requested.",
+    payment_failed: "Payment failed. No service was delivered.",
+    delivery_failed: "Payment was received, but service delivery needs support. Do not pay again.",
+  };
   return GetQtoneUtilityOrderResponse.parse({
+    market: row.market,
+    cashback: row.cashbackEvidence
+      ? monetixCustomerCashbackEvidence(row.cashbackEvidence)
+      : null,
     verticalId: row.verticalId,
-    collectionProvider: row.collectionProvider === "paypal" ? "paypal" : "mobile_money",
-    paymentRoute: row.collectionProvider === "besoft" ? "alternate_mobile_money" :
+    collectionProvider: row.collectionProvider === "stripe" ? "stripe" :
       row.collectionProvider === "paypal" ? "paypal" : "mobile_money",
+    paymentRoute: row.collectionProvider === "stripe" ? "card" :
+      row.collectionProvider === "besoft" ? "alternate_mobile_money" :
+        row.collectionProvider === "paypal" ? "paypal" : "mobile_money",
     id: row.id,
     serviceName: row.serviceName,
     providerName: row.providerName,
@@ -324,8 +558,18 @@ function responseFor(row: Order) {
     deliveryStatus: row.deliveryStatus,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+    paymentStartedAt: row.paymentStartedAt?.toISOString() ?? null,
+    paymentConfirmedAt: row.paymentConfirmedAt?.toISOString() ?? null,
+    deliveryCompletedAt: row.deliveryCompletedAt?.toISOString() ?? null,
+    durationSeconds: row.paymentStartedAt && row.deliveryCompletedAt
+      ? Math.max(0, Math.floor((row.deliveryCompletedAt.getTime() - row.paymentStartedAt.getTime()) / 1000)) : null,
     accessExpiresAt: row.accessExpiresAt?.toISOString() ?? null,
-    message: messages[row.status],
+    message: row.market === "monetix" ? monetixMessages[row.status] : messages[row.status],
+    receiptWhatsappStatus: row.market === "monetix" && row.status === "delivered"
+      ? row.currencyCode.toUpperCase() !== "RWF"
+        ? "not_sent"
+        : receipt?.whatsappReceiptStatus ?? "sending"
+      : null,
     receipt,
     supportClaimStatus: row.supportClaimStatus,
     supportClaimNote: row.supportClaimNote,
@@ -349,6 +593,8 @@ function bindPlayPawaTransferEvidence(
       expectedAmount: allocation.amount,
       expectedTypeId: allocation.typeId,
       expectedBeneficiary: beneficiaries[index] ?? "main",
+      recordedAt: new Date().toISOString(),
+      confirmedAt: null,
     } : transfer;
   });
 }
@@ -358,24 +604,123 @@ function playPawaAirtimeProof(row: Order) {
   try {
     const evidence = JSON.parse(decrypt(row.playpawaEvidenceCipher)) as PlayPawaCombinedEvidence;
     return evidence.transfers.map((transfer, index) => ({
-      beneficiary: evidence.expectedTransfers?.[index]?.beneficiary ?? transfer.expectedBeneficiary ?? "main",
-      reference: transfer.transactionId ?? transfer.id,
+      beneficiary: transfer.expectedBeneficiary ?? evidence.expectedTransfers?.[index]?.beneficiary ?? "main",
+      id: transfer.id,
+      phone: transfer.expectedPhone ?? evidence.expectedTransfers?.[index]?.phone ?? null,
+      typeId: transfer.expectedTypeId ?? evidence.expectedTransfers?.[index]?.typeId ?? null,
+      reference: transfer.providerTransferReference ?? transfer.transactionId ?? transfer.id,
+      providerReference: transfer.providerTransferReference ?? null,
+      networkReference: transfer.mobileMoneyTransactionId ?? null,
+      mobileMoneyTransactionId: transfer.mobileMoneyTransactionId ?? null,
+      recipientWalletConfirmed: transfer.recipientWalletConfirmed === true,
+      providerDisbursementConfirmed: transfer.providerDisbursementConfirmed === true,
+      amount: transfer.expectedAmount ?? evidence.expectedTransfers?.[index]?.amount ?? null,
       state: transfer.state,
+      recipientConfirmed: false,
+      recordedAt: transfer.recordedAt ?? null,
+      confirmedAt: transfer.confirmedAt ?? null,
     }));
   } catch {
     return [];
   }
 }
 
+async function refreshUtilityReceiptCreditProof(row: Order): Promise<{ order: Order; confirmed: boolean }> {
+  const requiresPlayPawaProof = row.collectionProvider === "playpawa";
+  const requiresBeSoftProof = row.market === "monetix" && row.collectionProvider === "besoft";
+  if (!requiresPlayPawaProof && !requiresBeSoftProof) {
+    return { order: row, confirmed: true };
+  }
+  if (!utilityReceiptAvailable(row) || !row.amount || !row.companyPolicyCipher || !row.payerPhoneCipher) {
+    return { order: row, confirmed: false };
+  }
+  const amount = row.customerChargeAmount ?? row.amount;
+  const credits = utilityPaymentCreditsFromSnapshot(
+    row.companyPolicyCipher, row.amount, decrypt(row.payerPhoneCipher), row.id,
+  )?.filter(credit => credit.amount > 0);
+  if (!credits) return { order: row, confirmed: false };
+
+  if (row.collectionProvider === "playpawa") {
+    if (!row.collectionConfirmed || row.collectedAmount !== amount) return { order: row, confirmed: false };
+    const refreshed = await refreshMonetixCashbackProof(row);
+    const proofs = playPawaAirtimeProof(refreshed).flatMap(proof =>
+      proof.phone && (proof.typeId === 1 || proof.typeId === 2) && proof.amount !== null
+        ? [{
+          beneficiary: proof.beneficiary, phone: proof.phone, amount: proof.amount,
+          typeId: proof.typeId, state: proof.state,
+          providerReference: proof.providerReference,
+          providerDisbursementConfirmed: proof.providerDisbursementConfirmed,
+          recipientWalletConfirmed: proof.recipientWalletConfirmed,
+        }]
+        : [],
+    );
+    return { order: refreshed, confirmed: utilitySplitCreditsConfirmed(credits, proofs) };
+  }
+
+  if (!row.providerPaymentTransactionId) return { order: row, confirmed: false };
+  const evidence = await readBeSoftCollection(
+    row.providerPaymentTransactionId, amount, row.currencyCode.toUpperCase(),
+  );
+  const creditEvidence = "creditEvidence" in evidence ? evidence.creditEvidence : [];
+  const beneficiaries = credits.length ? credits.map(credit => credit.beneficiary) : ["main"];
+  const allCreditsConfirmed = evidence.debitStatus === "succeeded" &&
+    evidence.creditStatus === "succeeded" &&
+    creditEvidence.length === beneficiaries.length &&
+    beneficiaries.every(beneficiary => {
+      const matches = creditEvidence.filter(credit => credit.beneficiary === beneficiary);
+      return matches.length === 1 && matches[0].status === "succeeded" &&
+        !!matches[0].reference?.trim();
+    });
+  const cashbackCredit = creditEvidence.find(credit => credit.beneficiary === "cashback");
+  if (allCreditsConfirmed && cashbackCredit?.reference && row.cashbackEvidence) {
+    // Save individual GET confirmation for the receipt caption. This is provider
+    // evidence, not an independently verified customer-wallet transaction ID.
+    row = await updateOrder(row.id, { collectionProviderStatus: "succeeded", cashbackEvidence: {
+      ...row.cashbackEvidence,
+      providerTransferState: "succeeded",
+      providerDisbursementConfirmed: true,
+      providerTransferReference: cashbackCredit.reference,
+    } });
+  }
+  return { order: row, confirmed: allCreditsConfirmed };
+}
+
 async function updateOrder(id: string, patch: Partial<typeof qtoneUtilityOrdersTable.$inferInsert>): Promise<Order> {
-  const [row] = await db.update(qtoneUtilityOrdersTable).set({ ...patch, updatedAt: new Date() })
+  const [row] = await db.update(qtoneUtilityOrdersTable).set({
+    ...patch, updatedAt: new Date(),
+    // A late pending lookup must not overwrite another instance's proved credit.
+    ...(patch.cashbackEvidence ? { cashbackEvidence: sql`case when
+      ${qtoneUtilityOrdersTable.cashbackEvidence}->>'state'='paid'
+      and ${qtoneUtilityOrdersTable.cashbackEvidence}->>'recipientWalletConfirmed'='true'
+      and (${qtoneUtilityOrdersTable.market}<>'monetix' or (
+        ${qtoneUtilityOrdersTable.cashbackEvidence}->>'providerTransferState'='succeeded'
+        and exists (select 1 from monetix_cashback_credits settled
+          where settled.order_id=${qtoneUtilityOrdersTable.id}
+          and settled.network_reference=${qtoneUtilityOrdersTable.cashbackEvidence}->>'mobileMoneyTransactionId'
+          and settled.amount=(${qtoneUtilityOrdersTable.cashbackEvidence}->>'amount')::integer)))
+      then ${qtoneUtilityOrdersTable.cashbackEvidence}
+      else ${JSON.stringify(patch.cashbackEvidence)}::jsonb end` } : {}),
+  })
     .where(eq(qtoneUtilityOrdersTable.id, id)).returning();
   if (!row) throw new Error("Utility order not found.");
+  await observeCashbackOrder(row);
   return row;
 }
 
 async function responseWithPayment(row: Order) {
   const result = responseFor(row);
+  if (row.collectionProvider === "stripe") {
+    if (row.status !== "payment_pending" || !row.providerPaymentTransactionId) return result;
+    try {
+      const { getUncachableStripeClient } = await import("../stripeClient");
+      const session = await (await getUncachableStripeClient()).checkout.sessions.retrieve(row.providerPaymentTransactionId);
+      const checkoutUrl = session.status === "open" && session.url &&
+        new URL(session.url).hostname === "checkout.stripe.com" ? session.url : null;
+      return { ...result, checkoutUrl };
+    } catch {
+      return { ...result, checkoutUrl: null };
+    }
+  }
   if (row.collectionProvider !== "paypal") return result;
   const id = row.providerPaymentTransactionId?.startsWith("paypal:") ? row.providerPaymentTransactionId.slice(7) : null;
   if (!id) return result;
@@ -386,10 +731,10 @@ async function responseWithPayment(row: Order) {
     checkoutUrl: payment?.status === "pending" ? payment.approvalUrl : null };
 }
 
-async function reconcilePlayPawaOrder(row: Order): Promise<Order> {
+async function reconcilePlayPawaOrder(row: Order, forceLookup = false): Promise<Order> {
   const waitingForCredits = row.paymentStatus === "succeeded" &&
     ["transfer_pending", "transfer_review"].includes(row.collectionProviderStatus ?? "");
-  if ((row.status !== "payment_pending" && !waitingForCredits) || !row.providerPaymentTransactionId || !row.amount) return row;
+  if ((!forceLookup && row.status !== "payment_pending" && !waitingForCredits) || !row.providerPaymentTransactionId || !row.amount) return row;
   let body: unknown;
   try {
     body = await getPlayPawaCollectionStatus(row.providerPaymentTransactionId);
@@ -409,7 +754,7 @@ async function reconcilePlayPawaOrder(row: Order): Promise<Order> {
   };
   if (result.state === "failed") {
     const [failed] = await db.update(qtoneUtilityOrdersTable).set({
-      ...statusPatch, paymentStatus: "failed", status: "payment_failed",
+      ...statusPatch, paymentStatus: "failed", status: "payment_failed", cashbackEvidence: null,
     }).where(and(eq(qtoneUtilityOrdersTable.id, row.id), eq(qtoneUtilityOrdersTable.status, "payment_pending"))).returning();
     return failed ?? row;
   }
@@ -429,7 +774,18 @@ async function reconcilePlayPawaOrder(row: Order): Promise<Order> {
     if (evidence.collectionReference && evidence.collectionReference !== result.transactionId) {
       return updateOrder(row.id, { paymentStatus: "review", collectionProviderStatus: "collection_reference_mismatch" });
     }
+    // Recover missing submission IDs only from the original verified collection.
+    const discovered = playPawaTransferEvidence(body);
+    if (discovered.length) {
+      const ids = new Set(evidence.transfers.map(transfer => transfer.id).filter(Boolean));
+      evidence.transfers.push(...discovered.filter(transfer => transfer.id && !ids.has(transfer.id)));
+    }
     const expectedTransfers = evidence.expectedTransfers ??
+      (row.amount && row.payerPhoneCipher
+        ? utilityPaymentCreditsFromSnapshot(row.companyPolicyCipher, row.amount, decrypt(row.payerPhoneCipher), row.id)
+          ?.filter(credit => credit.amount > 0).map(credit => ({
+            phone: credit.phone, amount: credit.amount, typeId: credit.typeId, beneficiary: credit.beneficiary,
+          })) : null) ??
       (evidence.expectedPhone && evidence.expectedAmount
         ? [{ phone: evidence.expectedPhone, amount: evidence.expectedAmount, typeId: 1 as const }]
         : []);
@@ -440,6 +796,7 @@ async function reconcilePlayPawaOrder(row: Order): Promise<Order> {
         const classified = classifyPlayPawaTransfer(await getPlayPawaTransferStatus(transfer.id), {
           id: transfer.id, transactionId: transfer.transactionId,
           phone: expected.phone, amount: expected.amount, typeId: expected.typeId,
+          collectionId: row.providerPaymentTransactionId,
         });
         return {
           ...classified,
@@ -447,16 +804,24 @@ async function reconcilePlayPawaOrder(row: Order): Promise<Order> {
           expectedAmount: expected.amount,
           expectedTypeId: expected.typeId,
           expectedBeneficiary: expected.beneficiary ?? "main",
+          recordedAt: transfer.recordedAt,
+          confirmedAt: row.market !== "monetix"
+            ? classified.state === "succeeded" ? transfer.confirmedAt ?? new Date().toISOString() : transfer.confirmedAt ?? null
+            : classified.state === "succeeded" && classified.mobileMoneyTransactionId
+              ? transfer.mobileMoneyTransactionId ? transfer.confirmedAt ?? new Date().toISOString() : new Date().toISOString()
+              : null,
         };
       } catch { return { ...transfer, state: "pending" as const }; }
     }));
     const complete = expectedTransfers.length > 0 && transfers.length === expectedTransfers.length &&
-      transfers.every(t => t.state === "succeeded");
+      transfers.every(t => t.state === "succeeded" &&
+        (row.market !== "monetix" || !!t.mobileMoneyTransactionId));
     const review = transfers.length !== expectedTransfers.length ||
       transfers.some(t => t.state === "review" || t.state === "failed");
     row = await updateOrder(row.id, {
-      ...statusPatch, playpawaEvidenceCipher: encrypt(JSON.stringify({ ...evidence, transfers })),
+      ...statusPatch, playpawaEvidenceCipher: encrypt(JSON.stringify({ ...evidence, expectedTransfers, transfers })),
       paymentStatus: "succeeded",
+      paymentConfirmedAt: row.paymentConfirmedAt ?? new Date(),
       ...(row.status === "payment_pending" ? { status: "fulfilling" } : {}),
       collectionProviderStatus: complete ? result.providerStatus : review ? "transfer_review" : "transfer_pending",
     });
@@ -464,12 +829,198 @@ async function reconcilePlayPawaOrder(row: Order): Promise<Order> {
   }
   const [confirmed] = await db.update(qtoneUtilityOrdersTable).set({
     ...statusPatch, paymentStatus: "succeeded", status: "fulfilling",
+    paymentConfirmedAt: row.paymentConfirmedAt ?? new Date(),
   }).where(and(eq(qtoneUtilityOrdersTable.id, row.id), eq(qtoneUtilityOrdersTable.status, "payment_pending"))).returning();
   return confirmed ?? row;
 }
 
-export async function reconcileOrder(original: Order): Promise<Order> {
+async function syncUtilityCashbackEvidence(row: Order): Promise<Order> {
+  if ((row.collectionProvider === "playpawa" ||
+      (row.market === "monetix" && row.collectionProvider === "besoft")) &&
+      row.amount && row.companyPolicyCipher) {
+    const credits = row.payerPhoneCipher
+      ? utilityPaymentCreditsFromSnapshot(row.companyPolicyCipher, row.amount, decrypt(row.payerPhoneCipher), row.id) : null;
+    const cashback = credits?.find(credit => credit.beneficiary === "cashback");
+    const proof = playPawaAirtimeProof(row).find(item => item.beneficiary === "cashback");
+    if (cashback) {
+      const providerDisbursementConfirmed = proof?.providerDisbursementConfirmed === true ||
+        (row.collectionProvider === "besoft" && row.collectionProviderStatus === "succeeded" &&
+          row.cashbackEvidence?.providerDisbursementConfirmed === true);
+      const providerReportedReference = providerDisbursementConfirmed
+        ? proof?.providerReference ?? row.cashbackEvidence?.providerTransferReference ?? null : null;
+      const providerTransferState = proof?.state ?? row.cashbackEvidence?.providerTransferState ?? null;
+      const recipientWalletConfirmed = row.cashbackEvidence?.recipientWalletConfirmed === true;
+      const mobileMoneyTransactionId = recipientWalletConfirmed
+        ? proof?.mobileMoneyTransactionId ?? row.cashbackEvidence?.mobileMoneyTransactionId ?? null : null;
+      let conflict = false;
+      if (row.market === "monetix" && mobileMoneyTransactionId && proof?.id && recipientWalletConfirmed) {
+        try {
+          await registerCashbackCredit({ orderId: row.id, transferId: proof.id,
+            networkReference: mobileMoneyTransactionId, amount: cashback.amount, recipient: cashback.phone });
+        } catch {
+          conflict = true;
+        }
+      } else if (row.market === "monetix" && mobileMoneyTransactionId && recipientWalletConfirmed) {
+        conflict = true;
+      }
+      row = await updateOrder(row.id, {
+        ...(conflict ? { cashbackLastError: "A cashback credit identity conflicted with a recorded payment." } : {}),
+        cashbackEvidence: {
+        amount: cashback.amount, collectionAmount: credits!.filter(credit => credit.beneficiary !== "cashback")
+          .reduce((sum, credit) => sum + credit.amount, 0),
+        rewardDestination: row.cashbackEvidence?.rewardDestination ?? "cashback",
+        recipientWalletConfirmed,
+        providerDisbursementConfirmed: providerDisbursementConfirmed && !!providerReportedReference,
+        state: conflict ? "review" : monetixCashbackState(
+          providerTransferState, mobileMoneyTransactionId, recipientWalletConfirmed,
+        ),
+        reference: mobileMoneyTransactionId,
+        mobileMoneyTransactionId,
+        providerTransferState: conflict ? "review" : providerTransferState,
+        providerTransferReference: providerReportedReference ?? row.cashbackEvidence?.providerTransferReference ??
+          row.cashbackEvidence?.reference ?? null,
+        recordedAt: row.cashbackEvidence?.recordedAt ?? proof?.recordedAt ?? row.paymentStartedAt?.toISOString(),
+        confirmedAt: recipientWalletConfirmed && mobileMoneyTransactionId
+          ? proof?.confirmedAt ?? row.cashbackEvidence?.confirmedAt ?? row.paymentConfirmedAt?.toISOString() ?? new Date().toISOString()
+          : null,
+      } });
+    }
+  }
+  if (row.market === "monetix" && row.cashbackEvidence?.rewardDestination === "ejoheza") await syncSavingsProof(row);
+  await observeCashbackOrder(row);
+  return row;
+}
+
+// The cashback leg can still be crediting when the utility is delivered. Keep polling the
+// transfer until it returns the Mobile Money financial reference, then record it.
+async function refreshMonetixCashbackProof(row: Order): Promise<Order> {
+  if (row.collectionProvider !== "playpawa" || !row.playpawaEvidenceCipher ||
+    row.paymentStatus !== "succeeded") return row;
+  const evidence = JSON.parse(decrypt(row.playpawaEvidenceCipher)) as PlayPawaCombinedEvidence;
+  const expectedTransfers = evidence.expectedTransfers ?? (
+    row.amount && row.payerPhoneCipher
+      ? utilityPaymentCreditsFromSnapshot(row.companyPolicyCipher, row.amount, decrypt(row.payerPhoneCipher), row.id)
+        ?.filter(credit => credit.amount > 0).map(credit => ({
+          phone: credit.phone, amount: credit.amount, typeId: credit.typeId, beneficiary: credit.beneficiary,
+        })) ?? [] : []);
+  let changed = false;
+  let lookupFailed = false;
+  const transfers = await Promise.all(evidence.transfers.map(async (transfer, index) => {
+    let expected = expectedTransfers.find(item => item.beneficiary === transfer.expectedBeneficiary) ?? expectedTransfers[index];
+    if (!transfer.id || !expected) return { ...transfer, state: "review" as const, mobileMoneyTransactionId: null };
+    try {
+      const body = await getPlayPawaTransferStatus(transfer.id);
+      let classified = classifyPlayPawaTransfer(body, {
+        id: transfer.id, transactionId: transfer.transactionId,
+        phone: expected.phone, amount: expected.amount, typeId: expected.typeId,
+        collectionId: row.providerPaymentTransactionId,
+      });
+      // Match by verified identity, not the provider's array ordering.
+      if (classified.state === "review") {
+        const matches = expectedTransfers.map(candidate => ({ expected: candidate, classified: classifyPlayPawaTransfer(body, {
+          id: transfer.id!, transactionId: transfer.transactionId, phone: candidate.phone,
+          amount: candidate.amount, typeId: candidate.typeId, collectionId: row.providerPaymentTransactionId,
+        }) })).filter(candidate => candidate.classified.state !== "review");
+        if (matches.length === 1) { expected = matches[0].expected; classified = matches[0].classified; }
+      }
+      changed = true;
+      return {
+        ...transfer,
+        ...classified,
+        expectedPhone: expected.phone,
+        expectedAmount: expected.amount,
+        expectedTypeId: expected.typeId,
+        expectedBeneficiary: expected.beneficiary ?? transfer.expectedBeneficiary ?? "main",
+        recordedAt: transfer.recordedAt,
+        confirmedAt: classified.state === "succeeded" && classified.mobileMoneyTransactionId
+          ? transfer.mobileMoneyTransactionId ? transfer.confirmedAt ?? new Date().toISOString() : new Date().toISOString()
+          : null,
+      };
+    } catch { lookupFailed = true; return transfer; }
+  }));
+  if (!changed && !lookupFailed) return syncUtilityCashbackEvidence(row);
+  const complete = expectedTransfers.length > 0 && transfers.length === expectedTransfers.length &&
+    transfers.every(t => t.state === "succeeded" && !!t.mobileMoneyTransactionId);
+  const review = transfers.some(t => t.state === "review" || t.state === "failed");
+  row = await updateOrder(row.id, {
+    playpawaEvidenceCipher: encrypt(JSON.stringify({ ...evidence, expectedTransfers, transfers })),
+    cashbackLastError: lookupFailed ? "Original provider transfer lookup is unavailable; no new payment was submitted." : null,
+    ...(["transfer_pending", "transfer_review"].includes(row.collectionProviderStatus ?? "")
+      ? { collectionProviderStatus: complete ? "SUCCESSFUL" : review ? "transfer_review" : "transfer_pending" } : {}),
+  });
+  return syncUtilityCashbackEvidence(row);
+}
+
+/** Only original provider lookups: safe even after supplier delivery failed. Never submits money. */
+export async function reconcileMonetixCashbackOnly(orderId: string, requireCheck = false) {
+  const [original] = await db.select().from(qtoneUtilityOrdersTable).where(and(
+    eq(qtoneUtilityOrdersTable.id, orderId), eq(qtoneUtilityOrdersTable.market, "monetix"),
+  ));
+  if (!original || original.collectionProvider !== "playpawa" || !original.paymentStartedAt) {
+    throw new Error("Original Mobile Money payment not found.");
+  }
+  const [claimed] = await db.update(qtoneUtilityOrdersTable).set({
+    cashbackNextCheckAt: new Date(Date.now() + 120000),
+    cashbackCheckAttempts: sql`${qtoneUtilityOrdersTable.cashbackCheckAttempts} + 1`,
+    lastProviderCheckAt: new Date(),
+  }).where(and(eq(qtoneUtilityOrdersTable.id, orderId),
+    or(isNull(qtoneUtilityOrdersTable.cashbackNextCheckAt), lt(qtoneUtilityOrdersTable.cashbackNextCheckAt, new Date())),
+  )).returning();
+  if (!claimed) {
+    if (requireCheck) throw new Error("An original-payment check is already running or scheduled.");
+    return original;
+  }
+  let row = claimed;
+  try {
+    const evidence: PlayPawaCombinedEvidence | null = row.playpawaEvidenceCipher
+      ? JSON.parse(decrypt(row.playpawaEvidenceCipher)) : null;
+    const frozenTransfers = row.amount && row.payerPhoneCipher
+      ? utilityPaymentCreditsFromSnapshot(row.companyPolicyCipher, row.amount, decrypt(row.payerPhoneCipher), row.id)
+        ?.filter(credit => credit.amount > 0) : null;
+    const missingTransferIds = !!evidence && (evidence.expectedTransfers?.length ?? frozenTransfers?.length ?? 1) >
+      evidence.transfers.filter(transfer => transfer.id).length;
+    if (row.providerPaymentTransactionId && (row.paymentStatus !== "succeeded" || missingTransferIds)) {
+      row = await reconcilePlayPawaOrder(row, true);
+    }
+    if (row.paymentStatus === "succeeded") row = await refreshMonetixCashbackProof(row);
+    if (isRraUtilityOrder(row)) {
+      await db.transaction(tx => recordCompanyUtilitySale(tx, row, playPawaAirtimeProof(row)));
+    }
+    await observeCashbackOrder(row);
+    return await updateOrder(row.id, { cashbackNextCheckAt: new Date(Date.now() + cashbackCheckDelay(row.cashbackCheckAttempts)) });
+  } catch (error) {
+    row = await updateOrder(row.id, {
+      cashbackLastError: "Original provider lookup could not be completed. No new debit or credit was submitted.",
+      cashbackNextCheckAt: new Date(Date.now() + cashbackCheckDelay(row.cashbackCheckAttempts)),
+    });
+    await observeCashbackOrder(row);
+    throw error;
+  }
+}
+
+export async function reconcileOrder(
+  original: Order,
+  options: { sendMonetixWhatsAppReceipt?: boolean } = {},
+): Promise<Order> {
   let row = original;
+  const sendWhatsAppReceipt = options.sendMonetixWhatsAppReceipt !== false;
+  if (isRraUtilityOrder(row) && ["delivered", "delivery_failed"].includes(row.status)) {
+    row = await reconcileRraPaymentOnly(row.id, row.market) ?? row;
+    if (sendWhatsAppReceipt && row.status === "delivered") void startMonetixWhatsAppReceipt(row).catch(() => {});
+    return row;
+  }
+  if (row.market === "monetix" && row.paymentStatus === "succeeded" && row.status === "delivery_failed") {
+    return reconcileMonetixCashbackOnly(row.id);
+  }
+  if (row.status === "delivered") {
+    row = await refreshMonetixCashbackProof(row).catch(() => row);
+    if (row.cashbackEvidence?.rewardDestination === "ejoheza") await syncSavingsProof(row);
+    if (sendWhatsAppReceipt) void startMonetixWhatsAppReceipt(row).catch(() => {});
+    return row;
+  }
+  if (row.collectionProvider === "stripe" && row.status === "payment_pending") {
+    row = await refreshMonetixUtilityCardOrder(row);
+  }
   if (row.collectionProvider === "paypal" && row.status === "payment_pending") {
     try {
       await utilityPaypalState(row.id);
@@ -497,12 +1048,14 @@ export async function reconcileOrder(original: Order): Promise<Order> {
         if (row.status === "payment_pending" && status === "pending" && evidence.debitStatus === "succeeded") {
           row = await updateOrder(row.id, {
             status: "fulfilling", paymentStatus: "succeeded", collectionConfirmed: true,
+            paymentConfirmedAt: row.paymentConfirmedAt ?? new Date(),
             collectedAmount: row.customerChargeAmount ?? row.amount, collectionProviderStatus: providerStatus,
           });
         } else if (row.status === "payment_pending" && (status === "failed" || status === "succeeded")) {
           row = await updateOrder(row.id, {
             paymentStatus: status, collectionProviderStatus: providerStatus,
             collectionConfirmed: status === "succeeded",
+            ...(status === "succeeded" ? { paymentConfirmedAt: row.paymentConfirmedAt ?? new Date() } : {}),
             collectedAmount: status === "succeeded" ? row.customerChargeAmount ?? row.amount : null,
             status: status === "succeeded" ? "fulfilling" : "payment_failed",
           });
@@ -515,6 +1068,7 @@ export async function reconcileOrder(original: Order): Promise<Order> {
       }
     }
   }
+  row = await syncUtilityCashbackEvidence(row);
   if (row.collectionConfirmed && row.paymentStatus === "succeeded" && row.companyPolicyCipher) {
     await db.transaction(tx => recordCompanyUtilitySale(tx, row, playPawaAirtimeProof(row)));
   }
@@ -524,8 +1078,10 @@ export async function reconcileOrder(original: Order): Promise<Order> {
     const selected = bundleOptions.filter(option => option.selected);
     const needsBundle = utilityRequiresBundleSelection(row.verticalId, row.serviceName);
     if ((needsBundle && !bundleOptions.length) || (bundleOptions.length &&
-      (selected.length !== 1 || selected[0].extraInfoKey !== "bundle_id" || selected[0].amount !== row.amount ||
-        (isStarTimesService(row.verticalId, row.serviceName) && !isStarTimesBouquetOption(selected[0]))))) {
+      (selected.length !== 1 || selected[0].amount !== row.amount ||
+        (isStarTimesService(row.verticalId, row.serviceName)
+          ? !isStarTimesBouquetOption(selected[0])
+          : selected[0].extraInfoKey !== "bundle_id")))) {
       return updateOrder(row.id, { status: "delivery_failed", deliveryStatus: "failed" });
     }
     // Only one worker/request may submit the vend. The supplier trxId is its idempotency key.
@@ -535,10 +1091,12 @@ export async function reconcileOrder(original: Order): Promise<Order> {
       eq(qtoneUtilityOrdersTable.id, row.id),
       eq(qtoneUtilityOrdersTable.status, "fulfilling"),
       eq(qtoneUtilityOrdersTable.paymentStatus, "succeeded"),
+      eq(qtoneUtilityOrdersTable.collectionConfirmed, true),
       isNull(qtoneUtilityOrdersTable.efasheExecutionStartedAt),
     )).returning();
     if (!claimed) return row;
     row = claimed;
+    await observeCashbackOrder(row);
     try {
       const result = await executeEfasheVend({
         trxId: row.efasheTransactionId,
@@ -547,7 +1105,8 @@ export async function reconcileOrder(original: Order): Promise<Order> {
         amount: row.amount!,
         deliveryMethodId: row.deliveryMethodId,
         deliverTo: row.deliveryMethodId === "sms" && row.payerPhoneCipher ? decrypt(row.payerPhoneCipher) : "",
-        ...(selected[0]?.bundleId ? { extraInfo: { bundle_id: selected[0].bundleId } } : {}),
+        ...(selected[0]?.bundleId && isSafeUtilityExtraInfoKey(selected[0].extraInfoKey)
+          ? { extraInfo: { [selected[0].extraInfoKey]: selected[0].bundleId } } : {}),
       });
       row = await updateOrder(row.id, { efashePollEndpoint: result.pollEndpoint });
     } catch (error) {
@@ -572,7 +1131,8 @@ export async function reconcileOrder(original: Order): Promise<Order> {
     }
     if (result.trxStatusId === "successful") {
       const receipt: QtoneUtilityReceipt = {
-        ...(row.verticalId === "electricity" ? { ebmInvoice: result.ebmInvoice, ebmCheckedAt: new Date().toISOString() } : {}),
+        ...(row.market === "monetix" && result.ebmInvoice
+          ? { ebmInvoice: result.ebmInvoice, ebmCheckedAt: new Date().toISOString() } : {}),
         accountName: result.customerAccountName || null,
         voucher: result.spVendInfo.voucher || null,
         receiptNumber: result.spVendInfo.receiptNo || null,
@@ -582,10 +1142,12 @@ export async function reconcileOrder(original: Order): Promise<Order> {
       const [delivered] = await db.transaction(async (tx) => {
         const [updated] = await tx.update(qtoneUtilityOrdersTable).set({
           status: "delivered", deliveryStatus: "succeeded",
-          accessExpiresAt: qtoneUtilityAccessExpiresAt(),
+          deliveryCompletedAt: row.deliveryCompletedAt ?? new Date(),
+          accessExpiresAt: row.market === "qtone" ? qtoneUtilityAccessExpiresAt() : null,
           deliveryReceiptCipher: encrypt(JSON.stringify(receipt)), updatedAt: new Date(),
         }).where(and(eq(qtoneUtilityOrdersTable.id, row.id), eq(qtoneUtilityOrdersTable.status, "fulfilling"))).returning();
         if (!updated || !updated.amount) return [updated];
+        if (updated.market === "monetix") return [updated];
 
         const systemActor = "qtone-utility-fulfillment";
         const companySnapshot = await recordCompanyUtilitySale(tx, updated, playPawaAirtimeProof(updated));
@@ -650,24 +1212,107 @@ export async function reconcileOrder(original: Order): Promise<Order> {
         }
         return [updated];
       });
-      if (delivered) return delivered;
+      if (delivered) {
+        if (sendWhatsAppReceipt) void startMonetixWhatsAppReceipt(delivered).catch(() => {});
+        return delivered;
+      }
       const [current] = await db.select().from(qtoneUtilityOrdersTable).where(eq(qtoneUtilityOrdersTable.id, row.id)).limit(1);
       return current ?? row;
     }
   } catch {
     // An uncertain status must remain pending, never be represented as delivery or trigger another charge.
   }
+  if (sendWhatsAppReceipt) void startMonetixWhatsAppReceipt(row).catch(() => {});
   return row;
 }
 
-router.get("/qtone/utilities/catalog", async (_req, res): Promise<void> => {
+/** Recheck existing RRA payment/transfer references only; never starts collection, credit or utility delivery. */
+export async function reconcileRraPaymentOnly(orderId: string, market: "qtone" | "monetix"): Promise<Order | null> {
+  const [original] = await db.select().from(qtoneUtilityOrdersTable).where(eq(qtoneUtilityOrdersTable.id, orderId)).limit(1);
+  if (!original || original.market !== market || !isRraUtilityOrder(original)) return null;
+  let row = original;
+  if (row.collectionProvider === "playpawa") {
+    row = await reconcilePlayPawaOrder(row, true);
+    if (row.paymentStatus === "succeeded") row = await refreshMonetixCashbackProof(row);
+  } else if (row.collectionProvider === "besoft" && row.providerPaymentTransactionId && row.amount) {
+    const evidence = await readBeSoftCollection(row.providerPaymentTransactionId, row.customerChargeAmount ?? row.amount);
+    const providerStatus = evidence.debitStatus === "succeeded" && evidence.creditStatus === "failed"
+      ? "credit_failed_review"
+      : evidence.debitStatus === "succeeded" && evidence.creditStatus !== "succeeded"
+        ? "credit_pending" : evidence.status ?? "pending";
+    if (evidence.debitStatus === "succeeded") {
+      row = await updateOrder(row.id, {
+        status: row.status === "payment_pending" ? "fulfilling" : row.status,
+        paymentStatus: "succeeded", collectionConfirmed: true,
+        paymentConfirmedAt: row.paymentConfirmedAt ?? new Date(),
+        collectedAmount: row.customerChargeAmount ?? row.amount,
+        collectionProviderStatus: providerStatus,
+      });
+    } else if (evidence.debitStatus === "failed" && row.paymentStatus !== "succeeded") {
+      row = await updateOrder(row.id, {
+        status: "payment_failed", paymentStatus: "failed", collectionConfirmed: false,
+        collectionProviderStatus: providerStatus, collectedAmount: null,
+      });
+    } else {
+      row = await updateOrder(row.id, { collectionProviderStatus: providerStatus });
+    }
+  } else {
+    return row;
+  }
+
+  if (row.paymentStatus === "succeeded" && row.collectionConfirmed && row.companyPolicyCipher) {
+    let providerProof: UtilityCompanyTransferProof[] = playPawaAirtimeProof(row);
+    if (row.collectionProvider === "besoft") {
+      const [collection] = await db.select({
+        creditReference: besoftCollectionsTable.creditReference,
+        creditStatus: besoftCollectionsTable.creditStatus,
+        checkedAt: besoftCollectionsTable.checkedAt,
+      }).from(besoftCollectionsTable)
+        .where(eq(besoftCollectionsTable.requestKey, `qtone-utility-${row.id}`)).limit(1);
+      try {
+        const parsed = JSON.parse(collection?.creditReference ?? "null") as unknown;
+        providerProof = Array.isArray(parsed)
+          ? parsed.flatMap((item: unknown) => {
+            if (!item || typeof item !== "object") return [];
+            const transfer = item as Record<string, unknown>;
+            if (typeof transfer.beneficiary !== "string") return [];
+            return [{
+              beneficiary: transfer.beneficiary,
+              reference: typeof transfer.reference === "string" ? transfer.reference : null,
+              state: typeof transfer.status === "string" ? transfer.status : "pending",
+              recordedAt: row.paymentStartedAt?.toISOString() ?? null,
+              confirmedAt: transfer.status === "succeeded" ? collection?.checkedAt?.toISOString() ?? null : null,
+            }];
+          })
+          : [{ beneficiary: "main", reference: collection?.creditReference ?? null,
+            state: collection?.creditStatus ?? "pending",
+            recordedAt: row.paymentStartedAt?.toISOString() ?? null,
+            confirmedAt: collection?.creditStatus === "succeeded" ? collection?.checkedAt?.toISOString() ?? null : null }];
+      } catch {
+        providerProof = [{ beneficiary: "main", reference: collection?.creditReference ?? null,
+          state: collection?.creditStatus ?? "pending",
+          recordedAt: row.paymentStartedAt?.toISOString() ?? null,
+          confirmedAt: collection?.creditStatus === "succeeded" ? collection?.checkedAt?.toISOString() ?? null : null }];
+      }
+    }
+    await db.transaction(tx => recordCompanyUtilitySale(tx, row, providerProof));
+  }
+  return row;
+}
+
+router.get("/qtone/utilities/catalog", async (req, res): Promise<void> => {
   try {
     const services = await getEfasheActiveRwandaServices();
+    const mobileMoney = await customerMobileMoneyProviders();
+    const market = resolvePlatformMarket(req);
+    const playpawaPayee = (market === "monetix" ? monetixCollectionPayee("RW") : await mainCollectionNumber()).replace(/^\+/, "");
+    const besoftDestination = market === "monetix" ? monetixCollectionPayee("RW") : await mainCollectionNumber();
     res.setHeader("Cache-Control", "private, max-age=60");
     res.json(GetQtoneUtilityCatalogResponse.parse({
-      playpawaAvailable: playPawaConfigured() && /^2507\d{8}$/.test((await mainCollectionNumber()).replace(/^\+/, "")),
-      besoftAvailable: await beSoftCollectionAvailable("RW"),
-      paypalAvailable: commercePaypalReady("qtone"),
+      playpawaAvailable: mobileMoney.mopay && playPawaConfigured() && /^2507\d{8}$/.test(playpawaPayee),
+      besoftAvailable: mobileMoney.besoft && await beSoftCollectionAvailable("RW", besoftDestination.replace(/^\+/, "")),
+      paypalAvailable: market === "qtone" && commercePaypalReady("qtone"),
+      stripeCardAvailable: resolvePlatformMarket(req) === "monetix" && monetixStripeReady(),
       services: services.map(service => ({ verticalId: service.id, name: service.name })),
       checkedAt: new Date().toISOString(),
     }));
@@ -676,7 +1321,21 @@ router.get("/qtone/utilities/catalog", async (_req, res): Promise<void> => {
   }
 });
 
-router.post("/qtone/utilities/validate", requireQtoneAuth, async (req, res): Promise<void> => {
+router.post("/qtone/utilities/verify-payer", requireQtoneAuthOrMonetixUtilityChannel, async (req, res): Promise<void> => {
+  if (!allowed(req, res)) return;
+  const parsed = VerifyQtoneUtilityPayerBody.safeParse(req.body);
+  const payerPhone = parsed.success ? normalizePlayPawaMtnPhone(parsed.data.payerPhone) : null;
+  if (!parsed.success || !payerPhone) {
+    res.status(400).json({ error: "Enter a valid Rwanda MTN Mobile Money number to check its registered name." });
+    return;
+  }
+  const verification = await verifyUtilityPayerName(payerPhone);
+  res.json(VerifyQtoneUtilityPayerResponse.parse(verification));
+});
+
+router.post("/qtone/utilities/validate", requireQtoneAuthOrMonetixUtilityChannel, async (req, res): Promise<void> => {
+  let requestedVerticalId: string | null = null;
+  let providerValidationStarted = false;
   try {
     if (!allowed(req, res)) return;
     const parsed = ValidateQtoneUtilityBody.safeParse(req.body);
@@ -684,18 +1343,20 @@ router.post("/qtone/utilities/validate", requireQtoneAuth, async (req, res): Pro
       res.status(400).json({ error: "Choose a service and enter its valid phone, meter, decoder or account reference." });
       return;
     }
+    requestedVerticalId = parsed.data.verticalId;
     const account = parsed.data.customerAccountNumber.trim();
     const service = (await getEfasheActiveRwandaServices()).find(item => item.id === parsed.data.verticalId);
     if (!service) {
       res.status(400).json({ error: "This service is not active in the supplier catalog." });
       return;
     }
+    providerValidationStarted = true;
     const validation = await validateEfasheVend(service.id, account);
     const details = quoteDetails(validation);
     const isStarTimes = isStarTimesService(service.id, service.name, validation.pdtName, validation.svcProviderName);
     if (isStarTimes && (!details || !details.amountOptions.some(isStarTimesBouquetOption))) {
       res.status(409).json({
-        error: "The supplier did not return a selectable daily, weekly or monthly StarTimes bouquet. No payment was started.",
+        error: "The supplier did not return a valid selectable StarTimes bouquet. No payment was started.",
         paymentStarted: false,
       });
       return;
@@ -720,7 +1381,9 @@ router.post("/qtone/utilities/validate", requireQtoneAuth, async (req, res): Pro
       }
       try {
         verifiedMtnRecipient = await getPlayPawaAccountBasicInfo(mtnPhone);
-      } catch {
+      } catch (error) {
+        const statusCode = error && typeof error === "object" && "statusCode" in error && typeof error.statusCode === "number" ? error.statusCode : null;
+        req.log.warn({ provider: "mobile_money", operation: "recipient_lookup", market: resolvePlatformMarket(req), statusCode }, "Utility recipient validation unavailable");
         res.status(503).json({
           error: "We could not verify this MTN number. Check the number or try again later; no payment has been started.",
           paymentStarted: false,
@@ -728,51 +1391,80 @@ router.post("/qtone/utilities/validate", requireQtoneAuth, async (req, res): Pro
         return;
       }
     }
-    const recipientName = verifiedMtnRecipient?.registeredName || validation.customerAccountName?.trim() || null;
+    let verifiedAirtelRecipient: AirtelRecipient | null = null;
+    if (isAirtelPhoneService(service.id, account)) {
+      try {
+        verifiedAirtelRecipient = await getAirtelRecipient(account);
+        req.log.info({ provider: "airtel_rw", operation: "recipient_lookup", result: "verified" }, "Utility recipient name verified");
+      } catch {
+        // A missing owner name must not prevent buying airtime or a bundle.
+        // Do not log KYC data, bearer tokens or provider response bodies.
+        req.log.warn({ provider: "airtel_rw", operation: "recipient_lookup", result: "unavailable" }, "Utility recipient name unavailable");
+      }
+    }
+    const recipientName = verifiedMtnRecipient?.registeredName || verifiedAirtelRecipient?.registeredName || validation.customerAccountName?.trim() || null;
     const id = randomUUID();
     const token = randomBytes(32).toString("base64url");
     const expires = new Date(Date.now() + 10 * 60_000);
     await db.insert(qtoneUtilityOrdersTable).values({
       id, userId: await getQtoneUserId(req) ?? null,
+      market: resolvePlatformMarket(req),
       receiptTokenHash: hash(`${id}:${token}`),
       verticalId: service.id, serviceName: service.name,
       providerName: validation.svcProviderName || validation.pdtName,
       productId: validation.pdtId, productName: validation.pdtName,
       deliveryMethodId: details.deliveryMethodId,
-      pricingType: validation.vendUnitId, minAmount: details.minAmount,
+      pricingType: validation.vendUnitId, minAmount: resolvePlatformMarket(req) === "monetix" ? Math.max(50, details.minAmount) : details.minAmount,
       maxAmount: details.maxAmount, amountOptions: details.amountOptions,
       availableTrxBalance: Math.min(2_147_483_647, Math.max(0, Math.floor(validation.availTrxBalance))),
       serviceAccountCipher: encrypt(account), maskedServiceAccount: masked(account),
       recipientNameCipher: verifiedMtnRecipient
         ? recipientVerificationCipher(verifiedMtnRecipient.phoneNumber, verifiedMtnRecipient.registeredName)
+        : verifiedAirtelRecipient ? encrypt(JSON.stringify({ source: AIRTEL_NAME_SOURCE, ...verifiedAirtelRecipient }))
         : recipientName ? encrypt(recipientName) : null,
       efasheTransactionId: validation.trxId, quoteExpiresAt: expires,
     });
     setReceipt(req, res, id, token);
-    res.json(ValidateQtoneUtilityResponse.parse({
+    const response = ValidateQtoneUtilityResponse.parse({
       quoteId: id, serviceName: service.name,
       productName: validation.pdtName,
       providerName: validation.svcProviderName || validation.pdtName,
       recipientName,
+      maskedServiceAccount: masked(account),
       mtnRecipientVerified: !!verifiedMtnRecipient,
       mtnRecipientPhone: verifiedMtnRecipient?.phoneNumber ?? null,
-      pricingType: validation.vendUnitId, minAmount: details.minAmount,
+      airtelRecipientVerified: !!verifiedAirtelRecipient,
+      airtelRecipientPhone: verifiedAirtelRecipient?.phoneNumber ?? null,
+      pricingType: validation.vendUnitId, minAmount: resolvePlatformMarket(req) === "monetix" ? Math.max(50, details.minAmount) : details.minAmount,
       maxAmount: details.maxAmount, amountOptions: details.amountOptions,
       stockAvailable: true, currencyCode: "RWF", expiresAt: expires.toISOString(),
-    }));
-  } catch {
+    });
+    const channel = verifyMonetixUtilityChannelRequest(req);
+    res.json(channel ? { ...response, receiptToken: token } : response);
+  } catch (error) {
+    req.log.warn({ provider: "efashe", operation: "validate", market: resolvePlatformMarket(req),
+      statusCode: error instanceof EfasheUnavailableError ? error.statusCode : null }, "Utility supplier validation unavailable");
+    if (providerValidationStarted && error instanceof EfasheUnavailableError && error.statusCode === 400) {
+      const accountKind = requestedVerticalId === "electricity" ? "electricity meter number" : "service account number";
+      res.status(400).json({
+        error: `The supplier could not validate this ${accountKind}. Check it and try again. No payment was started.`,
+        paymentStarted: false,
+      });
+      return;
+    }
     res.status(503).json({ error: "The supplier could not validate this account. Check the reference and try again. You have not been charged." });
   }
 });
 
-router.get("/qtone/utilities/orders/:orderId/charge-quote", async (req, res): Promise<void> => {
+router.get("/qtone/utilities/orders/:orderId/charge-quote", requireQtoneAuthOrMonetixUtilityChannel, async (req, res): Promise<void> => {
   res.setHeader("Cache-Control", "private, no-store");
   if (!allowed(req, res)) return;
   const amount = Number(req.query.amount);
-  if (!Number.isSafeInteger(amount) || amount < 1 || amount > 2_000_000_000 || !/^[a-f0-9-]{36}$/i.test(req.params.orderId)) {
+  const orderId = Array.isArray(req.params.orderId) ? req.params.orderId[0] : req.params.orderId;
+  if (!Number.isSafeInteger(amount) || amount < 1 || amount > 2_000_000_000 || !/^[a-f0-9-]{36}$/i.test(orderId)) {
     res.status(400).json({ error: "Choose a valid whole-RWF service amount." }); return;
   }
-  const order = await receiptOrder(req, req.params.orderId);
+  const order = await receiptOrder(req, orderId);
   if (!order || order.status !== "quoted" || order.quoteExpiresAt.getTime() <= Date.now() || !utilityAmountAllowed(order, amount)) {
     res.status(409).json({ error: "Validate the service and choose an available amount again." }); return;
   }
@@ -807,27 +1499,59 @@ router.post("/qtone/utilities/orders/:orderId/cancel", requireQtoneAuth, async (
   res.json(responseFor(cancelled));
 });
 
-router.post("/qtone/utilities/orders", requireQtoneAuth, async (req, res): Promise<void> => {
+router.post("/qtone/utilities/orders", requireQtoneAuthOrMonetixUtilityChannel, async (req, res): Promise<void> => {
   let debitAttempted = false;
   try {
     if (!allowed(req, res)) return;
     const parsed = StartQtoneUtilityOrderBody.safeParse(req.body);
-    const phone = parsed.success ? normalizeRwandaPhone(parsed.data.payerPhone) : null;
-    if (!parsed.success || !phone) {
-      res.status(400).json({ error: "Enter a valid Rwanda MTN Mobile Money number and permitted amount." });
+    if (!parsed.success) {
+      res.status(400).json({ error: "Choose a valid utility payment method and permitted amount." });
       return;
     }
     const requestedProvider = parsed.data.paymentProvider ?? "mobile_money";
-    let paymentProvider: "playpawa" | "besoft" | "paypal" =
+    const paymentProvider: "playpawa" | "besoft" | "paypal" | "stripe" =
       requestedProvider === "paypal" ? "paypal" :
-        requestedProvider === "besoft" ? "besoft" : "playpawa";
+        requestedProvider === "besoft" ? "besoft" :
+          requestedProvider === "stripe" ? "stripe" : "playpawa";
+    const market = resolvePlatformMarket(req);
+    const mobileMoney = await customerMobileMoneyProviders();
+    if (market === "monetix" && parsed.data.detailsConfirmed !== true) {
+      res.status(409).json({ error: "Review the supplier customer name and service details, then confirm OK before payment.", paymentStarted: false });
+      return;
+    }
+    const saving = market === "monetix" && parsed.data.rewardDestination === "ejoheza";
+    if (saving && !["playpawa", "besoft"].includes(paymentProvider)) {
+      res.status(400).json({ error: "The Ejoheza savings choice requires Mobile Money.", paymentStarted: false }); return;
+    }
+    const savingsOptions = saving ? await ejohezaOptions() : null;
+    if (savingsOptions && parsed.data.savingsSettingsVersion !== savingsOptions.version) {
+      res.status(409).json({ error: "The savings receiving number changed. Review it and confirm again. No payment was started.", paymentStarted: false }); return;
+    }
+    const normalizedPhone = parsed.data.payerPhone ? normalizeRwandaPhone(parsed.data.payerPhone) : null;
+    if (paymentProvider !== "stripe" && !normalizedPhone) {
+      res.status(400).json({ error: "Enter a valid Rwanda MTN Mobile Money number." });
+      return;
+    }
+    const phone = normalizedPhone ?? "";
+    if (market === "monetix" && !["playpawa", "besoft", "stripe"].includes(paymentProvider)) {
+      res.status(400).json({ error: "Monetix utilities support Mobile Money or bank card checkout.", paymentStarted: false });
+      return;
+    }
+    if (market !== "monetix" && paymentProvider === "stripe") {
+      res.status(400).json({ error: "Bank-card utility checkout is available only on Monetix.", paymentStarted: false });
+      return;
+    }
+    if (paymentProvider === "stripe" && !monetixStripeReady()) {
+      res.status(503).json({ error: "Bank-card checkout is temporarily unavailable. No payment was started.", paymentStarted: false });
+      return;
+    }
     let playpawaPayee = "";
     if (paymentProvider === "playpawa") {
-      const configuredPayee = (await mainCollectionNumber()).replace(/^\+/, "");
-      if (playPawaConfigured() && /^2507\d{8}$/.test(configuredPayee)) {
+      const configuredPayee = (resolvePlatformMarket(req) === "monetix" ? monetixCollectionPayee("RW") : await mainCollectionNumber()).replace(/^\+/, "");
+      if (mobileMoney.mopay && playPawaConfigured() && /^2507\d{8}$/.test(configuredPayee)) {
         playpawaPayee = configuredPayee;
       } else {
-        res.status(503).json({ error: "Mopay Mobile Money is temporarily unavailable. No payment was started.", paymentStarted: false });
+        res.status(503).json({ error: "Mobile Money is temporarily unavailable. No payment was started.", paymentStarted: false });
         return;
       }
     }
@@ -836,7 +1560,9 @@ router.post("/qtone/utilities/orders", requireQtoneAuth, async (req, res): Promi
       res.status(404).json({ error: "This quote is not available in this browser. Validate the service again." });
       return;
     }
-    if (row.userId !== await getQtoneUserId(req)) {
+    // Guest and USSD/WhatsApp quotes are stored with a null owner; a missing
+    // signed-in user is undefined, so normalise both before comparing.
+    if ((row.userId ?? null) !== ((await getQtoneUserId(req)) ?? null)) {
       res.status(409).json({
         error: "Start a new quote in your own member account. No payment has started.",
         paymentStarted: false,
@@ -847,11 +1573,29 @@ router.post("/qtone/utilities/orders", requireQtoneAuth, async (req, res): Promi
       if (row.status === "cancelled") {
         res.status(409).json({ error: "This purchase was cancelled. Start a new quote.", paymentStarted: false }); return;
       }
+      if (row.collectionProvider === "stripe" && row.status === "payment_pending") {
+        row = await refreshMonetixUtilityCardOrder(row);
+      }
       res.status(202).json(await responseWithPayment(row));
       return;
     }
+    const isRra = isRraUtilityOrder(row);
     if (row.quoteExpiresAt.getTime() < Date.now() || !utilityAmountAllowed(row, parsed.data.amount)) {
       res.status(409).json({ error: "The quote expired or the amount is not permitted. Validate the service again." });
+      return;
+    }
+    if (isRra && !["playpawa", "besoft"].includes(paymentProvider)) {
+      res.status(409).json({
+        error: "RRA cashback and revenue shares require Mobile Money transfers. No payment was started.",
+        paymentStarted: false,
+      });
+      return;
+    }
+    if (paymentProvider === "stripe" && parsed.data.amount < MONETIX_UTILITY_CARD_MIN_RWF) {
+      res.status(400).json({
+        error: `Bank-card utility payments start at ${MONETIX_UTILITY_CARD_MIN_RWF.toLocaleString()} RWF. Choose Mobile Money for smaller amounts.`,
+        paymentStarted: false,
+      });
       return;
     }
     let quotedBundle = utilitySelectedBundle(row.amountOptions, parsed.data.bundleId, parsed.data.amount);
@@ -859,15 +1603,25 @@ router.post("/qtone/utilities/orders", requireQtoneAuth, async (req, res): Promi
     if (isStarTimes && !isStarTimesBouquetOption(quotedBundle)) quotedBundle = null;
     if (utilityRequiresBundleSelection(row.verticalId, row.serviceName) && !quotedBundle) {
       res.status(409).json({ error: isStarTimes
-        ? "Choose a daily, weekly or monthly StarTimes bouquet and validate the decoder again. No payment was started."
+        ? "Choose a StarTimes bouquet and validate the decoder again. No payment was started."
         : "Choose an available bundle and validate the number again. No payment was started." });
       return;
     }
-    if (paymentProvider === "besoft" && !await beSoftCollectionAvailable("RW")) {
+    if (paymentProvider === "besoft" &&
+        (!mobileMoney.besoft || !await beSoftCollectionAvailable("RW",
+          (market === "monetix" ? monetixCollectionPayee("RW") : await mainCollectionNumber()).replace(/^\+/, "")))) {
       res.status(503).json({ error: "Mobile Money is temporarily unavailable. No payment was started.", paymentStarted: false });
       return;
     }
     const serviceAccount = decrypt(row.serviceAccountCipher);
+    const savedAirtelRecipient = storedAirtelRecipient(row.recipientNameCipher);
+    if (savedAirtelRecipient && (
+      savedAirtelRecipient.phoneNumber !== normalizeAirtelRwandaPhone(serviceAccount) ||
+      parsed.data.recipientConfirmed !== true
+    )) {
+      res.status(409).json({ error: "Confirm the Airtel recipient name and number before paying. No payment was started.", paymentStarted: false });
+      return;
+    }
     const mtnRecipientRequired = requiresMtnAirtimeAccountVerification({
       verticalId: row.verticalId,
       serviceName: row.serviceName,
@@ -893,7 +1647,13 @@ router.post("/qtone/utilities/orders", requireQtoneAuth, async (req, res): Promi
       return;
     }
     // Refresh stock, permitted amount and supplier float immediately before requesting customer money.
+    const supplierValidationStartedAt = Date.now();
     const validation = await validateEfasheVend(row.verticalId, serviceAccount);
+    if (market === "monetix") req.log.info({
+      stage: "precharge_supplier_validation",
+      durationMs: Date.now() - supplierValidationStartedAt,
+      provider: paymentProvider,
+    }, "Monetix utility checkout stage completed");
     if (!utilitySupplierBalanceAvailable(validation.availTrxBalance, parsed.data.amount)) {
       // Also invalidate the earlier preview so the customer cannot keep approving
       // a quote whose supplier float has since been spent.
@@ -923,7 +1683,7 @@ router.post("/qtone/utilities/orders", requireQtoneAuth, async (req, res): Promi
         });
         return;
       }
-    } else if (["airtime", "ers"].includes(row.verticalId) &&
+    } else if (!savedAirtelRecipient && ["airtime", "ers"].includes(row.verticalId) &&
         utilityRecipientNameChanged(row.recipientNameCipher ? decrypt(row.recipientNameCipher) : null, validation.customerAccountName)) {
       res.status(409).json({ error: "The recipient name has changed since your quote. Validate the number again and review the updated details. No payment was started." });
       return;
@@ -932,8 +1692,9 @@ router.post("/qtone/utilities/orders", requireQtoneAuth, async (req, res): Promi
     const currentBundle = details && utilitySelectedBundle(details.amountOptions, parsed.data.bundleId, parsed.data.amount);
     if (!details || validation.verticalId !== row.verticalId || validation.pdtId !== row.productId ||
       (utilityRequiresBundleSelection(row.verticalId, row.serviceName) &&
-        (!currentBundle || currentBundle.extraInfoKey !== "bundle_id" ||
-          (isStarTimes && !isStarTimesBouquetOption(currentBundle)))) ||
+        (!currentBundle || (isStarTimes
+          ? !isStarTimesBouquetOption(currentBundle)
+          : currentBundle.extraInfoKey !== "bundle_id"))) ||
       !utilityAmountAllowed(
         { ...details, pricingType: validation.vendUnitId },
         parsed.data.amount,
@@ -947,17 +1708,41 @@ router.post("/qtone/utilities/orders", requireQtoneAuth, async (req, res): Promi
       return;
     }
     const companyCharge = await utilityCompanyCharge(
-      row, parsed.data.amount, paymentProvider === "paypal" ? "paypal" : "mobile_money",
+      row, parsed.data.amount, paymentProvider === "paypal" ? "paypal" : paymentProvider === "stripe" ? "card" : "mobile_money",
     );
+    if (savingsOptions && companyCharge.snapshotCipher) {
+      const snapshot = openFinance<Record<string, unknown>>(companyCharge.snapshotCipher);
+      if (snapshot.rra && snapshot.market === "monetix") {
+        const rraSnapshot = snapshot as unknown as RraOrderSnapshot;
+        companyCharge.snapshotCipher = sealFinance({
+          ...rraSnapshot,
+          rra: { ...rraSnapshot.rra, rewardDestination: "ejoheza",
+            rewardReceiver: savingsOptions.receiverPhone, savingsSettingsVersion: savingsOptions.version },
+        } satisfies RraOrderSnapshot);
+      } else {
+        const monetixSnapshot = snapshot as unknown as MonetixUtilitySnapshot;
+        companyCharge.snapshotCipher = sealFinance({
+          ...monetixSnapshot, rewardDestination: "ejoheza", rewardReceiver: savingsOptions.receiverPhone,
+          savingsSettingsVersion: savingsOptions.version,
+        });
+      }
+    }
     const directSplitRequired = !!companyCharge.snapshotCipher &&
-      ["electricity", "startimes"].includes(companyCharge.quote.category);
+      (["electricity", "startimes", "rra"].includes(companyCharge.quote.category));
     if (paymentProvider === "paypal" && directSplitRequired) {
-      res.status(409).json({ error: "Electricity and StarTimes cashback and fund credits require Mobile Money. No payment was started.", paymentStarted: false });
+      res.status(409).json({ error: "This payment's cashback and revenue shares require Mobile Money. No payment was started.", paymentStarted: false });
       return;
     }
     const configuredUtilityCredits = utilityPaymentCreditsFromSnapshot(companyCharge.snapshotCipher, parsed.data.amount, phone, row.id);
-    const utilityCredits = paymentProvider === "paypal" ? null : configuredUtilityCredits;
-    if (["airtime", "ers"].includes(row.verticalId) && !utilityCredits) {
+    if (row.market === "monetix" && !isRra && paymentProvider === "playpawa" && companyCharge.snapshotCipher) {
+      const frozen = openFinance<MonetixUtilitySnapshot>(companyCharge.snapshotCipher);
+      if ((parsed.data.cashbackPolicyVersion ?? 0) !== (frozen.cashbackPolicyVersion ?? 0)) {
+        res.status(409).json({ error: "Cashback percentages changed. Review the current reward and confirm again. No payment was started.", paymentStarted: false });
+        return;
+      }
+    }
+    const utilityCredits = paymentProvider === "paypal" || paymentProvider === "stripe" ? null : configuredUtilityCredits;
+    if (paymentProvider !== "stripe" && ["airtime", "ers"].includes(row.verticalId) && !utilityCredits) {
       res.status(503).json({ error: "Mobile Money cashback is temporarily unavailable. No payment was taken; please try again later.", paymentStarted: false });
       return;
     }
@@ -966,18 +1751,21 @@ router.post("/qtone/utilities/orders", requireQtoneAuth, async (req, res): Promi
       return;
     }
     const expectedTransferBeneficiaries = paymentProvider === "playpawa"
-      ? utilityCredits?.map(credit => credit.beneficiary) ?? ["main"]
+      ? utilityCredits?.filter(credit => credit.amount > 0).map(credit => credit.beneficiary) ?? ["main"]
       : [];
     const expectedTransfers: PlayPawaTransferRequest[] = paymentProvider === "playpawa"
-      ? (utilityCredits?.map(credit => ({
+      ? (utilityCredits?.filter(credit => credit.amount > 0).map(credit => ({
           phoneNumber: credit.phone, typeId: credit.typeId, amount: credit.amount, message: credit.message,
         })) ?? [{
           phoneNumber: playpawaPayee, typeId: 1, amount: companyCharge.quote.totalAmount,
           message: `QTONE ${row.id}`,
         }])
       : [];
-    if (companyCharge.quote.policyVersion > 0 && parsed.data.policyVersion !== companyCharge.quote.policyVersion) {
-      res.status(409).json({ error: "Payment rules changed. Review the updated total before approving. No payment has started." }); return;
+    const cashbackCredit = utilityCredits?.find(credit => credit.beneficiary === "cashback" && credit.amount > 0);
+    const nonCashbackAmount = utilityCredits?.filter(credit => credit.beneficiary !== "cashback")
+      .reduce((sum, credit) => sum + credit.amount, 0) ?? 0;
+    if ((isRra || companyCharge.quote.policyVersion > 0) && parsed.data.policyVersion !== companyCharge.quote.policyVersion) {
+      res.status(409).json({ error: "Payment rules changed. Review the updated total before approving. No payment has started.", paymentStarted: false }); return;
     }
     const paypalQuote = paymentProvider === "paypal" ? await requirePaypalUtilityQuote(
       parsed.data.paypalQuoteId, (await getQtoneUserId(req))!, row.id,
@@ -989,8 +1777,17 @@ router.post("/qtone/utilities/orders", requireQtoneAuth, async (req, res): Promi
     const [claimed] = await db.update(qtoneUtilityOrdersTable).set({
       status: "payment_pending", amount: parsed.data.amount,
       customerChargeAmount: companyCharge.quote.totalAmount, companyPolicyCipher: companyCharge.snapshotCipher,
-      payerPhoneCipher: encrypt(phone), maskedPaymentPhone: masked(phone),
+      ...(cashbackCredit ? { cashbackEvidence: {
+        amount: cashbackCredit.amount,
+        collectionAmount: nonCashbackAmount,
+        state: "pending" as const, reference: null,
+        rewardDestination: saving ? "ejoheza" as const : "cashback" as const,
+        recordedAt: new Date().toISOString(), confirmedAt: null,
+      } } : {}),
+      payerPhoneCipher: phone ? encrypt(phone) : null, maskedPaymentPhone: phone ? masked(phone) : "Bank card",
       collectionProvider: paymentProvider,
+      collectionProviderStatus: paymentProvider === "stripe" ? "stripe_checkout_preparing" : null,
+      paymentStartedAt: new Date(),
       ...(paypalQuote ? { providerPaymentTransactionId: `paypal:${paypalQuote.id}` } : {}),
       playpawaEvidenceCipher: paymentProvider === "playpawa" ? encrypt(JSON.stringify({
         expectedPhone: playpawaPayee, expectedAmount: companyCharge.quote.totalAmount,
@@ -1012,7 +1809,17 @@ router.post("/qtone/utilities/orders", requireQtoneAuth, async (req, res): Promi
       return;
     }
     row = claimed;
-    debitAttempted = true;
+    if (savingsOptions && (utilityCredits?.find(credit => credit.beneficiary === "cashback")?.amount ?? 0) > 0) {
+      // Persist the election before requesting money. This unique order record also
+      // freezes the receiving number when administrators change future settings.
+      await recordSavingsElection({
+        orderId: row.id, payer: phone, customerName: validation.customerAccountName?.trim() || null,
+        receiver: savingsOptions.receiverPhone, settingsVersion: savingsOptions.version,
+        amount: utilityCredits!.find(credit => credit.beneficiary === "cashback")!.amount,
+      });
+    }
+    debitAttempted = paymentProvider !== "stripe";
+    const collectionRequestStartedAt = Date.now();
     try {
       if (paypalQuote) {
         const checkout = await createPaypalUtilityCheckout(paypalQuote);
@@ -1020,6 +1827,10 @@ router.post("/qtone/utilities/orders", requireQtoneAuth, async (req, res): Promi
           providerPaymentTransactionId: `paypal:${checkout.id}`, collectionProviderStatus: "paypal_approval_pending",
         });
         res.status(202).json({ ...responseFor(row), checkoutUrl: checkout.approvalUrl, paypalPaymentId: checkout.id });
+        return;
+      } else if (paymentProvider === "stripe") {
+        const checkout = await createMonetixUtilityCardCheckout(row);
+        res.status(202).json({ ...responseFor(checkout.order), checkoutUrl: checkout.checkoutUrl });
         return;
       } else if (paymentProvider === "playpawa") {
         try {
@@ -1043,16 +1854,16 @@ router.post("/qtone/utilities/orders", requireQtoneAuth, async (req, res): Promi
         } catch (providerFailure) {
           if (!playPawaRejectedBeforeCollection(providerFailure)) throw providerFailure;
           // PlayPawa explicitly rejected before creating a collection. No charge
-          // was started; the member may explicitly retry Mopay later.
+          // was started; the member may explicitly retry Mobile Money later.
           row = await updateOrder(row.id, {
             status: "payment_failed", paymentStatus: "failed",
             collectionProviderStatus: "provider_rejected_no_collection",
-            playpawaEvidenceCipher: null,
+            playpawaEvidenceCipher: null, cashbackEvidence: null,
           });
           res.status(202).json({
             ...responseFor(row),
             paymentStarted: false,
-            error: "Mopay Mobile Money declined the request before starting a payment. No payment was taken; please try again later.",
+            error: "Mobile Money declined the request before starting a payment. No payment was taken; please try again later.",
           });
           return;
         }
@@ -1070,15 +1881,27 @@ router.post("/qtone/utilities/orders", requireQtoneAuth, async (req, res): Promi
           collectionProviderStatus: findProviderStatus(collection),
         });
       }
+      if (market === "monetix" && ["playpawa", "besoft"].includes(paymentProvider)) req.log.info({
+        stage: "mobile_money_collection_request",
+        durationMs: Date.now() - collectionRequestStartedAt,
+        provider: paymentProvider,
+      }, "Monetix utility checkout stage completed");
     } catch (error) {
       const statusCode = error && typeof error === "object" && "statusCode" in error &&
         typeof error.statusCode === "number" ? error.statusCode : null;
       const providerError = paymentProvider === "playpawa" && error instanceof PlayPawaRequestError ? error : null;
       const rejectedBeforeCharge = paymentProvider === "besoft" &&
         [400, 401, 403, 404, 422].includes(statusCode ?? -1);
+      if (market === "monetix") req.log.warn({
+        stage: "mobile_money_collection_request",
+        durationMs: Date.now() - collectionRequestStartedAt,
+        provider: paymentProvider,
+        statusCode,
+        outcome: rejectedBeforeCharge ? "rejected_before_charge" : "requires_reconciliation",
+      }, "Monetix utility checkout stage did not confirm collection submission");
       if (providerError?.payeeAuthorizationBlocked) {
         req.log.warn({ provider: "playpawa", statusCode, failure: "payee_authorization_blocked" },
-          "Mopay revenue-share payee requires provider authorization; collection remains under review");
+          "Mobile Money revenue-share payee requires provider authorization; collection remains under review");
       }
       row = await updateOrder(row.id, {
         ...(rejectedBeforeCharge ? { status: "payment_failed", paymentStatus: "failed" } : { paymentStatus: "review" }),
@@ -1092,7 +1915,11 @@ router.post("/qtone/utilities/orders", requireQtoneAuth, async (req, res): Promi
           playpawaEvidenceCipher: encrypt(JSON.stringify({
             submissionBody: providerError.providerBody, expectedPhone: playpawaPayee,
             collectionReference: providerError.collectionReference,
-            expectedAmount: row.customerChargeAmount ?? row.amount!, transfers: providerError.transfers,
+            expectedAmount: row.customerChargeAmount ?? row.amount!,
+            expectedTransfers: expectedTransfers.map(({ phoneNumber, amount, typeId }, index) => ({
+              phone: phoneNumber, amount, typeId, beneficiary: expectedTransferBeneficiaries[index] ?? "main",
+            })),
+            transfers: bindPlayPawaTransferEvidence(providerError.transfers, expectedTransfers, expectedTransferBeneficiaries),
           } satisfies PlayPawaCombinedEvidence)),
         } : {}),
       });
@@ -1146,12 +1973,12 @@ router.post("/qtone/utilities/orders/:orderId/account/code", async (req, res): P
 
 router.get("/qtone/utilities/payment-checks", requireQtoneAuth, async (req, res): Promise<void> => {
   if (!allowed(req, res)) return;
-  if (resolvePlatformMarket(req) !== "qtone") { res.status(404).json({ error: "QTONE payment checks are unavailable here." }); return; }
   const userId = await getQtoneUserId(req);
   if (!userId) { res.status(401).json({ error: "QTONE sign-in required." }); return; }
   try {
     const rows = await db.select().from(qtoneUtilityOrdersTable).where(and(
       eq(qtoneUtilityOrdersTable.userId, userId),
+      eq(qtoneUtilityOrdersTable.market, resolvePlatformMarket(req)),
       inArray(qtoneUtilityOrdersTable.status, ["payment_pending", "payment_failed"]),
       inArray(qtoneUtilityOrdersTable.paymentStatus, ["pending", "failed", "review"]),
       eq(qtoneUtilityOrdersTable.collectionConfirmed, false),
@@ -1162,26 +1989,89 @@ router.get("/qtone/utilities/payment-checks", requireQtoneAuth, async (req, res)
   }
 });
 
-router.get("/qtone/utilities/orders/:orderId", async (req, res): Promise<void> => {
+router.get("/qtone/utilities/orders/:orderId", (req, res, next) => {
+  const channel = verifyMonetixUtilityChannelRequest(req);
+  if (channel) res.locals.monetixUtilityChannel = channel;
+  next();
+}, async (req, res): Promise<void> => {
   res.setHeader("Cache-Control", "private, no-store");
   const parsed = GetQtoneUtilityOrderParams.safeParse(req.params);
   if (!parsed.success) { res.status(404).json({ error: "Purchase not found." }); return; }
   try {
     let row = await receiptOrder(req, parsed.data.orderId);
     if (!row || row.status === "quoted") { res.status(404).json({ error: "Purchase not found for this browser receipt." }); return; }
+    const channel = verifyMonetixUtilityChannelRequest(req);
     if (!row.lastProviderCheckAt || row.lastProviderCheckAt.getTime() < Date.now() - 10_000) {
       await updateOrder(row.id, { lastProviderCheckAt: new Date() });
-      row = await reconcileOrder(row);
+      row = await reconcileOrder(row, { sendMonetixWhatsAppReceipt: false });
     }
     if (row.status === "delivered" && row.accessExpiresAt && row.accessExpiresAt.getTime() > Date.now()) {
       setQtonePaidAccessCookie(req, res, row.id, row.accessExpiresAt);
     }
-    startAutomaticReceiptSms(req, row);
+    if (channel !== "whatsapp") {
+      await startMonetixWhatsAppReceipt(row).catch(() => {});
+    }
     res.json(await responseWithPayment(row));
   } catch {
     res.status(503).json({ error: "Order status is temporarily unavailable. You may choose another payment option; the first request may still complete. Keep this order reference if you were charged." });
   }
 });
+
+router.post(
+  "/qtone/utilities/orders/:orderId/receipt-link",
+  requireQtoneAuthOrMonetixUtilityChannel,
+  async (req, res): Promise<void> => {
+    const channel = verifyMonetixUtilityChannelRequest(req);
+    if (!channel) { res.status(403).json({ error: "This receipt link is available only through a verified Monetix sales channel." }); return; }
+    if (!allowed(req, res)) return;
+    const params = GetQtoneUtilityOrderParams.safeParse(req.params);
+    const body = CreateMonetixUtilityReceiptLinkBody.safeParse(req.body);
+    if (!body.success) { res.status(400).json({ error: "A valid secure receipt token is required." }); return; }
+    let order = params.success ? await receiptOrder(req, params.data.orderId) : null;
+    const token = body.data.receiptToken;
+    if (!order || order.market !== "monetix" || !tokenMatchesReceipt(order, token)) {
+      res.status(404).json({ error: "Receipt not found." }); return;
+    }
+    if (!utilityReceiptAvailable(order) || !order.amount || !order.deliveryReceiptCipher) {
+      res.status(409).json({ error: "The PDF receipt is available after payment and service delivery are confirmed." }); return;
+    }
+    const proof = await refreshUtilityReceiptCreditProof(order);
+    order = proof.order;
+    if (!proof.confirmed) {
+      res.status(409).json({ error: "The receipt will be available after every customer and business credit is confirmed." });
+      return;
+    }
+    if (body.data.receiptStatus) {
+      if (channel !== "whatsapp") { res.status(403).json({ error: "Only the verified WhatsApp flow can record receipt delivery." }); return; }
+      await finishMonetixWhatsAppReceipt(order, body.data.receiptStatus);
+      res.json(CreateMonetixUtilityReceiptLinkResponse.parse({ receiptUrl: null }));
+      return;
+    }
+    const claimed = await claimMonetixWhatsAppReceipt(order, proof.confirmed);
+    if (!claimed) {
+      res.json(CreateMonetixUtilityReceiptLinkResponse.parse({ receiptUrl: null }));
+      return;
+    }
+    const origin = monetixReceiptOrigin(req);
+    if (!origin) {
+      await finishMonetixWhatsAppReceipt(claimed, "failed_pdf");
+      res.status(503).json({ error: "A secure Monetix receipt reference is not available in this environment." }); return;
+    }
+    try {
+      const link = buildCompactQtoneReceiptLink({
+        origin, appPath: "/qtone/utilities", orderId: claimed.id, token,
+      });
+      if (!link) {
+        await finishMonetixWhatsAppReceipt(claimed, "failed_pdf");
+        res.status(503).json({ error: "A secure Monetix receipt reference could not be created." }); return;
+      }
+      res.json(CreateMonetixUtilityReceiptLinkResponse.parse({ receiptUrl: link }));
+    } catch {
+      await finishMonetixWhatsAppReceipt(claimed, "failed_pdf").catch(() => {});
+      res.status(503).json({ error: "The secure receipt could not be prepared. Your delivered service is unchanged." });
+    }
+  },
+);
 
 router.post("/qtone/utilities/orders/:orderId/claim", requireQtoneAuth, async (req, res): Promise<void> => {
   if (!allowed(req, res)) return;
@@ -1258,6 +2148,7 @@ router.post("/qtone/admin/utilities/orders/:orderId/reconcile", requireQtoneAdmi
               status: "payment_failed" as const,
               collectionProviderStatus: "admin_manual_no_payment",
               supportClaimStatus: "resolved" as const,
+               cashbackEvidence: null,
             }
           : { paymentStatus: "review" as const };
       const [saved] = await tx.update(qtoneUtilityOrdersTable).set({
@@ -1320,46 +2211,25 @@ router.post("/qtone/utilities/orders/:orderId/receipt.pdf", async (req, res): Pr
   const body = GetQtoneUtilityReceiptPdfBody.safeParse(req.body ?? {});
   if (!parsed.success || !body.success) { res.status(400).json({ error: "Invalid receipt request." }); return; }
   try {
-    const [row] = await db.select().from(qtoneUtilityOrdersTable)
+    let [row] = await db.select().from(qtoneUtilityOrdersTable)
       .where(eq(qtoneUtilityOrdersTable.id, parsed.data.orderId)).limit(1);
     if (!row) { res.status(404).json({ error: "Receipt not found or access could not be verified." }); return; }
     const owner = row.userId && await getQtoneUserId(req) === row.userId;
     const authorized = !!owner || !!receiptCookieToken(req, row) || tokenMatchesReceipt(row, body.data.receiptToken);
     if (!authorized) { res.status(404).json({ error: "Receipt not found or access could not be verified." }); return; }
-    if (!utilityReceiptAvailable(row) || !row.amount || !row.deliveryReceiptCipher) {
-      res.status(409).json({ error: "The receipt is available after payment and service delivery are confirmed." });
+    const proof = await refreshUtilityReceiptCreditProof(row);
+    row = proof.order;
+    const prepared = await buildUtilityReceiptPdf(row, proof.confirmed);
+    if (!prepared) {
+      res.status(409).json({ error: "The receipt is available after service delivery and a separate provider check confirms every expected transfer." });
       return;
     }
-    const receipt = JSON.parse(decrypt(row.deliveryReceiptCipher)) as QtoneUtilityReceipt;
-    const totalPaid = row.customerChargeAmount ?? row.amount;
-    const paypalPaymentId = row.collectionProvider === "paypal" && row.providerPaymentTransactionId?.startsWith("paypal:")
-      ? row.providerPaymentTransactionId.slice(7) : null;
-    const [paypalReceipt] = paypalPaymentId ? await db.select().from(paypalCommerceTable)
-      .where(eq(paypalCommerceTable.id, paypalPaymentId)) : [];
-    const pdf = makeQtoneUtilityPdf({
-      ...(paypalReceipt ? { paypalAmountMinor: paypalReceipt.amountMinor } : {}),
-      orderId: row.id,
-      date: row.createdAt.toISOString(),
-      serviceName: row.serviceName,
-      productName: row.productName || row.serviceName,
-      maskedServiceAccount: row.maskedServiceAccount,
-      maskedPaymentPhone: row.maskedPaymentPhone,
-      value: row.amount,
-      totalPaid,
-      serviceCharge: Math.max(0, totalPaid - row.amount),
-      paymentReference: row.providerPaymentTransactionId || row.id,
-      accountName: receipt.accountName,
-      voucher: receipt.voucher,
-      receiptNumber: receipt.receiptNumber,
-      units: receipt.units,
-      unitsWorth: receipt.unitsWorth,
-      ebmInvoice: receipt.ebmInvoice,
-    });
     res.setHeader("Cache-Control", "private, no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");
-    res.setHeader("Content-Disposition", `attachment; filename="QTONE-receipt-${row.id}.pdf"`);
-    res.status(200).type("application/pdf").send(pdf);
+    if (prepared.receiptNumber) res.setHeader("X-Business-Receipt-Number", prepared.receiptNumber);
+    res.setHeader("Content-Disposition", `attachment; filename="${prepared.filename}"`);
+    res.status(200).type("application/pdf").send(prepared.pdf);
   } catch {
     res.status(503).json({ error: "The receipt could not be generated. Please try again." });
   }
@@ -1368,7 +2238,7 @@ router.post("/qtone/utilities/orders/:orderId/receipt.pdf", async (req, res): Pr
 router.get("/qtone/utilities/purchases", requireQtoneAuth, async (req, res) => {
   const userId = (await getQtoneUserId(req))!;
   const rows = await db.select().from(qtoneUtilityOrdersTable).where(and(
-    eq(qtoneUtilityOrdersTable.userId, userId), ne(qtoneUtilityOrdersTable.status, "quoted"),
+    eq(qtoneUtilityOrdersTable.userId, userId), eq(qtoneUtilityOrdersTable.market, resolvePlatformMarket(req)), ne(qtoneUtilityOrdersTable.status, "quoted"),
   )).orderBy(desc(qtoneUtilityOrdersTable.createdAt)).limit(50);
   res.setHeader("Cache-Control", "private, no-store");
   res.json({ items: rows.map(responseFor) });
@@ -1417,7 +2287,9 @@ router.post("/qtone/utilities/orders/:orderId/retry-delivery", async (req, res):
     let row = await receiptOrder(req, parsed.data.orderId);
     if (!row) { res.status(404).json({ error: "Purchase not found for this customer." }); return; }
     if (row.status === "delivered") {
-      startAutomaticReceiptSms(req, row);
+      if (verifyMonetixUtilityChannelRequest(req) !== "whatsapp") {
+        await startMonetixWhatsAppReceipt(row).catch(() => {});
+      }
       res.json(responseFor(row));
       return;
     }
@@ -1439,12 +2311,14 @@ router.post("/qtone/utilities/orders/:orderId/retry-delivery", async (req, res):
       eq(qtoneUtilityOrdersTable.paymentStatus, "succeeded"),
       or(isNull(qtoneUtilityOrdersTable.lastProviderCheckAt), lt(qtoneUtilityOrdersTable.lastProviderCheckAt, new Date(Date.now() - 10_000))),
     )).returning();
-    if (claimed) row = await reconcileOrder(claimed);
+    if (claimed) row = await reconcileOrder(claimed, { sendMonetixWhatsAppReceipt: false });
     else row = await receiptOrder(req, row.id) ?? row;
     if (row.status === "delivered" && row.accessExpiresAt && row.accessExpiresAt.getTime() > Date.now()) {
       setQtonePaidAccessCookie(req, res, row.id, row.accessExpiresAt);
     }
-    startAutomaticReceiptSms(req, row);
+    if (verifyMonetixUtilityChannelRequest(req) !== "whatsapp") {
+      await startMonetixWhatsAppReceipt(row).catch(() => {});
+    }
     res.json(responseFor(row));
   } catch {
     res.status(503).json({ error: "The service network is temporarily unavailable. Retry delivery to check the same request. Do not pay again." });
@@ -1456,29 +2330,29 @@ router.get("/qtone/utilities/orders/:orderId/receipt-message", async (req, res):
   const parsed = GetQtoneUtilityOrderParams.safeParse(req.params);
   if (!parsed.success) { res.status(404).json({ error: "Receipt not found." }); return; }
   try {
-    const row = await receiptOrder(req, parsed.data.orderId);
+    let row = await receiptOrder(req, parsed.data.orderId);
     if (!row) { res.status(404).json({ error: "Receipt not found for this customer." }); return; }
     if (!utilityReceiptAvailable(row) || !row.amount || !row.deliveryReceiptCipher) {
       res.status(409).json({ error: "A receipt is available only after the service is confirmed delivered." }); return;
     }
-    startAutomaticReceiptSms(req, row);
+    const proof = await refreshUtilityReceiptCreditProof(row);
+    row = proof.order;
+    if (!proof.confirmed) {
+      res.status(409).json({ error: "The receipt is available after every customer and business credit is confirmed." });
+      return;
+    }
+    if (!row.amount || !row.deliveryReceiptCipher) {
+      res.status(409).json({ error: "A receipt is available only after the service is confirmed delivered." });
+      return;
+    }
     const receipt = JSON.parse(decrypt(row.deliveryReceiptCipher)) as QtoneUtilityReceipt;
     const text = utilityReceiptMessage({
+      brand: row.market === "monetix" ? "MONETIX" : "QTONE",
       orderId: row.id, verticalId: row.verticalId, serviceName: row.productName || row.serviceName,
       amount: row.amount, totalAmount: row.customerChargeAmount ?? row.amount, createdAt: row.createdAt, receipt,
     });
-    const linkMessage = receiptLinkSms(req, row);
-    const state = await getReceiptSmsState(row.id, !!linkMessage);
-    res.json(GetQtoneUtilityReceiptMessageResponse.parse({
-      ...text,
-      smsMessage: linkMessage?.smsMessage ?? null,
-      smsCharacters: linkMessage?.smsCharacters ?? null,
-      ...state,
-      ...(!linkMessage ? {
-        smsAvailable: false,
-        unavailableReason: "A secure link could not be prepared. Open this receipt from the QTONE purchase page.",
-      } : {}),
-    }));
+    if (row.market === "monetix") await startMonetixWhatsAppReceipt(row).catch(() => {});
+    res.json(GetQtoneUtilityReceiptMessageResponse.parse({ fullMessage: text.fullMessage }));
   } catch {
     res.status(503).json({ error: "The receipt could not be loaded. Please try again." });
   }
@@ -1486,35 +2360,74 @@ router.get("/qtone/utilities/orders/:orderId/receipt-message", async (req, res):
 
 router.post("/qtone/utilities/orders/:orderId/receipt-sms", async (req, res): Promise<void> => {
   if (!allowed(req, res)) return;
-  const parsed = GetQtoneUtilityOrderParams.safeParse(req.params);
-  if (!parsed.success) { res.status(404).json({ error: "Receipt not found." }); return; }
-  try {
-    const row = await receiptOrder(req, parsed.data.orderId);
-    if (!row) { res.status(404).json({ error: "Receipt not found for this customer." }); return; }
-    if (!utilityReceiptAvailable(row) || !row.amount || !row.deliveryReceiptCipher || !row.payerPhoneCipher) {
-      res.status(409).json({ error: "SMS receipts require a confirmed paid and delivered service." }); return;
-    }
-    const linkMessage = receiptLinkSms(req, row);
-    if (!linkMessage) {
-      res.status(409).json({ error: "A secure receipt link could not be created from this QTONE page." });
-      return;
-    }
-    const receipt = JSON.parse(decrypt(row.deliveryReceiptCipher)) as QtoneUtilityReceipt;
-    const text = utilityReceiptMessage({
-      orderId: row.id, verticalId: row.verticalId, serviceName: row.productName || row.serviceName,
-      amount: row.amount, totalAmount: row.customerChargeAmount ?? row.amount, createdAt: row.createdAt, receipt,
-    });
-    await requestReceiptSms(row.id, decrypt(row.payerPhoneCipher), linkMessage.smsMessage);
-    res.json(SendQtoneUtilityReceiptSmsResponse.parse({
-      ...text,
-      smsMessage: linkMessage.smsMessage,
-      smsCharacters: linkMessage.smsCharacters,
-      ...await getReceiptSmsState(row.id, true),
-    }));
-  } catch {
-    res.status(503).json({ error: "The SMS request could not be confirmed. Reload the receipt to check its status before trying again." });
-  }
+  res.status(410).json({ error: "Utility receipt SMS is disabled. Customer receipts use PDF on WhatsApp; SMS is reserved for OTP codes." });
 });
+
+function monetixFinancialEntries(row: Order) {
+  if (row.market !== "monetix") return [];
+  const entries: Array<{
+    direction: "debit" | "credit"; amount: number; currencyCode: "RWF";
+    beneficiary: string; status: string; reference: string | null;
+    providerReference: string | null; transferId: string | null; occurredAt: string | null;
+  }> = [];
+  const paid = row.collectionConfirmed && ["succeeded", "review"].includes(row.paymentStatus);
+  const collected = Math.max(0, row.collectedAmount ?? row.customerChargeAmount ?? row.amount ?? 0);
+  const when = row.paymentConfirmedAt?.toISOString() ?? null;
+  let collectionReference: string | null = null;
+  if (row.playpawaEvidenceCipher) {
+    try {
+      collectionReference = (JSON.parse(decrypt(row.playpawaEvidenceCipher)) as PlayPawaCombinedEvidence)
+        .collectionReference ?? null;
+    } catch { collectionReference = null; }
+  }
+  if (row.paymentStartedAt) entries.push({
+    direction: "debit", amount: collected, currencyCode: "RWF", beneficiary: "Customer payment",
+    status: paid ? row.paymentStatus : row.paymentStatus === "failed" ? "failed" : "pending",
+    reference: row.providerPaymentTransactionId, providerReference: collectionReference,
+    transferId: null, occurredAt: when,
+  });
+  if (row.collectionProvider === "stripe") {
+    if (paid) entries.push({
+      direction: "credit", amount: Math.max(0, row.providerNetAmount ?? collected),
+      currencyCode: "RWF", beneficiary: row.providerNetAmount === null ? "Monetix card collection before fees" : "Monetix card collection after fees",
+      status: row.providerNetAmount === null ? "confirmed_fee_pending" : "succeeded",
+      reference: row.providerPaymentTransactionId, providerReference: null, transferId: null, occurredAt: when,
+    });
+    if ((row.providerFeeAmount ?? 0) > 0) entries.push({
+      direction: "debit", amount: row.providerFeeAmount!, currencyCode: "RWF",
+      beneficiary: "Stripe processing fee", status: paid ? "succeeded" : "pending",
+      reference: row.providerPaymentTransactionId, providerReference: null, transferId: null, occurredAt: when,
+    });
+    return entries;
+  }
+  if (row.collectionProvider === "playpawa") {
+    for (const transfer of playPawaAirtimeProof(row)) {
+      const cashback = transfer.beneficiary === "cashback";
+      const cashbackProven = cashback && transfer.state === "succeeded" &&
+        !!transfer.networkReference && transfer.recipientConfirmed === true;
+      entries.push({
+        direction: "credit", amount: transfer.amount ?? 0, currencyCode: "RWF",
+        beneficiary: cashback ? "Customer Mobile Money cashback"
+          : transfer.beneficiary === "ejoheza" ? "Ejoheza savings" : transfer.beneficiary,
+        status: cashback && transfer.state === "succeeded" && !cashbackProven
+          ? "review" : transfer.state,
+        reference: transfer.state === "succeeded" && (!cashback || cashbackProven)
+          ? transfer.networkReference : null,
+        providerReference: transfer.providerReference ?? (cashback ? transfer.networkReference : null),
+        transferId: transfer.id,
+        occurredAt: transfer.state === "succeeded" && (cashbackProven || !cashback)
+          ? transfer.confirmedAt ?? transfer.recordedAt : null,
+      });
+    }
+    return entries;
+  }
+  if (paid && collected > 0) entries.push({
+    direction: "credit", amount: collected, currencyCode: "RWF",
+    beneficiary: "Monetix collection account", status: "succeeded",
+    reference: row.providerPaymentTransactionId, providerReference: null, transferId: null, occurredAt: when,
+  });
+  return entries;
+}
 
 router.get("/qtone/admin/utilities/report", requireQtoneAdmin, async (req, res): Promise<void> => {
   const parsed = GetQtoneAdminUtilityReportQueryParams.safeParse(req.query);
@@ -1533,7 +2446,8 @@ router.get("/qtone/admin/utilities/report", requireQtoneAdmin, async (req, res):
   res.setHeader("Cache-Control", "private, no-store");
   try {
     const { search, status = "all", pageSize = 25 } = parsed.data;
-    const baseFilters = [ne(qtoneUtilityOrdersTable.status, "quoted")];
+    const market = resolvePlatformMarket(req);
+    const baseFilters = [ne(qtoneUtilityOrdersTable.status, "quoted"), eq(qtoneUtilityOrdersTable.market, market)];
     if (fromDate) baseFilters.push(gte(qtoneUtilityOrdersTable.createdAt, fromDate));
     if (toDate) {
       const toExclusive = new Date(toDate);
@@ -1567,7 +2481,7 @@ router.get("/qtone/admin/utilities/report", requireQtoneAdmin, async (req, res):
     )!);
     if (status === "review") orderFilters.push(eq(qtoneUtilityOrdersTable.paymentStatus, "review"));
     const orderWhere = and(...orderFilters);
-    const [totals, paid, delivered, failed, pending, review, confirmedCollected, rowCount] = await Promise.all([
+    const [totals, paid, delivered, failed, pending, review, confirmedCollected, financialTotals, rowCount] = await Promise.all([
       db.select({ value: count() }).from(qtoneUtilityOrdersTable).where(summaryWhere),
       db.select({ value: count(), gross: sum(qtoneUtilityOrdersTable.amount) }).from(qtoneUtilityOrdersTable).where(and(
         ...baseFilters,
@@ -1601,6 +2515,29 @@ router.get("/qtone/admin/utilities/report", requireQtoneAdmin, async (req, res):
           and(eq(qtoneUtilityOrdersTable.paymentStatus, "review"), eq(qtoneUtilityOrdersTable.collectionConfirmed, true)),
         ),
       )),
+      market === "monetix" ? db.select({
+        credit: sql<number>`coalesce(sum(case
+          when ${qtoneUtilityOrdersTable.collectionProvider} = 'stripe'
+            then coalesce(${qtoneUtilityOrdersTable.providerNetAmount}, ${qtoneUtilityOrdersTable.collectedAmount}, ${qtoneUtilityOrdersTable.amount})
+          when ${qtoneUtilityOrdersTable.collectionProvider} = 'playpawa'
+            then coalesce((${qtoneUtilityOrdersTable.cashbackEvidence}->>'collectionAmount')::int, ${qtoneUtilityOrdersTable.collectedAmount}, ${qtoneUtilityOrdersTable.amount})
+          else coalesce(${qtoneUtilityOrdersTable.collectedAmount}, ${qtoneUtilityOrdersTable.amount})
+        end), 0)::int`,
+        debit: sql<number>`coalesce(sum(case
+          when ${qtoneUtilityOrdersTable.collectionProvider} = 'stripe'
+            then coalesce(${qtoneUtilityOrdersTable.providerFeeAmount}, 0)
+          when ${qtoneUtilityOrdersTable.collectionProvider} = 'playpawa'
+            and ${qtoneUtilityOrdersTable.cashbackEvidence}->>'state' = 'paid'
+            and ${qtoneUtilityOrdersTable.cashbackEvidence}->>'recipientWalletConfirmed' = 'true'
+            and nullif(${qtoneUtilityOrdersTable.cashbackEvidence}->>'mobileMoneyTransactionId', '') is not null
+            then coalesce((${qtoneUtilityOrdersTable.cashbackEvidence}->>'amount')::int, 0)
+          else 0
+        end), 0)::int`,
+      }).from(qtoneUtilityOrdersTable).where(and(
+        ...baseFilters,
+        eq(qtoneUtilityOrdersTable.collectionConfirmed, true),
+        inArray(qtoneUtilityOrdersTable.paymentStatus, ["succeeded", "review"]),
+      )) : Promise.resolve([{ credit: 0, debit: 0 }]),
       db.select({ value: count() }).from(qtoneUtilityOrdersTable).where(orderWhere),
     ]);
     const totalRows = rowCount[0]?.value ?? 0;
@@ -1618,14 +2555,37 @@ router.get("/qtone/admin/utilities/report", requireQtoneAdmin, async (req, res):
       pendingOrders: pending[0]?.value ?? 0, reviewOrders: review[0]?.value ?? 0,
       grossPaidRwf: Number(paid[0]?.gross ?? 0),
       confirmedCollectedRwf: Number(confirmedCollected[0]?.value ?? 0),
+      debitTotalRwf: market === "monetix" ? Number(financialTotals[0]?.debit ?? 0) : 0,
+      creditTotalRwf: market === "monetix" ? Number(financialTotals[0]?.credit ?? 0) : 0,
       page: currentPage, pageSize, totalRows, totalPages,
       orders: orders.map(row => ({
         collectionTransactionReference: row.playpawaEvidenceCipher
           ? (JSON.parse(decrypt(row.playpawaEvidenceCipher)) as PlayPawaCombinedEvidence).collectionReference ?? null
           : null,
-        transfers: row.playpawaEvidenceCipher
-          ? (JSON.parse(decrypt(row.playpawaEvidenceCipher)) as PlayPawaCombinedEvidence).transfers
+          transfers: row.playpawaEvidenceCipher
+          ? (JSON.parse(decrypt(row.playpawaEvidenceCipher)) as PlayPawaCombinedEvidence).transfers.map(transfer => {
+            const isCashback = transfer.expectedBeneficiary === "cashback";
+            const mobileMoneyTransactionId = row.cashbackEvidence?.mobileMoneyTransactionId ?? null;
+            return {
+              id: transfer.id,
+              // A Mobile Money ID is shown only once the provider reports the credit succeeded.
+              transactionId: transfer.state === "succeeded" ? transfer.mobileMoneyTransactionId ?? null : null,
+              providerReference: transfer.transactionId ?? null,
+              state: isCashback && !mobileMoneyTransactionId ? "review" as const : transfer.state,
+              amount: transfer.expectedAmount ?? null,
+              beneficiary: transfer.expectedBeneficiary ?? null,
+              recordedAt: transfer.recordedAt ?? row.paymentStartedAt?.toISOString() ?? null,
+              confirmedAt: isCashback && !mobileMoneyTransactionId ? null : transfer.confirmedAt ?? null,
+            };
+          })
           : [],
+        financialEntries: monetixFinancialEntries(row),
+        debitAmount: row.market === "monetix"
+          ? monetixFinancialEntries(row).filter(entry => entry.direction === "debit" && entry.status === "succeeded").reduce((sum, entry) => sum + entry.amount, 0)
+          : null,
+        creditAmount: row.market === "monetix"
+          ? monetixFinancialEntries(row).filter(entry => entry.direction === "credit" && entry.status === "succeeded").reduce((sum, entry) => sum + entry.amount, 0)
+          : null,
         id: row.id, serviceName: row.serviceName, providerName: row.providerName,
         amount: row.amount, currencyCode: "RWF", status: row.status,
         paymentStatus: row.paymentStatus, deliveryStatus: row.deliveryStatus,
@@ -1642,6 +2602,11 @@ router.get("/qtone/admin/utilities/report", requireQtoneAdmin, async (req, res):
         adminSupportNote: row.adminSupportNote,
         adminSupportAt: row.adminSupportAt?.toISOString() ?? null,
         createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString(),
+        paymentStartedAt: row.paymentStartedAt?.toISOString() ?? null,
+        paymentConfirmedAt: row.paymentConfirmedAt?.toISOString() ?? null,
+        deliveryCompletedAt: row.deliveryCompletedAt?.toISOString() ?? null,
+        durationSeconds: row.paymentStartedAt && row.deliveryCompletedAt
+          ? Math.max(0, Math.floor((row.deliveryCompletedAt.getTime() - row.paymentStartedAt.getTime()) / 1000)) : null,
         accessExpiresAt: row.accessExpiresAt?.toISOString() ?? null,
       })),
     }));
@@ -1699,6 +2664,7 @@ async function utilitySettlementReport() {
   const [confirmed] = await db.select({
     value: sql<number>`coalesce(sum(coalesce(${qtoneUtilityOrdersTable.collectedAmount}, ${qtoneUtilityOrdersTable.amount})), 0)::int`,
   }).from(qtoneUtilityOrdersTable).where(and(
+    eq(qtoneUtilityOrdersTable.market, "qtone"),
     ne(qtoneUtilityOrdersTable.collectionProvider, "paypal"),
     sql`not exists (select 1 from ${besoftCollectionsTable} where ${besoftCollectionsTable.requestKey} = 'qtone-utility-' || ${qtoneUtilityOrdersTable.id}::text)`,
     or(
@@ -1822,6 +2788,7 @@ router.post("/qtone/admin/utilities/settlements", requireQtoneAdmin, async (req,
       const [confirmed] = await tx.select({
         value: sql<number>`coalesce(sum(coalesce(${qtoneUtilityOrdersTable.collectedAmount}, ${qtoneUtilityOrdersTable.amount})), 0)::int`,
       }).from(qtoneUtilityOrdersTable).where(and(
+        eq(qtoneUtilityOrdersTable.market, "qtone"),
         ne(qtoneUtilityOrdersTable.collectionProvider, "paypal"),
         sql`not exists (select 1 from ${besoftCollectionsTable} where ${besoftCollectionsTable.requestKey} = 'qtone-utility-' || ${qtoneUtilityOrdersTable.id}::text)`,
         or(
@@ -2079,23 +3046,153 @@ router.post("/qtone/admin/utilities/settlements/:settlementId/cancel", requireQt
 });
 
 // Opportunistic reconciliation also runs without a buyer keeping checkout open.
-// Compare-and-set guards prevent multiple autoscale instances submitting a second vend.
+// New payment/delivery checks are fast, then back off. A database compare-and-set
+// prevents duplicate polling across autoscale instances; the vend itself is also
+// protected by its once-only claim above.
 let reconciliationRunning = false;
+const recentUtilityReconciliationDue = or(
+  isNull(qtoneUtilityOrdersTable.lastProviderCheckAt),
+  lt(qtoneUtilityOrdersTable.lastProviderCheckAt, sql`now() - interval '30 seconds'`),
+  and(
+    eq(qtoneUtilityOrdersTable.market, "monetix"),
+    or(
+      sql`${qtoneUtilityOrdersTable.paymentStartedAt} > now() - interval '2 minutes'`,
+      sql`${qtoneUtilityOrdersTable.paymentConfirmedAt} > now() - interval '2 minutes'`,
+    ),
+    lt(qtoneUtilityOrdersTable.lastProviderCheckAt, sql`now() - interval '10 seconds'`),
+  ),
+);
+let lastReconciliationBatchErrorAt = 0;
 const reconciliationTimer = setInterval(() => {
   if (reconciliationRunning) return;
   reconciliationRunning = true;
   void (async () => {
     const rows = await db.select().from(qtoneUtilityOrdersTable).where(or(
-      and(eq(qtoneUtilityOrdersTable.status, "payment_pending"), isNotNull(qtoneUtilityOrdersTable.providerPaymentTransactionId)),
-      eq(qtoneUtilityOrdersTable.status, "fulfilling"),
-    )).orderBy(qtoneUtilityOrdersTable.updatedAt).limit(10);
-    for (const row of rows) {
-      const current = await updateOrder(row.id, { lastProviderCheckAt: new Date() });
-      await reconcileOrder(current);
+      and(eq(qtoneUtilityOrdersTable.status, "payment_pending"),
+        isNotNull(qtoneUtilityOrdersTable.providerPaymentTransactionId), recentUtilityReconciliationDue),
+      and(eq(qtoneUtilityOrdersTable.status, "fulfilling"), recentUtilityReconciliationDue),
+      and(inArray(qtoneUtilityOrdersTable.verticalId, ["rra", "tax", "taxes"]),
+        inArray(qtoneUtilityOrdersTable.status, ["delivered", "delivery_failed"]),
+        inArray(qtoneUtilityOrdersTable.collectionProviderStatus, [
+          "transfer_pending", "transfer_review", "credit_pending", "credit_failed_review",
+        ]),
+        or(isNull(qtoneUtilityOrdersTable.lastProviderCheckAt),
+          sql`${qtoneUtilityOrdersTable.lastProviderCheckAt} < now() - interval '60 seconds'`)),
+      and(eq(qtoneUtilityOrdersTable.market, "monetix"),
+        eq(qtoneUtilityOrdersTable.status, "delivered"),
+        inArray(qtoneUtilityOrdersTable.collectionProviderStatus, ["transfer_pending", "transfer_review"])),
+       and(eq(qtoneUtilityOrdersTable.market, "monetix"),
+         eq(qtoneUtilityOrdersTable.status, "delivered"),
+         eq(qtoneUtilityOrdersTable.collectionProvider, "besoft"),
+         or(inArray(qtoneUtilityOrdersTable.collectionProviderStatus, ["credit_pending", "credit_failed_review"]),
+           sql`${qtoneUtilityOrdersTable.deliveryCompletedAt} > now() - interval '10 minutes'`),
+         or(isNull(qtoneUtilityOrdersTable.lastProviderCheckAt),
+           sql`${qtoneUtilityOrdersTable.lastProviderCheckAt} < now() - interval '60 seconds'`)),
+      // Delivered Mobile Money orders whose cashback still lacks the financial reference.
+      and(eq(qtoneUtilityOrdersTable.market, "monetix"),
+        eq(qtoneUtilityOrdersTable.status, "delivered"),
+        eq(qtoneUtilityOrdersTable.collectionProvider, "playpawa"),
+        or(
+          and(isNotNull(qtoneUtilityOrdersTable.cashbackEvidence),
+            sql`nullif(${qtoneUtilityOrdersTable.cashbackEvidence}->>'mobileMoneyTransactionId', '') is null`,
+            sql`${qtoneUtilityOrdersTable.createdAt} > now() - interval '14 days'`),
+          // Recently delivered: make sure the WhatsApp PDF goes out once cashback proof is in.
+          sql`${qtoneUtilityOrdersTable.deliveryCompletedAt} > now() - interval '10 minutes'`,
+          sql`exists (select 1 from monetix_ejoheza_ledger savings
+            where savings.order_id = ${qtoneUtilityOrdersTable.id}
+              and savings.mobile_money_reference is null
+              and nullif(${qtoneUtilityOrdersTable.cashbackEvidence}->>'mobileMoneyTransactionId', '') is not null)`,
+        ),
+        or(isNull(qtoneUtilityOrdersTable.lastProviderCheckAt),
+          sql`${qtoneUtilityOrdersTable.lastProviderCheckAt} < now() - interval '60 seconds'`)),
+    )).orderBy(qtoneUtilityOrdersTable.updatedAt).limit(20);
+    const pending = [...rows];
+    const workerCount = Math.min(4, pending.length);
+    await Promise.all(Array.from({ length: workerCount }, async () => {
+      while (pending.length) {
+        const row = pending.shift();
+        if (!row) return;
+        const previousCheck = row.lastProviderCheckAt
+          ? eq(qtoneUtilityOrdersTable.lastProviderCheckAt, row.lastProviderCheckAt)
+          : isNull(qtoneUtilityOrdersTable.lastProviderCheckAt);
+        const [claimed] = await db.update(qtoneUtilityOrdersTable).set({
+          lastProviderCheckAt: new Date(),
+        }).where(and(
+          eq(qtoneUtilityOrdersTable.id, row.id),
+          eq(qtoneUtilityOrdersTable.status, row.status),
+          previousCheck,
+        )).returning();
+        if (!claimed) continue;
+        const startedAt = Date.now();
+        try {
+          const updated = await reconcileOrder(claimed);
+          logger.info({
+            orderRef: row.id.slice(0, 8),
+            provider: row.collectionProvider,
+            fromStatus: row.status,
+            toStatus: updated.status,
+            paymentStatus: updated.paymentStatus,
+            durationMs: Date.now() - startedAt,
+          }, "Utility order reconciliation completed");
+        } catch (error) {
+          logger.warn({
+            orderRef: row.id.slice(0, 8),
+            provider: row.collectionProvider,
+            fromStatus: row.status,
+            durationMs: Date.now() - startedAt,
+            errorName: error instanceof Error ? error.name : "unknown",
+          }, "Utility order reconciliation failed");
+        }
+      }
+    }));
+  })().catch(error => {
+    if (Date.now() - lastReconciliationBatchErrorAt >= 60_000) {
+      lastReconciliationBatchErrorAt = Date.now();
+      logger.error({
+        errorName: error instanceof Error ? error.name : "unknown",
+      }, "Utility reconciliation batch could not load work");
     }
-  })().catch(() => { /* Provider outages remain pending in the ledger for reconciliation. */ })
+  })
     .finally(() => { reconciliationRunning = false; });
-}, 30_000);
+}, 5_000);
 reconciliationTimer.unref();
+
+// Cashback recovery is independent of supplier delivery and has no historical age cutoff.
+// Polling stops after a separate GET confirms the transfer; only GETs are made.
+let cashbackRecoveryRunning = false;
+const cashbackRecoveryTimer = setInterval(() => {
+  if (cashbackRecoveryRunning) return;
+  cashbackRecoveryRunning = true;
+  void (async () => {
+    const rows = await db.select({ id: qtoneUtilityOrdersTable.id }).from(qtoneUtilityOrdersTable).where(and(
+      eq(qtoneUtilityOrdersTable.market, "monetix"),
+      eq(qtoneUtilityOrdersTable.collectionProvider, "playpawa"),
+      isNotNull(qtoneUtilityOrdersTable.paymentStartedAt),
+      or(
+        and(eq(qtoneUtilityOrdersTable.paymentStatus, "succeeded"),
+          sql`coalesce((${qtoneUtilityOrdersTable.cashbackEvidence}->>'amount')::integer, 0) > 0`,
+          or(and(sql`nullif(${qtoneUtilityOrdersTable.cashbackEvidence}->>'mobileMoneyTransactionId','') is null`,
+            sql`not (${qtoneUtilityOrdersTable.cashbackEvidence}->>'providerDisbursementConfirmed'='true'
+              and nullif(${qtoneUtilityOrdersTable.cashbackEvidence}->>'providerTransferReference','') is not null)`),
+            and(sql`${qtoneUtilityOrdersTable.cashbackEvidence}->>'recipientWalletConfirmed'='true'`,
+              sql`not exists (select 1 from monetix_cashback_credits reward where reward.order_id=${qtoneUtilityOrdersTable.id})`))),
+        and(eq(qtoneUtilityOrdersTable.paymentStatus, "succeeded"),
+          isNull(qtoneUtilityOrdersTable.cashbackEvidence),
+          isNotNull(qtoneUtilityOrdersTable.companyPolicyCipher)),
+        and(eq(qtoneUtilityOrdersTable.paymentStatus, "succeeded"),
+          inArray(qtoneUtilityOrdersTable.collectionProviderStatus, ["transfer_pending", "transfer_review"])),
+        and(inArray(qtoneUtilityOrdersTable.paymentStatus, ["pending", "review"]),
+          isNotNull(qtoneUtilityOrdersTable.providerPaymentTransactionId)),
+      ),
+      or(isNull(qtoneUtilityOrdersTable.cashbackNextCheckAt), lt(qtoneUtilityOrdersTable.cashbackNextCheckAt, new Date())),
+    )).orderBy(qtoneUtilityOrdersTable.cashbackNextCheckAt, qtoneUtilityOrdersTable.createdAt).limit(10);
+    for (const row of rows) {
+      try { await reconcileMonetixCashbackOnly(row.id); }
+      catch { /* Error and next check are persisted per order, so one failure cannot block the rest. */ }
+    }
+  })().catch(() => { /* A later tick retries database unavailability without submitting money. */ })
+    .finally(() => { cashbackRecoveryRunning = false; });
+}, 30_000);
+cashbackRecoveryTimer.unref();
 
 export default router;

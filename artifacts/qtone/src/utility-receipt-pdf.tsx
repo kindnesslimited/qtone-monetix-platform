@@ -59,7 +59,7 @@ export function SharedUtilityReceiptDownload({ orderId, receiptToken }: { orderI
 
   return <main className="ut" data-testid="shared-utility-receipt">
     <section className="ut-card">
-      <div className="eyebrow">QTONE · SECURE SERVICE RECEIPT</div>
+      <div className="eyebrow">SECURE SERVICE RECEIPT</div>
       <h1>Your receipt</h1>
       <p>The receipt is prepared only after payment and service delivery are confirmed.</p>
       {!downloadUrl && !error && <p role="status">Preparing your PDF receipt…</p>}
@@ -67,7 +67,7 @@ export function SharedUtilityReceiptDownload({ orderId, receiptToken }: { orderI
         <p>{error}</p>
         <button className="ut-btn alt" type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button>
       </div>}
-      {downloadUrl && <a className="ut-btn" href={downloadUrl} download={`QTONE-utility-receipt-${orderId}.pdf`}>
+      {downloadUrl && <a className="ut-btn" href={downloadUrl} download={`Utility-receipt-${orderId}.pdf`}>
         Download PDF receipt
       </a>}
       <p><small>Keep your receipt and service token in a safe place.</small></p>

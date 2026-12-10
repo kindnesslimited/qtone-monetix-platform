@@ -1,8 +1,4 @@
 import app from "./app";
-import {
-  closeAllRemoteBrowserSessions,
-  handleRemoteBrowserWebSocketUpgrade,
-} from "./lib/remote-browser-replit";
 import { reconcileQtoneMembershipOrders } from "./lib/qtone-member-payments";
 import { logger } from "./lib/logger";
 import { initMonetixStripe } from "./lib/monetix-stripe-setup";
@@ -13,6 +9,7 @@ import { bbRadioConfigurationStatus } from "./lib/bb-radio-partner";
 import { startPaymentReadinessRecovery } from "./lib/payment-readiness-recovery";
 import { pool } from "@workspace/db";
 import { guardIdleDatabaseConnections } from "./lib/database-pool-guard";
+import { startMonetixUtilityChannelWorker } from "./lib/monetix-utility-channel-service";
 
 guardIdleDatabaseConnections(pool);
 
@@ -49,17 +46,14 @@ const server = app.listen(port, (err) => {
   setInterval(() => { void reconcilePaypalCommerce().catch(() => {}); }, 60_000).unref();
   setInterval(() => { void reconcileQtoneMembershipOrders().catch(() => {}); }, 60_000).unref();
   startFinanceReconciliationWorker();
+  startMonetixUtilityChannelWorker();
 });
 
-server.on("upgrade", (req, socket, head) => {
-  void handleRemoteBrowserWebSocketUpgrade(req, socket, head).then(handled => {
-    if (!handled && !socket.destroyed) socket.destroy();
-  }).catch(() => {
-    if (!socket.destroyed) socket.destroy();
-  });
+// Remote social browsing was retired; do not grant legacy clients launch authority.
+server.on("upgrade", (_req, socket) => {
+  socket.destroy();
 });
 
 process.once("SIGTERM", () => {
   server.close();
-  void closeAllRemoteBrowserSessions();
 });

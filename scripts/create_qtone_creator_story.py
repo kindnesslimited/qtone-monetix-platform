@@ -201,7 +201,7 @@ steps([
     ("Register or sign in", "Open QTONE and use the sign-in option offered. Complete the verification shown. Set your username when prompted; keep your phone account and optional email up to date."),
     ("Choose Utilities", "Select airtime or another available utility. Enter the recipient’s number or service account and the value you need. Airtime can be sent to the recipient you specify."),
     ("Confirm the recipient", "Read the registered name and number where verification is required. If a required check fails, correct the details or retry; do not continue with an unverified recipient."),
-    ("Choose how to pay", "Select an available payment option. Mobile Money may appear as Besoft Mobile Money or Mopay Mobile money. Besoft is the configured default; options depend on availability."),
+    ("Choose how to pay", "Select an available payment option. Mobile Money options depend on local availability."),
     ("Approve securely", "Check the amount, then approve the provider’s payment prompt on your own phone. Never tell QTONE staff, creators or another person your Mobile Money PIN or OTP."),
     ("Receive and check", "Look for confirmed payment and service delivery. Keep your receipt or transaction reference. Where provided, use the SMS receipt link. Check cashback separately from service delivery."),
     ("Enjoy 30-day access", "Use the same signed-in account linked to the delivered utility. Return Home or Discover, choose a creator and open available content. A pending payment is not active access."),

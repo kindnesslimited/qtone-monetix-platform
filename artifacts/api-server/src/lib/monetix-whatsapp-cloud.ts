@@ -148,3 +148,88 @@ export async function submitMonetixWhatsAppOtp(phone: string, code: string) {
   // A message ID is provider acceptance, never proof of recipient delivery.
   return { accepted: messageId !== null, messageId };
 }
+
+// Service replies only need a registered (CONNECTED) Cloud API sender. Ownership-code
+// expiry and display-name review gate OTP templates, not replies inside a customer-opened
+// conversation; Meta remains the authority and its rejection code is returned.
+export function monetixReplySenderReady(state: Pick<MonetixWhatsAppProviderState, "authorizationReady" | "phoneNumbers">, senderId: string): boolean {
+  return state.authorizationReady
+    && state.phoneNumbers.some(phone => phone.id === senderId && phone.providerStatus === "CONNECTED");
+}
+
+export async function sendMonetixWhatsAppText(phone: string, text: string): Promise<{ accepted: boolean; status: number | null; errorCode?: number | null }> {
+  const recipient = canonicalWhatsAppPhone(phone);
+  const message = text.trim().slice(0, 3500);
+  const assets = monetixWhatsAppAssets();
+  const accessToken = process.env.MONETIX_WHATSAPP_ACCESS_TOKEN?.trim();
+  if (!recipient || !message || !/^\d{5,40}$/.test(assets.senderId) || !accessToken) {
+    return { accepted: false, status: null };
+  }
+  // A customer-service reply does not need the full sender inventory and OTP
+  // template checks. Those checks can require several Meta requests and delay
+  // every first reply after a cold start. Send once to the configured Monetix
+  // sender and let Meta validate the live connection.
+  const response = await graph(`${assets.senderId}/messages`, {
+    messaging_product: "whatsapp",
+    recipient_type: "individual",
+    to: recipient.slice(1),
+    type: "text",
+    text: { body: message, preview_url: false },
+  });
+  const messageId = response.body.messages?.[0]?.id;
+  const errorCode = Number.isSafeInteger(response.body.error?.code) ? response.body.error.code as number : null;
+  return { accepted: response.ok && typeof messageId === "string", status: response.ok ? 200 : response.status, errorCode };
+}
+
+export async function sendMonetixWhatsAppPdf(
+  phone: string,
+  pdf: Uint8Array,
+  filename: string,
+  caption: string,
+): Promise<{ accepted: boolean; status: number | null; errorCode?: number | null; providerMessageId?: string }> {
+  const recipient = canonicalWhatsAppPhone(phone);
+  const assets = monetixWhatsAppAssets();
+  const accessToken = process.env.MONETIX_WHATSAPP_ACCESS_TOKEN?.trim();
+  if (!recipient || !/^\d{5,40}$/.test(assets.senderId) || !accessToken ||
+    pdf.byteLength < 8 || pdf.byteLength > 20 * 1024 * 1024 ||
+    !/^BEPAY-POCHI-[A-Za-z0-9_-]{1,80}\.pdf$/i.test(filename)) {
+    return { accepted: false, status: null };
+  }
+  let media: Record<string, any>;
+  try {
+    const form = new FormData();
+    form.set("messaging_product", "whatsapp");
+    form.set("type", "application/pdf");
+    form.set("file", new Blob([Uint8Array.from(pdf)], { type: "application/pdf" }), filename);
+    const response = await fetch(`https://graph.facebook.com/v26.0/${assets.senderId}/media`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${accessToken}` },
+      body: form,
+      signal: AbortSignal.timeout(25_000),
+    });
+    media = await response.json() as Record<string, any>;
+    if (!response.ok || typeof media.id !== "string") {
+      return {
+        accepted: false, status: response.status,
+        errorCode: Number.isSafeInteger(media.error?.code) ? media.error.code as number : null,
+      };
+    }
+  } catch {
+    return { accepted: false, status: 503 };
+  }
+  const response = await graph(`${assets.senderId}/messages`, {
+    messaging_product: "whatsapp",
+    recipient_type: "individual",
+    to: recipient.slice(1),
+    type: "document",
+    document: { id: media.id, filename, caption: caption.trim().slice(0, 900) },
+  });
+  const messageId = response.body.messages?.[0]?.id;
+  const errorCode = Number.isSafeInteger(response.body.error?.code) ? response.body.error.code as number : null;
+  return {
+    accepted: response.ok && typeof messageId === "string",
+    status: response.ok ? 200 : response.status,
+    errorCode,
+    ...(typeof messageId === "string" ? { providerMessageId: messageId } : {}),
+  };
+}

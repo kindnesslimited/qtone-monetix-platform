@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { MonetixMobilePassInputProvider } from './monetixMobilePassInputProvider';
 
 export interface MonetixMobilePassInput {
   /**
@@ -12,4 +13,5 @@ export interface MonetixMobilePassInput {
      * @maxLength 24
      */
   phone: string;
+  provider?: MonetixMobilePassInputProvider;
 }

@@ -8,6 +8,10 @@ import { recoverMonetixWebhook } from "./monetix-stripe-webhook-recovery";
 
 let ready = false;
 let initialization: Promise<void> | undefined;
+const approvedLegacyDevelopmentWebhook = {
+  endpointId: "we_1UWDHoGtsNUI6sgCjOXpkP8w",
+  url: "https://e103d750-65bd-45e8-90ae-8e5111dec6db-00-2uoudsrbehzk9.archer.replit.dev/api/monetix/card/webhook",
+};
 export function monetixStripeReady() { return ready; }
 
 function key() {
@@ -57,6 +61,10 @@ export async function initMonetixStripe(): Promise<void> {
       throw new Error("Stripe key does not match Monetix's approved account.");
     }
     if (!account.charges_enabled) throw new Error("The Stripe account cannot currently accept charges.");
+    if (process.env.NODE_ENV === "production") {
+      const balance = await stripe.balance.retrieve();
+      if (!balance.livemode) throw new Error("Published Monetix card checkout requires a live-mode Stripe key.");
+    }
     phase = "storage";
     // Additive, idempotent startup migrations also run after publishing.
     await db.execute(sql`
@@ -83,7 +91,10 @@ export async function initMonetixStripe(): Promise<void> {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('monetix-stripe-webhook'))`);
       const [existing] = await tx.select().from(monetixStripeWebhooksTable)
         .where(eq(monetixStripeWebhooksTable.url, url)).limit(1);
-      const endpoint = await recoverMonetixWebhook(stripe.webhookEndpoints, existing, account.id, url, process.env.REPL_ID);
+      const endpoint = await recoverMonetixWebhook(
+        stripe.webhookEndpoints, existing, account.id, url, process.env.REPL_ID,
+        approvedLegacyDevelopmentWebhook,
+      );
       if (!endpoint) return;
       await tx.insert(monetixStripeWebhooksTable).values({
         url, stripeAccountId: account.id, endpointId: endpoint.endpointId,

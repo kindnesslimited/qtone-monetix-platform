@@ -36,7 +36,7 @@ export function UtilityBundles({ options, selectedId, onSelect, typeLabel: reque
       <option value="all">{typeLabel === 'bouquet' ? 'All bouquet categories' : 'All data, voice and combo bundles'}</option>
       {categories.map(c => <option key={c} value={c}>{title(c)}</option>)}
     </select></label>
-    {typeLabel === 'bouquet' && !period && <p>Choose Daily, Weekly or Monthly, then select a bouquet.</p>}
+    {typeLabel === 'bouquet' && !period && <p>Choose a validity period, then select a bouquet.</p>}
     {periods.filter(p => period === 'all' || p.id === period).map(p => {
       const choices = categoryOptions.filter(o => forPeriod(o, p.id));
       return <section className="ut-bundle-group" key={p.id} aria-label={`${p.label} bundles`}>

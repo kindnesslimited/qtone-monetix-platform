@@ -11,6 +11,7 @@ import type { QtoneUtilityAdminOrderDeliveryStatus } from './qtoneUtilityAdminOr
 import type { QtoneUtilityAdminOrderPaymentStatus } from './qtoneUtilityAdminOrderPaymentStatus';
 import type { QtoneUtilityAdminOrderStatus } from './qtoneUtilityAdminOrderStatus';
 import type { QtoneUtilityAdminOrderSupportClaimStatus } from './qtoneUtilityAdminOrderSupportClaimStatus';
+import type { QtoneUtilityFinancialEntry } from './qtoneUtilityFinancialEntry';
 import type { QtoneUtilityTransferStatus } from './qtoneUtilityTransferStatus';
 
 export interface QtoneUtilityAdminOrder {
@@ -41,6 +42,28 @@ export interface QtoneUtilityAdminOrder {
   maskedServiceAccount: string;
   createdAt: Date;
   updatedAt: Date;
+  /** @nullable */
+  paymentStartedAt: Date | null;
+  /** @nullable */
+  paymentConfirmedAt: Date | null;
+  /** @nullable */
+  deliveryCompletedAt: Date | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  durationSeconds: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  debitAmount: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  creditAmount: number | null;
+  financialEntries: QtoneUtilityFinancialEntry[];
   /** @nullable */
   accessExpiresAt: Date | null;
   supportClaimStatus: QtoneUtilityAdminOrderSupportClaimStatus;

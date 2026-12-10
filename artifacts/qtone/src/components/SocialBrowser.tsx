@@ -4,6 +4,8 @@ import { brandName } from "@/lib/platform-brand";
 import {
   closeQtoneRemoteBrowserSession,
   startQtoneRemoteBrowserSession,
+  startCentralSocialBrowser,
+  type CentralSocialPlatform,
   type QtoneRemoteBrowserSession,
 } from "@workspace/api-client-react";
 import "./SocialBrowser.css";
@@ -23,6 +25,7 @@ export interface SocialBrowserProps {
   creatorLabel: string;
   onClose: () => void;
   showHeader?: boolean;
+  centralOperatorPlatform?: CentralSocialPlatform;
 }
 
 const platformNames: Record<SocialBrowserPlatform, string> = {
@@ -40,6 +43,7 @@ function browserErrorMessage(error: unknown): string {
     ? error as { status?: unknown; data?: { error?: unknown } }
     : null;
   const status = Number(apiError?.status ?? 0);
+  if ([401, 403, 429, 503].includes(status) && typeof apiError?.data?.error === "string" && apiError.data.error.length < 240) return apiError.data.error;
   if (status === 401) return "The browser request could not be verified. Refresh and try again.";
   if (status === 403) return "This account cannot start a browser session right now.";
   if ((status === 429 || status === 503) && typeof apiError?.data?.error === "string" && apiError.data.error.length < 240) {
@@ -63,6 +67,7 @@ export function SocialBrowser({
   creatorLabel,
   onClose,
   showHeader = true,
+  centralOperatorPlatform,
 }: SocialBrowserProps) {
   const [session, setSession] = useState<QtoneRemoteBrowserSession | null>(null);
   const [error, setError] = useState("");
@@ -122,7 +127,10 @@ export function SocialBrowser({
     setSession(null);
     setError("");
     try {
-      const created = await startQtoneRemoteBrowserSession({
+      const created = centralOperatorPlatform ? await startCentralSocialBrowser({
+        platform: centralOperatorPlatform,
+        viewport: getViewport(viewportRef.current),
+      }, { signal: controller.signal }) : await startQtoneRemoteBrowserSession({
         url: initialUrl,
         viewport: getViewport(viewportRef.current),
       }, { signal: controller.signal });
@@ -137,7 +145,7 @@ export function SocialBrowser({
     } finally {
       if (startingRequest.current === controller) startingRequest.current = null;
     }
-  }, [initialUrl]);
+  }, [initialUrl, centralOperatorPlatform]);
 
   useEffect(() => {
     void startSession();
@@ -152,27 +160,33 @@ export function SocialBrowser({
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let frameTimer: ReturnType<typeof setTimeout> | undefined;
     const fail = (message: string) => {
       const active = sessionRef.current;
       if (!active || active.sessionId !== session?.sessionId) return;
       clearTimeout(timer);
+      clearTimeout(frameTimer);
       sessionRef.current = null;
       setSession(null);
       setError(message);
       void closeQtoneRemoteBrowserSession(active.sessionId).catch(() => undefined);
     };
-    if (session) timer = setTimeout(() => fail("The browser did not connect. Please try again."), 90_000);
+    if (session) {
+      frameTimer = setTimeout(() => fail("The secure viewer was blocked or did not load. Administrators can try Private sign-in tab."), 15_000);
+      timer = setTimeout(() => fail("The browser did not connect. Please try again."), 90_000);
+    }
     const ended = (event: MessageEvent) => {
       const active = sessionRef.current;
       if (!active || event.origin !== window.location.origin || event.source !== iframeRef.current?.contentWindow ||
         event.data?.sessionId !== active.sessionId) return;
-      if (event.data.type === "qtone:browser-ready") { clearTimeout(timer); return; }
+      if (event.data.type === "qtone:browser-loaded") { clearTimeout(frameTimer); return; }
+      if (event.data.type === "qtone:browser-ready") { clearTimeout(frameTimer); clearTimeout(timer); return; }
       if (event.data.type !== "qtone:browser-ended") return;
       fail(typeof event.data.message === "string" && event.data.message.length < 240
         ? event.data.message : "Browser disconnected. Try again to restore your saved logins.");
     };
     window.addEventListener("message", ended);
-    return () => { clearTimeout(timer); window.removeEventListener("message", ended); };
+    return () => { clearTimeout(frameTimer); clearTimeout(timer); window.removeEventListener("message", ended); };
   }, [session]);
 
   const close = () => {

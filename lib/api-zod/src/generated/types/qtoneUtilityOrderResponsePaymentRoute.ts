@@ -13,4 +13,5 @@ export const QtoneUtilityOrderResponsePaymentRoute = {
   mobile_money: 'mobile_money',
   alternate_mobile_money: 'alternate_mobile_money',
   paypal: 'paypal',
+  card: 'card',
 } as const;

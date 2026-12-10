@@ -121,3 +121,26 @@ export function resolveCreatorBrowserLink(platform: string, url: string): {
   const address = resolveSocialBrowserAddress(url, isSocialBrowserProvider(platform) ? platform : undefined);
   return address ? { url: address, platform: detectSocialBrowserProvider(address) ?? "web" } : null;
 }
+
+/**
+ * Website profiles can be shown in a sandboxed iframe only when they use a
+ * public HTTPS hostname. Social platforms continue to use their provider flow.
+ */
+export function resolveCreatorWebsiteEmbedUrl(candidate: string): string | null {
+  const address = resolveSocialBrowserAddress(candidate);
+  if (!address) return null;
+  try {
+    const url = new URL(address);
+    const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+    const isIpLiteral = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname) || hostname.includes(":");
+    const isLocalName = hostname === "localhost"
+      || hostname.endsWith(".localhost")
+      || hostname.endsWith(".local")
+      || hostname.endsWith(".internal")
+      || hostname.endsWith(".test");
+    if (url.protocol !== "https:" || !hostname.includes(".") || isIpLiteral || isLocalName) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}

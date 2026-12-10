@@ -59,6 +59,27 @@ async function signUploadUrl(bucketName: string, objectName: string): Promise<st
 }
 
 export class QtoneObjectStorage {
+  async createSocialReadUrl(objectPath: string): Promise<string> {
+    const file = await this.getFile(objectPath);
+    const response = await fetch(`${SIDECAR}/object-storage/signed-object-url`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        bucket_name: file.bucket.name,
+        object_name: file.name,
+        method: "GET",
+        expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!response.ok) throw new Error("Could not prepare the selected social media upload.");
+    const data: unknown = await response.json();
+    if (!data || typeof data !== "object" || !("signed_url" in data) || typeof data.signed_url !== "string") {
+      throw new Error("Storage returned an invalid media URL.");
+    }
+    return data.signed_url;
+  }
+
   browserProfileFile(digest: string, kind: "state" | "lease"): File {
     if (!/^[a-f0-9]{64}$/.test(digest)) throw new Error("Invalid browser profile key.");
     const { bucketName, objectName } = parseObjectPath(`${getPrivateObjectDir()}/browser-profiles/${digest}.${kind}`);

@@ -12,4 +12,5 @@ export {
   DeleteQtoneAdminAccountBody,
   UpdateQtoneMemberProfileBody,
   RequestQtoneMemberProfilePhotoUploadBody,
+  RefreshQtoneAdminAyrshareMetricsBody,
 } from "./generated/api";

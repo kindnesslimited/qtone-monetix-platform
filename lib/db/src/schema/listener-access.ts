@@ -22,10 +22,13 @@ export const listenerPurchasesTable = pgTable(
     currency: text("currency").notNull(),
     country: text("country").notNull(),
     collectionMethod: text("collection_method").notNull(),
+    collectionProvider: text("collection_provider").$type<"besoft" | "playpawa">().notNull().default("besoft"),
     ownerAllocationMinor: integer("owner_allocation_minor").notNull(),
     monetixAllocationMinor: integer("monetix_allocation_minor").notNull(),
     providerFeeMinor: integer("provider_fee_minor"),
     providerTransactionId: text("provider_transaction_id"),
+    providerTransferId: text("provider_transfer_id"),
+    providerTransferReference: text("provider_transfer_reference"),
     status: text("status")
       .$type<"pending" | "succeeded" | "failed">()
       .notNull()

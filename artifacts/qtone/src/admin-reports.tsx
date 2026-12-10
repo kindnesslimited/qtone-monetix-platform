@@ -1,23 +1,32 @@
 import { brandName } from '@/lib/platform-brand';
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   getGetQtoneAdminContentViewsQueryKey,
+  getGetQtoneAdminAyrshareReportQueryKey,
+  getCancelQtoneAdminAyrsharePublicationMutationKey,
   getGetQtoneAdminUtilityReportQueryKey,
   getGetQtoneUtilitySettlementsQueryKey,
+  getGetMonetixUtilityChannelReportQueryKey,
   getQtoneAdminContentViews,
   getQtoneAdminUtilityReport,
   useCancelQtoneUtilitySettlement,
   useCreateQtoneUtilitySettlement,
   useGetQtoneAdminContentViews,
+  useGetQtoneAdminAyrshareReport,
+  useRefreshQtoneAdminAyrshareMetrics,
+  useCancelQtoneAdminAyrsharePublication,
   useGetQtoneAdminUtilityReport,
   useGetQtoneUtilitySettlements,
   useRefreshQtoneUtilitySettlement,
   useStartQtoneUtilitySettlement,
   useReconcileQtoneUtilityOrderManually,
+  useGetMonetixUtilityChannelReport,
+  useUpdateMonetixUtilityChannelSupport,
 } from '@workspace/api-client-react';
 import {
   AlertCircle, BarChart3, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock3,
-  CircleDollarSign, Download, Eye, FileVideo2, LoaderCircle, RefreshCw, Search, ShieldCheck, XCircle,
+  CircleDollarSign, Download, Eye, FileVideo2, LoaderCircle, RefreshCw, Search, ShieldCheck, XCircle, Share2,
 } from 'lucide-react';
 
 const PAGE_SIZE = 25;
@@ -147,7 +156,109 @@ export function AdminContentViews() {
   </section>;
 }
 
+const socialPlatforms: Record<string, string> = {
+  instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok',
+  youtube: 'YouTube', snapchat: 'Snapchat', twitter: 'X',
+};
+
+function socialDate(value: Date | string | null | undefined): string {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? date.toLocaleString() : '—';
+}
+
+export function AdminAyrshareDashboard() {
+  const queryClient = useQueryClient();
+  const [from, setFrom] = useState(thirtyDaysAgo);
+  const [to, setTo] = useState(() => localDateValue(new Date()));
+  const [search, setSearch] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [selectedCreator, setSelectedCreator] = useState('');
+  const [notice, setNotice] = useState('');
+  const params = { from, to, search: appliedSearch || undefined, page };
+  const report = useGetQtoneAdminAyrshareReport(params, {
+    query: { queryKey: getGetQtoneAdminAyrshareReportQueryKey(params), staleTime: 30_000 },
+  });
+  const refresh = useRefreshQtoneAdminAyrshareMetrics();
+  const cancel = useCancelQtoneAdminAyrsharePublication();
+  const data = report.data;
+
+  const applySearch = (event: React.FormEvent) => {
+    event.preventDefault();
+    setAppliedSearch(search.trim());
+    setPage(1);
+  };
+  const refreshCreator = async () => {
+    if (!selectedCreator || refresh.isPending) return;
+    setNotice('');
+    try {
+      const result = await refresh.mutateAsync({ data: { creatorId: selectedCreator } });
+      setNotice(`Updated ${result.refreshed} posts; ${result.unavailable} have no provider metrics yet.`);
+      await report.refetch();
+    } catch {
+      setNotice('Social metrics could not be refreshed. The last saved report is unchanged.');
+    }
+  };
+  const cancelPost = async (publicationId: string) => {
+    if (!window.confirm('Cancel this scheduled post on the connected social account?')) return;
+    try {
+      await cancel.mutateAsync({ publicationId });
+      setNotice('Scheduled post cancelled.');
+      await queryClient.invalidateQueries({ queryKey: getGetQtoneAdminAyrshareReportQueryKey() });
+    } catch {
+      setNotice('Cancellation was not confirmed. Check the social account before retrying.');
+    }
+  };
+  const creators = [...new Map((data?.rows ?? []).map(row => [row.creatorId, row.creatorName])).entries()];
+
+  return <section className="admin-section admin-report-section" id="admin-social-publishing" data-testid="admin-social-publishing">
+    <div className="admin-section-heading">
+      <div><div className="eyebrow">SOCIAL PUBLISHING</div><h2>Scheduled posts & platform views</h2><p>Creator-authorized posts only. Refresh updates up to 100 recent posts; network metrics are separate from QTONE views.</p></div>
+      <label className="field"><span>Creator metrics</span><select value={selectedCreator} onChange={event => setSelectedCreator(event.target.value)} aria-label="Choose a creator for metric refresh">
+        <option value="">Select creator</option>{creators.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+      </select></label>
+      <button type="button" className="button button-outline small-button" disabled={!selectedCreator || refresh.isPending} onClick={() => void refreshCreator()} data-testid="button-admin-refresh-social-metrics">
+        {refresh.isPending ? <LoaderCircle className="spin" size={14}/> : <RefreshCw size={14}/>} Refresh latest 100
+      </button>
+    </div>
+    <div className="report-kpis">
+      <div className="report-kpi"><span><Share2 size={15}/> Platform posts</span><strong>{data?.totalPosts.toLocaleString() ?? '—'}</strong></div>
+      <div className="report-kpi"><span><Clock3 size={15}/> Scheduled</span><strong>{data?.scheduledPosts.toLocaleString() ?? '—'}</strong></div>
+      <div className="report-kpi"><span><CheckCircle2 size={15}/> Accepted / published</span><strong>{data?.publishedPosts.toLocaleString() ?? '—'}</strong></div>
+      <div className="report-kpi"><span><Eye size={15}/> Network views</span><strong>{data?.viewCount.toLocaleString() ?? '—'}</strong></div>
+      <div className="report-kpi"><span><BarChart3 size={15}/> Impressions</span><strong>{data?.impressionCount.toLocaleString() ?? '—'}</strong></div>
+    </div>
+    <form className="report-filters" onSubmit={applySearch}>
+      <label className="report-search"><span>Search creator, post or status</span><div><Search size={15}/><input value={search} maxLength={120} onChange={event => setSearch(event.target.value)} placeholder="Creator, title, platform or status"/></div></label>
+      <label className="field"><span>From</span><input type="date" required value={from} max={to} onChange={event => { setFrom(event.target.value); setPage(1); }}/></label>
+      <label className="field"><span>To</span><input type="date" required value={to} min={from} max={localDateValue(new Date())} onChange={event => { setTo(event.target.value); setPage(1); }}/></label>
+      <button type="submit" className="button button-gold report-apply">Apply search</button>
+    </form>
+    {notice && <p role="status" className="report-footnote">{notice}</p>}
+    {report.isLoading ? <div className="report-state"><LoaderCircle className="spin"/> Loading social publishing activity…</div>
+      : report.isError ? <div role="alert" className="report-state report-error">The social report could not be loaded. <button className="text-button" onClick={() => void report.refetch()}>Retry</button></div>
+        : data?.rows.length ? <>
+          <div className="report-table-wrap"><table className="report-table">
+            <thead><tr><th>Post & creator</th><th>Platform</th><th>Status / scheduled time</th><th>Network views</th><th>Impressions</th><th>Metrics updated</th><th>Admin</th></tr></thead>
+            <tbody>{data.rows.map(row => <tr key={row.id} data-testid={`row-social-publication-${row.id}`}>
+              <td><strong>{row.title}</strong><small>{row.creatorName} · @{row.creatorHandle}</small></td>
+              <td>{socialPlatforms[row.platform] ?? row.platform}</td>
+              <td><strong>{row.state}</strong><small>{row.state === 'scheduled' ? socialDate(row.scheduledAt) : row.message}</small></td>
+              <td>{row.viewCount?.toLocaleString() ?? '—'}</td>
+              <td>{row.impressionCount?.toLocaleString() ?? '—'}</td>
+              <td>{socialDate(row.metricsUpdatedAt)}</td>
+              <td>{row.state === 'scheduled' ? <button type="button" className="button button-outline small-button" disabled={cancel.isPending} onClick={() => void cancelPost(row.id)}>Cancel</button> : '—'}</td>
+            </tr>)}</tbody>
+          </table></div>
+          <PageControls page={data.page} totalPages={data.totalPages} setPage={setPage}/>
+        </> : <div className="report-state"><Share2 size={19}/><strong>No social posts match this period.</strong><span>Creator publishing activity will appear after a creator connects an account and schedules a post.</span></div>}
+    <p className="report-footnote"><ShieldCheck size={14}/> Provider view and impression counts are reported by each network and may not be available for every post. These values are not QTONE qualified plays or earnings.</p>
+  </section>;
+}
+
 export function AdminUtilityPayments() {
+  const isMonetix = brandName.toLowerCase().includes('monetix');
   const [from, setFrom] = useState(thirtyDaysAgo);
   const [to, setTo] = useState(() => localDateValue(new Date()));
   const [search, setSearch] = useState('');
@@ -271,14 +382,18 @@ export function AdminUtilityPayments() {
         });
         rows.push(...pageData.orders);
       }
-      downloadCsv(`qtone-utility-payments-${from}-to-${to}.csv`, [
+      downloadCsv(`${isMonetix ? 'monetix' : 'qtone'}-utility-payments-${from}-to-${to}.csv`, [
         'Order ID', 'Service', 'Delivery provider', 'Amount', 'Currency', 'Order status', 'Payment status', 'Delivery status',
-        'Collection provider', 'Provider-reported collected amount', 'Provider payment status', 'Collection confirmed',
-        'Masked payer', 'Masked service account', 'Payment reference', 'Created at',
+        'Payment method', 'Provider-reported collected amount', 'Provider payment status', 'Collection confirmed',
+        'Credit amount RWF', 'Debit amount RWF', 'Financial entries', 'Masked payer', 'Masked service account',
+        'Payment reference', 'Created at', 'Payment started at', 'Payment confirmed at', 'Delivery completed at', 'Duration seconds',
       ], rows.map(row => [
         row.id, row.serviceName, row.providerName, row.amount, row.currencyCode, row.status, row.paymentStatus,
         row.deliveryStatus, row.collectionProvider, row.collectedAmount, row.collectionProviderStatus,
-        row.collectionConfirmed ? 'yes' : 'no', row.maskedPaymentPhone, row.maskedServiceAccount, row.paymentReference, row.createdAt,
+        row.collectionConfirmed ? 'yes' : 'no', row.creditAmount ?? '', row.debitAmount ?? '',
+        row.financialEntries.map(entry => `${entry.direction}:${entry.amount} ${entry.currencyCode} to ${entry.beneficiary} (${entry.status}) @ ${entry.occurredAt ?? '—'}`).join(' | '),
+        row.maskedPaymentPhone, row.maskedServiceAccount, row.paymentReference, row.createdAt,
+        row.paymentStartedAt ?? '', row.paymentConfirmedAt ?? '', row.deliveryCompletedAt ?? '', row.durationSeconds ?? '',
       ]));
     } catch {
       setExportError('The payment export failed. Retry once the connection is available.');
@@ -289,7 +404,7 @@ export function AdminUtilityPayments() {
 
   return <section className="admin-section admin-report-section" id="admin-payment-reports" data-testid="admin-payment-reports">
     <div className="admin-section-heading">
-      <div><div className="eyebrow">{brandName} SERVICE COLLECTIONS</div><h2>Utility payment report</h2><p>Rwanda orders, PlayPawa collection status and provider-reported amounts. Search and dates update the cards; status narrows the table and export. Payer and service-account numbers stay masked.</p></div>
+      <div><div className="eyebrow">{brandName} SERVICE COLLECTIONS</div><h2>Utility payment report</h2><p>Rwanda orders, provider-confirmed amounts, payment timestamps and service completion time. {isMonetix ? 'Mobile Money cashback and card processing fees are listed as separate debits; card payments have no cashback.' : ''} Payer and service-account numbers stay masked.</p></div>
       <button type="button" className="button button-outline small-button report-export" onClick={() => void exportReport()} disabled={!data || exporting || report.isFetching} data-testid="button-export-payment-report">
         {exporting ? <LoaderCircle className="spin" size={15}/> : <Download size={15}/>} Export CSV
       </button>
@@ -297,6 +412,10 @@ export function AdminUtilityPayments() {
     <div className="report-kpis payment-kpis">
       <div className="report-kpi"><span><CircleDollarSign size={15}/> Order amount paid (RWF)</span><strong>{data?.grossPaidRwf.toLocaleString() ?? '—'}</strong></div>
       <div className="report-kpi"><span><CircleDollarSign size={15}/> Provider-confirmed collected (RWF)</span><strong>{data?.confirmedCollectedRwf.toLocaleString() ?? '—'}</strong></div>
+      {isMonetix && <>
+        <div className="report-kpi"><span><CircleDollarSign size={15}/> Confirmed credits to collection (RWF)</span><strong>{data?.creditTotalRwf?.toLocaleString() ?? '—'}</strong></div>
+        <div className="report-kpi"><span><CircleDollarSign size={15}/> Cashback and card-fee debits (RWF)</span><strong>{data?.debitTotalRwf?.toLocaleString() ?? '—'}</strong></div>
+      </>}
       <div className="report-kpi"><span><CheckCircle2 size={15}/> Paid orders</span><strong>{data?.paidOrders.toLocaleString() ?? '—'}</strong></div>
       <div className="report-kpi"><span><ShieldCheck size={15}/> Delivered</span><strong>{data?.deliveredOrders.toLocaleString() ?? '—'}</strong></div>
       <div className="report-kpi"><span><AlertCircle size={15}/> Failed</span><strong>{data?.failedOrders.toLocaleString() ?? '—'}</strong></div>
@@ -316,16 +435,28 @@ export function AdminUtilityPayments() {
       : report.isError ? <div className="report-state report-error" role="alert">The payment report could not be loaded. <button className="text-button" onClick={() => void report.refetch()}>Retry</button></div>
         : data?.orders.length ? <>
           <div className="report-table-wrap"><table className="report-table payments-table">
-            <thead><tr><th>Date & service</th><th>Requested</th><th>Collection</th><th>Payment / delivery</th><th>Customer</th><th>Reference</th><th>Support & manual check</th></tr></thead>
+            <thead><tr><th>Date & service</th><th>Requested</th><th>Collection</th><th>Payment / delivery</th><th>Customer</th><th>Reference</th>{isMonetix && <th>Credits & debits</th>}<th>Support & manual check</th></tr></thead>
             <tbody>{data.orders.map(order => <tr key={order.id} data-testid={`row-payment-report-${order.id}`}>
-              <td><strong>{new Date(order.createdAt).toLocaleString()}</strong><small>{order.serviceName} · {order.providerName}</small></td>
+              <td><strong>{new Date(order.paymentStartedAt ?? order.createdAt).toLocaleString()}</strong><small>{order.serviceName} · {order.providerName}</small>
+                {order.paymentConfirmedAt && <small>Paid {new Date(order.paymentConfirmedAt).toLocaleString()}</small>}
+                {order.deliveryCompletedAt && <small>Delivered {new Date(order.deliveryCompletedAt).toLocaleString()}{order.durationSeconds != null ? ` · ${Math.floor(order.durationSeconds / 60)} min ${order.durationSeconds % 60} sec` : ''}</small>}
+              </td>
               <td><strong>{order.amount.toLocaleString()} {order.currencyCode}</strong></td>
               <td><strong>{order.collectedAmount == null ? '—' : `${order.collectedAmount.toLocaleString()} ${order.currencyCode}`}</strong><small>{order.collectionProvider} · {order.collectionProviderStatus ?? 'awaiting status'}{order.collectionConfirmed ? ' · confirmed' : ''}</small></td>
               <td><span className={`report-status report-status-${order.status}`}>{order.status.replaceAll('_', ' ')}</span><small>Payment {order.paymentStatus} · delivery {order.deliveryStatus}</small></td>
               <td><span>{order.maskedPaymentPhone}</span><small>Service account {order.maskedServiceAccount}</small></td>
-              <td>{order.paymentReference ?? '—'}{order.collectionTransactionReference && <small>{order.collectionTransactionReference}</small>}{order.transfers?.map((transfer, index) =>
-                <small key={transfer.id ?? index}>Credit {transfer.id ?? 'unconfirmed'} · {transfer.transactionId ?? 'awaiting reference'} · {transfer.state}</small>
+              <td><small>Debit ID {order.paymentReference ?? 'pending'}</small><small>Debit reference {order.collectionTransactionReference ?? 'pending'}</small>{order.transfers?.map((transfer, index) =>
+                <small key={transfer.id ?? index}>
+                  Credit {transfer.beneficiary ?? 'unconfirmed'} · {transfer.amount?.toLocaleString() ?? '—'} RWF · transfer ID {transfer.id ?? 'pending'}
+                  · provider ref {transfer.providerReference ?? 'pending'} · Mobile Money ID {transfer.transactionId ?? 'pending'}
+                  {` · ${transfer.state} · ${transfer.confirmedAt ? new Date(transfer.confirmedAt).toLocaleString() : 'time pending'}`}
+                </small>
               )}</td>
+              {isMonetix && <td>{order.financialEntries.map((entry, index) => <small key={`${entry.direction}-${index}`}>
+                {entry.direction.toUpperCase()} {entry.amount.toLocaleString()} {entry.currencyCode} · {entry.beneficiary} · {entry.status}
+                · ID {entry.reference ?? 'pending'} · provider ref {entry.providerReference ?? 'pending'} · transfer ID {entry.transferId ?? '—'}
+                · {entry.occurredAt ? new Date(entry.occurredAt).toLocaleString() : 'time pending'}
+              </small>)}</td>}
               <td className="utility-support-cell">
                 {order.supportClaimStatus === 'open' && <div className="utility-customer-claim">
                   <strong>Customer claim</strong>
@@ -417,5 +548,93 @@ export function AdminUtilityPayments() {
             </form>}
           </>}
     </section>
+  </section>;
+}
+
+export function AdminMonetixUtilityChannels() {
+  const [from, setFrom] = useState(thirtyDaysAgo);
+  const [to, setTo] = useState(() => localDateValue(new Date()));
+  const [search, setSearch] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
+  const [channel, setChannel] = useState<'all' | 'ussd' | 'whatsapp'>('all');
+  const [status, setStatus] = useState('all');
+  const [period, setPeriod] = useState<'day' | 'week' | 'month'>('day');
+  const [supportMessage, setSupportMessage] = useState('');
+  const params = {
+    from: `${from}T00:00:00.000Z`,
+    to: `${to}T23:59:59.999Z`,
+    channel: channel === 'all' ? undefined : channel,
+    status: status === 'all' ? undefined : status,
+    search: appliedSearch || undefined,
+    period,
+  };
+  const report = useGetMonetixUtilityChannelReport(params, {
+    query: { queryKey: getGetMonetixUtilityChannelReportQueryKey(params), staleTime: 10_000, enabled: Boolean(from && to) },
+  });
+  const updateSupport = useUpdateMonetixUtilityChannelSupport();
+  const data = report.data;
+  const resolveSupport = async (ticketId: string, status: 'open' | 'resolved') => {
+    setSupportMessage('');
+    try {
+      await updateSupport.mutateAsync({ ticketId, data: { status } });
+      await report.refetch();
+      setSupportMessage(status === 'resolved' ? 'Support request marked resolved.' : 'Support request reopened.');
+    } catch {
+      setSupportMessage('Could not update support status. Refresh and retry.');
+    }
+  };
+  return <section className="admin-section admin-report-section" id="monetix-utility-channels" data-testid="monetix-utility-channels">
+    <div className="admin-section-heading">
+      <div><div className="eyebrow">MONETIX CUSTOMER CHANNELS</div><h2>USSD & WhatsApp activity</h2>
+        <p>Both channels use the same Rwanda catalogue, Mobile Money checkout and eFashe delivery. 10 RWF is a billable-session ledger entry only after delivery; it does not create a second Mobile Money debit.</p></div>
+    </div>
+    {data && <div className="report-kpis payment-kpis">
+      <div className="report-kpi"><span><BarChart3 size={15}/> Sessions</span><strong>{data.summary.totalSessions.toLocaleString()}</strong></div>
+      <div className="report-kpi"><span><CheckCircle2 size={15}/> Completed</span><strong>{data.summary.completedSessions.toLocaleString()}</strong></div>
+      <div className="report-kpi"><span><AlertCircle size={15}/> Failed</span><strong>{data.summary.failedSessions.toLocaleString()}</strong></div>
+      <div className="report-kpi"><span><XCircle size={15}/> Cancelled / timed out</span><strong>{(data.summary.cancelledSessions + data.summary.timedOutSessions).toLocaleString()}</strong></div>
+      <div className="report-kpi"><span><CircleDollarSign size={15}/> Billable USSD sessions</span><strong>{data.summary.billableSessions.toLocaleString()}</strong></div>
+      <div className="report-kpi"><span><CircleDollarSign size={15}/> Session ledger</span><strong>{data.summary.revenueRwf.toLocaleString()} RWF</strong></div>
+    </div>}
+    {data && <p className="report-footnote" role="status">
+      USSD auth {data.readiness.motariAuthConfigured ? 'configured' : 'missing'} · End action {data.readiness.motariEndActionConfigured ? 'set; confirm with Motari' : 'not set'} ·
+      WhatsApp webhook {data.readiness.whatsappWebhookConfigured ? 'configured' : 'missing'} · Sender {data.readiness.whatsappSenderConfigured ? 'configured' : 'missing'} · Scripted assistant (no AI charges)
+    </p>}
+    <form className="report-filters payment-report-filters" onSubmit={event => { event.preventDefault(); setAppliedSearch(search.trim()); }}>
+      <label className="report-search"><span>Search session, number or order</span><div><Search size={15}/><input value={search} maxLength={80} onChange={event => setSearch(event.target.value)} placeholder="Session, masked phone, network"/></div></label>
+      <label className="field"><span>From</span><input type="date" required value={from} max={to} onChange={event => setFrom(event.target.value)}/></label>
+      <label className="field"><span>To</span><input type="date" required value={to} min={from} max={localDateValue(new Date())} onChange={event => setTo(event.target.value)}/></label>
+      <label className="field"><span>Channel</span><select value={channel} onChange={event => setChannel(event.target.value as typeof channel)}><option value="all">All channels</option><option value="ussd">USSD</option><option value="whatsapp">WhatsApp</option></select></label>
+      <label className="field"><span>Status</span><select value={status} onChange={event => setStatus(event.target.value)}><option value="all">All statuses</option><option value="active">Active</option><option value="payment_pending">Payment pending</option><option value="completed">Completed</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option><option value="timed_out">Timed out</option><option value="support">Support</option></select></label>
+      <label className="field"><span>Report by</span><select value={period} onChange={event => setPeriod(event.target.value as typeof period)}><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option></select></label>
+      <button type="submit" className="button button-gold report-apply">Search</button>
+    </form>
+    {report.isError ? <div className="report-state report-error" role="alert">Channel activity could not be loaded. <button className="text-button" onClick={() => void report.refetch()}>Retry</button></div>
+      : report.isLoading ? <div className="report-state"><LoaderCircle className="spin"/> Loading channel activity…</div>
+        : data?.sessions.length ? <div className="report-table-wrap"><table className="report-table">
+          <thead><tr><th>Started</th><th>Channel / session</th><th>Customer / network</th><th>Service / order</th><th>Status / duration</th><th>Billing</th><th>History</th></tr></thead>
+          <tbody>{data.sessions.map(session => <tr key={session.id}>
+            <td><strong>{new Date(session.startedAt).toLocaleString()}</strong></td>
+            <td><span className="report-status">{session.channel.toUpperCase()}</span><small>{session.sessionId}</small></td>
+            <td>{session.maskedPhone}<small>{session.countryCode ?? '—'} · {session.networkCode ?? '—'}</small></td>
+            <td><strong>{session.selectedService ?? '—'}</strong><small>{session.orderId ?? 'No order'}</small></td>
+            <td><span className={`report-status report-status-${session.status}`}>{session.status.replaceAll('_', ' ')}</span><small>{session.durationSeconds}s</small></td>
+            <td>{session.billingAmount.toLocaleString()} RWF<small>{session.billingStatus.replaceAll('_', ' ')}</small></td>
+            <td><details><summary>{session.interactionHistory.length} events</summary><ul>{session.interactionHistory.map((event, index) => <li key={`${event.at}-${index}`}>{new Date(event.at).toLocaleTimeString()} · {event.action.replaceAll('_', ' ')}{event.status ? ` · ${event.status}` : ''}</li>)}</ul></details></td>
+          </tr>)}</tbody>
+        </table></div> : <div className="report-state"><BarChart3 size={19}/><strong>No channel sessions match these filters.</strong></div>}
+    <div className="finance-list">
+      <h3 className="subsection-title">Session revenue by {period}</h3>
+      {data?.series.map(bucket => <div className="finance-row" key={bucket.bucket}>
+        <div><strong>{new Date(bucket.bucket).toLocaleDateString()}</strong><span>{bucket.totalSessions.toLocaleString()} sessions · {bucket.billableSessions.toLocaleString()} billable</span></div>
+        <strong>{bucket.revenueRwf.toLocaleString()} RWF</strong>
+      </div>)}
+      {!!data?.support.length && <><h3 className="subsection-title">Open customer support requests</h3>
+        {data.support.map(ticket => <div className="finance-row" key={ticket.id}>
+          <div><strong>{ticket.channel.toUpperCase()} · {ticket.maskedPhone}</strong><span>{new Date(ticket.createdAt).toLocaleString()} · {ticket.id.slice(0, 8).toUpperCase()}</span><small>{ticket.message}</small></div>
+          <button type="button" className="button button-outline small-button" disabled={updateSupport.isPending} onClick={() => void resolveSupport(ticket.id, 'resolved')}>Resolve</button>
+        </div>)}</>}
+      {supportMessage && <p className="report-footnote" role="status">{supportMessage}</p>}
+    </div>
   </section>;
 }

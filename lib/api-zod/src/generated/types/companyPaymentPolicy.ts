@@ -8,6 +8,7 @@
 import type { CompanyPaymentPolicyAccounts } from './companyPaymentPolicyAccounts';
 import type { CompanyPaymentPolicyAirtimeAllocationBps } from './companyPaymentPolicyAirtimeAllocationBps';
 import type { CompanyPaymentPolicyCompanyFundingMethod } from './companyPaymentPolicyCompanyFundingMethod';
+import type { CompanyPaymentPolicyCustomerMobileMoneyProviders } from './companyPaymentPolicyCustomerMobileMoneyProviders';
 import type { CompanyPaymentPolicyMembershipPaymentMethods } from './companyPaymentPolicyMembershipPaymentMethods';
 import type { CompanyPaymentPolicyProductMappingsItem } from './companyPaymentPolicyProductMappingsItem';
 import type { CompanyPaymentPolicyRraBandsItem } from './companyPaymentPolicyRraBandsItem';
@@ -15,6 +16,8 @@ import type { CompanyPaymentPolicyUtilityCommissionBps } from './companyPaymentP
 import type { CompanyPaymentPolicyUtilityDirectAllocationBps } from './companyPaymentPolicyUtilityDirectAllocationBps';
 
 export interface CompanyPaymentPolicy {
+  /** Controls new customer Mobile Money checkouts across the supported QTONE and Monetix flows. Existing attempts keep their original provider. */
+  customerMobileMoneyProviders: CompanyPaymentPolicyCustomerMobileMoneyProviders;
   membershipPaymentMethods?: CompanyPaymentPolicyMembershipPaymentMethods;
   accounts: CompanyPaymentPolicyAccounts;
   utilityCommissionBps: CompanyPaymentPolicyUtilityCommissionBps;

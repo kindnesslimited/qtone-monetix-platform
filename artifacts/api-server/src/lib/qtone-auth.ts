@@ -291,7 +291,7 @@ export const requireQtoneAdmin: RequestHandler = async (req, res, next) => {
     // Do not let Monetix mutate Rwanda's financial rules or view its ledgers.
     const scopedCreatorAudit = req.method === "GET" && req.path === "/qtone/admin/audit" && req.query.entityType === "creator";
     if (resolvePlatformMarket(req) === "monetix" && !scopedCreatorAudit &&
-      !/^\/qtone\/admin\/(?:dashboard|content-views|creators(?:\/[^/]+)?|content(?:\/[^/]+)?)$/.test(req.path)) {
+      !/^\/qtone\/admin\/(?:dashboard|content-views|ayrshare(?:\/metrics|\/[0-9a-f-]{36})?|creators(?:\/[^/]+)?|content(?:\/[^/]+)?)$/.test(req.path)) {
       res.status(409).json({
         error: "Separate Monetix financial management is not configured yet. Use the existing Monetix payment reports; Rwanda QTONE financial records remain protected.",
       });

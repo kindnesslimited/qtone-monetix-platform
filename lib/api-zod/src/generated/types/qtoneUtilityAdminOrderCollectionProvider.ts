@@ -13,4 +13,5 @@ export const QtoneUtilityAdminOrderCollectionProvider = {
   besoft: 'besoft',
   playpawa: 'playpawa',
   paypal: 'paypal',
+  stripe: 'stripe',
 } as const;

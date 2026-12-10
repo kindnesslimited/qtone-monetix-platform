@@ -6,7 +6,7 @@ import {
   randomBytes,
   timingSafeEqual,
 } from "node:crypto";
-import { and, desc, eq, gt, isNotNull, isNull, lt } from "drizzle-orm";
+import { and, desc, eq, gt, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import {
   db,
   listenerAuthNoncesTable,
@@ -14,6 +14,11 @@ import {
   listenerSessionsTable,
 } from "@workspace/db";
 import { getBeSoftConnection, resolveBeSoftEndpoints } from "./besoft";
+import { customerMobileMoneyProviders } from "./company-policy-service";
+import {
+  classifyPlayPawaStatus, classifyPlayPawaTransfer, getPlayPawaCollectionStatus, getPlayPawaTransferStatus, PlayPawaRequestError,
+  playPawaCollectionPayer, playPawaConfigured, requestPlayPawaCollectionTransfer,
+} from "./qtone-playpawa";
 import {
   PAID_RADIO_PRODUCTS,
   normalizeMsisdn,
@@ -39,6 +44,7 @@ type PurchaseStatus = "pending" | "succeeded" | "failed";
 type SafeCheckout = {
   id: string;
   stationSlug: string;
+  provider: "besoft" | "playpawa";
   status: PurchaseStatus;
   amount: number;
   currency: "RWF" | "TZS";
@@ -162,6 +168,26 @@ export async function canSellProduct(product: PaidRadioProduct): Promise<boolean
     hasRoute(connection.methods, product, product.payoutMethod, "credit");
 }
 
+let providerColumnsReady: Promise<void> | undefined;
+function ensureListenerProviderColumns(): Promise<void> {
+  providerColumnsReady ??= (async () => {
+    await db.execute(sql`ALTER TABLE listener_purchases ADD COLUMN IF NOT EXISTS collection_provider text NOT NULL DEFAULT 'besoft'`);
+    await db.execute(sql`ALTER TABLE listener_purchases ADD COLUMN IF NOT EXISTS provider_transfer_id text`);
+    await db.execute(sql`ALTER TABLE listener_purchases ADD COLUMN IF NOT EXISTS provider_transfer_reference text`);
+  })().catch(error => { providerColumnsReady = undefined; throw error; });
+  return providerColumnsReady;
+}
+
+export async function listenerMobileMoneyOptions(product: PaidRadioProduct) {
+  await ensureListenerProviderColumns();
+  const enabled = await customerMobileMoneyProviders();
+  const besoftAvailable = enabled.besoft && await canSellProduct(product);
+  const payouts = getPayouts(product);
+  const mopayAvailable = product.country === "RW" && enabled.mopay && playPawaConfigured() &&
+    product.sharedWalletApproved && !!payouts && /^2507\d{8}$/.test(payouts.owner);
+  return { besoftAvailable, mopayAvailable };
+}
+
 function accessCodeDigest(slug: string, code: string): string {
   return hmac(`access-code:${slug}:${code.toUpperCase()}`);
 }
@@ -178,6 +204,7 @@ function safeCheckout(
   return {
     id: row.id,
     stationSlug: row.stationSlug,
+    provider: row.collectionProvider,
     status: row.status,
     amount: row.amountMinor,
     currency: row.currency as "RWF" | "TZS",
@@ -283,20 +310,29 @@ export async function createListenerPurchase(input: {
   payerMsisdn: string;
   payerEmail: string;
   idempotencyKey: string;
+  provider?: "besoft" | "playpawa";
 }): Promise<{ checkout: SafeCheckout; receiptToken: string }> {
+  await ensureListenerProviderColumns();
   const product = PAID_RADIO_PRODUCTS[input.slug as PaidRadioProduct["slug"]];
   if (!product) throw new Error("This station does not have a payment route configured.");
+  const options = await listenerMobileMoneyOptions(product);
+  const provider = input.provider ?? (product.country === "RW" && options.mopayAvailable ? "playpawa" : "besoft");
   const payer = normalizeMsisdn(input.payerMsisdn);
   if (!payer || !phoneIsValid(product.country, payer)) {
     throw new Error(product.country === "RW"
       ? "Enter a valid Rwanda mobile-money number with country code 250."
       : "Enter a valid Tanzania mobile-money number with country code 255.");
   }
+  if (provider === "playpawa" && !/^2507[89]\d{7}$/.test(payer)) {
+    throw new Error("M Mobile Money currently accepts Rwanda numbers beginning 25078 or 25079.");
+  }
   const payerEmail = input.payerEmail.trim().toLowerCase();
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(payerEmail)) {
     throw new Error("Enter a valid email address for access-code recovery.");
   }
-  if (!(await canSellProduct(product))) throw new Error("Mobile-money checkout is not ready for this station.");
+  if (provider === "besoft" ? !options.besoftAvailable : !options.mopayAvailable) {
+    throw new Error("That Mobile Money option is not available for this station.");
+  }
   const payouts = getPayouts(product);
   if (!payouts) throw new Error("The station payout destinations need correction in secure settings.");
   const receiptToken = checkoutToken(input.idempotencyKey);
@@ -306,7 +342,8 @@ export async function createListenerPurchase(input: {
     .where(eq(listenerPurchasesTable.idempotencyKey, input.idempotencyKey)).limit(1);
   if (existing[0]) {
     const row = existing[0];
-    if (row.stationSlug !== product.slug || row.payerHash !== payerHash || row.payerEmail !== payerEmail) {
+    if (row.stationSlug !== product.slug || row.payerHash !== payerHash || row.payerEmail !== payerEmail ||
+        row.collectionProvider !== provider) {
       throw new Error("This checkout reference was already used. Start a new payment attempt.");
     }
     if (!secureEqual(row.checkoutTokenHash, checkoutTokenHash)) throw new Error("Checkout could not be verified.");
@@ -329,6 +366,7 @@ export async function createListenerPurchase(input: {
     currency: product.currency,
     country: product.country,
     collectionMethod: product.collectionMethod,
+    collectionProvider: provider,
     ownerAllocationMinor: ownerShare,
     monetixAllocationMinor: monetixShare,
     checkoutTokenHash,
@@ -338,7 +376,8 @@ export async function createListenerPurchase(input: {
     const raced = await db.select().from(listenerPurchasesTable)
       .where(eq(listenerPurchasesTable.idempotencyKey, input.idempotencyKey)).limit(1);
     const row = raced[0];
-    if (!row || row.stationSlug !== product.slug || row.payerHash !== payerHash || row.payerEmail !== payerEmail) {
+    if (!row || row.stationSlug !== product.slug || row.payerHash !== payerHash || row.payerEmail !== payerEmail ||
+        row.collectionProvider !== provider) {
       throw new Error("Checkout could not be created. Please start a new attempt.");
     }
     const code = row.accessCodeCipher ? decrypt(row.accessCodeCipher) : null;
@@ -389,6 +428,51 @@ export async function createListenerPurchase(input: {
     },
     credits,
   };
+
+  if (provider === "playpawa") {
+    try {
+      const response = await requestPlayPawaCollectionTransfer({
+        phoneNumber: payer,
+        amount: product.amount,
+        message: `${product.slug} 30-day listener access`,
+        transfers: credits.map(credit => ({
+          phoneNumber: credit.payee_identifier,
+          typeId: 1 as const,
+          amount: credit.amount,
+          message: credit.description,
+        })),
+      });
+      const transfer = response.transfers.length === 1 ? response.transfers[0] : undefined;
+      const [updated] = await db.update(listenerPurchasesTable).set({
+        providerTransactionId: response.transactionId,
+        providerTransferId: transfer?.id,
+        providerTransferReference: transfer?.transactionId,
+        updatedAt: new Date(),
+      }).where(eq(listenerPurchasesTable.id, purchase.id)).returning();
+      return {
+        checkout: safeCheckout(updated ?? purchase, null,
+          response.transactionId && transfer?.id
+            ? "M Mobile Money request sent. Approve it on your phone. Access stays locked until the collection and recipient credit are both confirmed."
+            : "The request may have reached M Mobile Money, but its status reference is incomplete. Do not pay again; check this same attempt later."),
+        receiptToken,
+      };
+    } catch (error) {
+      if (error instanceof PlayPawaRequestError && (error.collectionId || error.transfers.length)) {
+        const [updated] = await db.update(listenerPurchasesTable).set({
+          providerTransactionId: error.collectionId,
+          providerTransferId: error.transfers.length === 1 ? error.transfers[0]?.id : null,
+          providerTransferReference: error.transfers.length === 1 ? error.transfers[0]?.transactionId : null,
+          updatedAt: new Date(),
+        }).where(eq(listenerPurchasesTable.id, purchase.id)).returning();
+        return { checkout: safeCheckout(updated ?? purchase, null,
+          "M Mobile Money may have accepted the request. Do not pay again; check this same attempt later."), receiptToken };
+      }
+      return {
+        checkout: safeCheckout(purchase, null, "M Mobile Money's response is delayed. Do not pay again; check this same attempt later."),
+        receiptToken,
+      };
+    }
+  }
 
   try {
     const endpoints = resolveBeSoftEndpoints(process.env.BESOFT_BASE_URL!);
@@ -444,30 +528,63 @@ async function reconcilePurchase(
   row: typeof listenerPurchasesTable.$inferSelect,
 ): Promise<typeof listenerPurchasesTable.$inferSelect> {
   if (row.status !== "pending" || !row.providerTransactionId) return row;
-  let providerStatus: "succeeded" | "failed" | "pending" | null = null;
-  try {
-    const endpoints = resolveBeSoftEndpoints(process.env.BESOFT_BASE_URL!);
-    const statusUrl = endpoints.transactionStatus(row.providerTransactionId);
-    const body = await beSoftRequest(statusUrl, "GET");
-    providerStatus = findProviderStatus(body);
-    const settlementStatus = settlementFrom(body);
-    if (settlementStatus && settlementStatus !== row.settlementStatus) {
-      await db.update(listenerPurchasesTable)
-        .set({ settlementStatus, updatedAt: new Date() })
-        .where(eq(listenerPurchasesTable.id, row.id));
-      row = { ...row, settlementStatus };
+  if (row.collectionProvider === "playpawa") {
+    if (!row.providerTransferId) return row;
+    try {
+      const product = PAID_RADIO_PRODUCTS[row.stationSlug as PaidRadioProduct["slug"]];
+      if (!product) return row;
+      const collectionBody = await getPlayPawaCollectionStatus(row.providerTransactionId);
+      const collection = classifyPlayPawaStatus(collectionBody, row.providerTransactionId);
+      if (collection.state === "failed") {
+        const [failed] = await db.update(listenerPurchasesTable).set({ status: "failed", updatedAt: new Date() })
+          .where(and(eq(listenerPurchasesTable.id, row.id), eq(listenerPurchasesTable.status, "pending"))).returning();
+        return failed ?? row;
+      }
+      const payer = playPawaCollectionPayer(collectionBody);
+      if (collection.state !== "succeeded" || collection.collectedAmount !== row.amountMinor ||
+          !payer || !secureEqual(hashListenerPayerMsisdn(payer) ?? "", row.payerHash)) return row;
+      const payouts = getPayouts(product);
+      if (!payouts) return row;
+      const transferBody = await getPlayPawaTransferStatus(row.providerTransferId);
+      const transfer = classifyPlayPawaTransfer(transferBody, {
+        id: row.providerTransferId,
+        transactionId: row.providerTransferReference,
+        phone: payouts.owner,
+        amount: row.amountMinor,
+        typeId: 1,
+        collectionId: row.providerTransactionId,
+      });
+      if (transfer.state !== "succeeded" || !transfer.providerDisbursementConfirmed ||
+          !transfer.providerTransferReference) return row;
+    } catch {
+      return row;
     }
-  } catch {
-    return row;
+  } else {
+    let providerStatus: "succeeded" | "failed" | "pending" | null = null;
+    try {
+      const endpoints = resolveBeSoftEndpoints(process.env.BESOFT_BASE_URL!);
+      const statusUrl = endpoints.transactionStatus(row.providerTransactionId);
+      const body = await beSoftRequest(statusUrl, "GET");
+      providerStatus = findProviderStatus(body);
+      const settlementStatus = settlementFrom(body);
+      if (settlementStatus && settlementStatus !== row.settlementStatus) {
+        await db.update(listenerPurchasesTable)
+          .set({ settlementStatus, updatedAt: new Date() })
+          .where(eq(listenerPurchasesTable.id, row.id));
+        row = { ...row, settlementStatus };
+      }
+    } catch {
+      return row;
+    }
+    if (providerStatus === "failed") {
+      const [failed] = await db.update(listenerPurchasesTable)
+        .set({ status: "failed", updatedAt: new Date() })
+        .where(and(eq(listenerPurchasesTable.id, row.id), eq(listenerPurchasesTable.status, "pending")))
+        .returning();
+      return failed ?? row;
+    }
+    if (providerStatus !== "succeeded") return row;
   }
-  if (providerStatus === "failed") {
-    const [failed] = await db.update(listenerPurchasesTable)
-      .set({ status: "failed", updatedAt: new Date() })
-      .where(and(eq(listenerPurchasesTable.id, row.id), eq(listenerPurchasesTable.status, "pending")))
-      .returning();
-    return failed ?? row;
-  }
-  if (providerStatus !== "succeeded") return row;
 
   const now = new Date();
   const expiresAt = new Date(now.getTime() + ACCESS_DAYS * DAY_MS);
@@ -497,6 +614,7 @@ export async function getListenerCheckout(
   receiptToken: string | undefined,
 ): Promise<SafeCheckout | null> {
   if (!receiptToken) return null;
+  await ensureListenerProviderColumns();
   const tokenHash = hmac(`checkout-hash:${receiptToken}`);
   const rows = await db.select().from(listenerPurchasesTable)
     .where(and(
@@ -511,7 +629,9 @@ export async function getListenerCheckout(
     : row.status === "failed"
       ? "Payment was not completed. No listening code was issued."
       : row.providerTransactionId
-        ? "Waiting for BeSoft to confirm payment. Approve the request on your phone if it is still pending."
+        ? row.collectionProvider === "playpawa"
+          ? "Waiting for M Mobile Money to confirm the collection and recipient credit. No listening code is issued until both are confirmed."
+          : "Waiting for B Mobile Money to confirm payment. Approve the request on your phone if it is still pending."
         : "Payment status is not yet confirmed. Do not pay again; check this same attempt later.";
   return safeCheckout(row, code, message);
 }
@@ -534,6 +654,7 @@ export async function getActiveListenerSession(
 ): Promise<ActiveListenerSession | null> {
   const token = readCookie(cookieHeader, LISTENER_COOKIE);
   if (!token || token.length > 256) return null;
+  await ensureListenerProviderColumns();
   const tokenHash = hmac(`listener-cookie:${token}`);
   const rows = await db.select({
     session: listenerSessionsTable,
@@ -566,6 +687,7 @@ export async function redeemListenerAccess(
   if (!product) return null;
   const accessCode = accessCodeValue.replace(/[\s-]/g, "").toUpperCase();
   if (!/^[A-F0-9]{12}$/.test(accessCode)) return null;
+  await ensureListenerProviderColumns();
   const digest = accessCodeDigest(stationSlug, accessCode);
   const now = new Date();
   const purchases = await db.select().from(listenerPurchasesTable)
@@ -597,6 +719,7 @@ export async function redeemListenerAccess(
 }
 
 export async function getListenerRecoveryCodes(email: string, payerHash: string) {
+  await ensureListenerProviderColumns();
   const rows = await db.select().from(listenerPurchasesTable)
     .where(and(
       eq(listenerPurchasesTable.payerEmail, email),
@@ -631,6 +754,7 @@ export async function listenerSessionById(
   sessionId: string,
   stationSlug: string,
 ): Promise<ActiveListenerSession | null> {
+  await ensureListenerProviderColumns();
   const rows = await db.select({
     session: listenerSessionsTable,
     purchase: listenerPurchasesTable,

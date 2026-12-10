@@ -12,14 +12,16 @@ export function gsmSmsLength(message: string): number | null {
 }
 
 export function utilityReceiptMessage(input: {
+  brand?: "QTONE" | "MONETIX";
   orderId: string; verticalId: string; serviceName: string; amount: number; totalAmount?: number; createdAt: Date;
   receipt: { voucher: string | null; receiptNumber: string | null; units: string | null };
 }) {
   const services: Record<string, string> = { electricity: "Electricity", airtime: "Airtime", ers: "Bundle", rra: "RRA payment" };
   const service = services[input.verticalId] ?? input.serviceName;
+  const brand = input.brand ?? "QTONE";
   // Never truncate a token or supplier reference to force a single SMS.
   const fullMessage = [
-    "QTONE receipt", `${service} ${input.amount} RWF`, input.createdAt.toISOString().slice(0, 10),
+    `${brand} receipt`, `${service} ${input.amount} RWF`, input.createdAt.toISOString().slice(0, 10),
     input.totalAmount !== undefined && input.totalAmount > input.amount ? `Total paid: ${input.totalAmount} RWF` : "",
     input.receipt.voucher ? `Token: ${input.receipt.voucher}` : "",
     input.receipt.units ? `Units: ${input.receipt.units}` : "",

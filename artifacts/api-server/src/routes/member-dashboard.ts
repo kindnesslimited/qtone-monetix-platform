@@ -8,6 +8,7 @@ import { resolvePlatformMarket } from "../lib/platform-market";
 import { activeCreatorPageAccessExpiresAt } from "../lib/creator-page-access";
 import { memberTransactionPage, memberTransactionsSql, isConfirmedMemberPayment,
   makeMemberPaymentReceipt, type MemberTransactionRow } from "../lib/member-dashboard";
+import { monetixReceiptNumber } from "../lib/monetix-receipt-numbers";
 
 const router: IRouter = Router();
 router.get("/qtone/member/dashboard", requireQtoneAuth, async (req, res): Promise<void> => {
@@ -56,9 +57,15 @@ router.get("/qtone/member/receipts/:kind/:id", requireQtoneAuth, async (req, res
   const row = rows.rows[0] as MemberTransactionRow | undefined;
   if (!row) { res.status(404).json({ error: "Receipt not found for this account and platform." }); return; }
   if (!isConfirmedMemberPayment(row.status)) { res.status(409).json({ error: "A receipt is available only after confirmed payment." }); return; }
+  const monetixRwanda = market === "monetix" && row.currency.toUpperCase() === "RWF";
+  const receiptNumber = monetixRwanda
+    ? await monetixReceiptNumber(`${row.kind === "verification" ? "creator-fee" : row.kind}:${row.id}`)
+    : undefined;
+  const brand = monetixRwanda ? "BEPAY POCHI APP" : market.toUpperCase();
   res.setHeader("Cache-Control", "private, no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Content-Disposition", `attachment; filename="${market}-receipt-${row.id}.pdf"`);
-  res.type("application/pdf").send(makeMemberPaymentReceipt(market.toUpperCase(), row));
+  res.setHeader("Content-Disposition", `attachment; filename="${monetixRwanda
+    ? `BEPAY-POCHI-${receiptNumber}` : `${market}-receipt-${row.id}`}.pdf"`);
+  res.type("application/pdf").send(makeMemberPaymentReceipt(brand, row, receiptNumber));
 });
 export default router;

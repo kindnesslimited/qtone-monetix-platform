@@ -18,6 +18,7 @@ export async function activeCreatorPageAccessExpiresAt(
   const [order] = await db.select({
     accessExpiresAt: qtoneUtilityOrdersTable.accessExpiresAt,
   }).from(qtoneUtilityOrdersTable).where(and(
+    eq(qtoneUtilityOrdersTable.market, "qtone"),
     eq(qtoneUtilityOrdersTable.userId, userId),
     eq(qtoneUtilityOrdersTable.status, "delivered"),
     eq(qtoneUtilityOrdersTable.paymentStatus, "succeeded"),

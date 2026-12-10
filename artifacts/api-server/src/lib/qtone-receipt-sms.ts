@@ -1,9 +1,7 @@
-import { createHash } from "node:crypto";
 import { and, count, desc, eq, lt, sql, sum } from "drizzle-orm";
 import { db, qtoneSmsSettingsTable, qtoneReceiptSmsTable } from "@workspace/db";
 import type { SmsSender } from "./sms-http";
-import { providerForSmsSender, smsConfigurationFor, submitQtoneSms } from "./qtone-sms-routing";
-import { receiptSmsState } from "./qtone-utility-receipts";
+import { providerForSmsSender, smsConfigurationFor } from "./qtone-sms-routing";
 import {
   DEFAULT_QTONE_EMAIL_OTP_SUBJECT,
   DEFAULT_QTONE_EMAIL_OTP_TEMPLATE,
@@ -38,58 +36,6 @@ async function reconcileStaleSms() {
   await db.update(qtoneReceiptSmsTable).set({
     status: "unknown", failureCode: "INTERRUPTED_OUTCOME_UNKNOWN", updatedAt: new Date(),
   }).where(and(eq(qtoneReceiptSmsTable.status, "sending"), lt(qtoneReceiptSmsTable.updatedAt, new Date(Date.now() - 60_000))));
-}
-
-export async function getReceiptSmsState(orderId: string, fits: boolean) {
-  await reconcileStaleSms();
-  const [attempt] = await db.select().from(qtoneReceiptSmsTable).where(eq(qtoneReceiptSmsTable.orderId, orderId)).limit(1);
-  const senderId = attempt?.senderId ?? await readQtoneSmsSender();
-  const provider = attempt?.provider ?? providerForSmsSender(senderId);
-  return {
-    senderId, provider,
-    ...receiptSmsState(attempt, smsConfigurationFor(senderId, provider).ready, fits),
-  };
-}
-
-export async function requestReceiptSms(
-  orderId: string,
-  recipient: string,
-  message: string,
-  options: { retryFailed?: boolean } = {},
-): Promise<void> {
-  if (!/^2507[2389]\d{7}$/.test(recipient)) throw new Error("SMS_RECIPIENT_INVALID");
-  await reconcileStaleSms();
-  const [existing] = await db.select().from(qtoneReceiptSmsTable).where(eq(qtoneReceiptSmsTable.orderId, orderId)).limit(1);
-  if (existing && existing.status !== "failed") return;
-  const senderId = existing?.senderId ?? await readQtoneSmsSender();
-  const provider = existing?.provider ?? providerForSmsSender(senderId);
-  if (!smsConfigurationFor(senderId, provider).ready) throw new Error("SMS_NOT_CONFIGURED");
-  const values = {
-    orderId, senderId, provider, status: "sending" as const,
-    messageHash: createHash("sha256").update(message).digest("hex"),
-  };
-  // Durable claim BEFORE contacting the gateway. Unique orderId prevents two
-  // devices, double clicks, retries or deployment instances from sending twice.
-  let [claimed] = await db.insert(qtoneReceiptSmsTable).values(values).onConflictDoNothing().returning();
-  if (!claimed) {
-    // Only a definite rejection may be retried deliberately, after a cooldown.
-    if (options.retryFailed !== false) {
-      [claimed] = await db.update(qtoneReceiptSmsTable).set({
-        status: "sending", messageHash: values.messageHash,
-        attempts: sql`${qtoneReceiptSmsTable.attempts} + 1`,
-        httpStatus: null, failureCode: null, updatedAt: new Date(),
-      }).where(and(
-        eq(qtoneReceiptSmsTable.orderId, orderId), eq(qtoneReceiptSmsTable.status, "failed"),
-        lt(qtoneReceiptSmsTable.updatedAt, new Date(Date.now() - 60_000)),
-      )).returning();
-    }
-  }
-  if (!claimed) return;
-  const result = await submitQtoneSms({
-    senderId: claimed.senderId, provider: claimed.provider, recipient, message,
-  }).catch(() => ({ status: "failed" as const, httpStatus: null, failureCode: "SMS_PROVIDER_NOT_CONFIGURED" }));
-  await db.update(qtoneReceiptSmsTable).set({ ...result, updatedAt: new Date() })
-    .where(and(eq(qtoneReceiptSmsTable.id, claimed.id), eq(qtoneReceiptSmsTable.status, "sending")));
 }
 
 export async function qtoneSmsAdminOverview() {

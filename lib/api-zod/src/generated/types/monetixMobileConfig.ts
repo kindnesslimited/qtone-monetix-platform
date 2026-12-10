@@ -11,6 +11,8 @@ import type { MonetixMobileConfigCurrency } from './monetixMobileConfigCurrency'
 export interface MonetixMobileConfig {
   available: boolean;
   providerAvailable: boolean;
+  mopayAvailable: boolean;
+  besoftAvailable: boolean;
   /** @nullable */
   amount: number | null;
   currency: MonetixMobileConfigCurrency;

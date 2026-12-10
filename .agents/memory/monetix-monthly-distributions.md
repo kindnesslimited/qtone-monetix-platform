@@ -9,9 +9,9 @@ Monetix revenue is allocated 50% to the Creator Fund, 25% to BESOFT and 25% to D
 
 **How to apply:** Exclude pending receipts, keep currencies separate, freeze approved statements, record references and supporting evidence for actual payments, and reconcile changed receipts or historical allocations before permitting further payments. Do not fabricate paid transactions to demonstrate the workflow. A month must close and its latest receipt must mature before approval.
 
-Monetix accepts Rwanda memberships as well as international memberships. Its Rwanda receipts must remain separate from QTONE's utility/subscription funds, even for a shared user account. Its country-specific collection destinations are not the existing broadcaster-owner or QTONE settlement destinations.
+Monetix accepts Rwanda memberships as well as international memberships. Its Rwanda receipts must remain separate from QTONE's utility/subscription funds, even for a shared user account. Its country-specific collection destinations are not the existing broadcaster-owner or QTONE settlement destinations. Rwanda's 30-day mobile-money access pass is 100 RWF.
 
-**Why:** The user explicitly requested Monetix collections in Rwanda and Tanzania and confirmed Rwanda's price as 1,500 RWF for 30 days. These are distinct product entitlements and recipient instructions.
+**Why:** The user explicitly requested Monetix collections in Rwanda and Tanzania, confirmed an earlier 1,500 RWF Rwanda amount, and on 2026-11-26 changed the Rwanda 30-day mobile-money access price to 100 RWF permanently. These are distinct product entitlements and recipient instructions.
 
 **How to apply:** Preserve each payment's product, original country, currency, price and receiving account. Never repurpose an older pending attempt when current settings change. Keep destination phone numbers in protected configuration, not memory.
 

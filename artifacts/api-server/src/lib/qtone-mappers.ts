@@ -4,11 +4,12 @@ import {
   qtoneContentTable,
   qtoneCreatorsTable,
 } from "@workspace/db";
+import { approvedDirectoryLinks } from "./creator-directory";
 
 export type QtoneCreatorRow = typeof qtoneCreatorsTable.$inferSelect;
 export type QtoneContentRow = typeof qtoneContentTable.$inferSelect;
 
-export async function toQtoneCreatorProfile(creator: QtoneCreatorRow) {
+export async function toQtoneCreatorProfile(creator: QtoneCreatorRow, publicOnly = false) {
   const [published] = await db.select({ total: count() })
     .from(qtoneContentTable)
     .where(and(
@@ -23,7 +24,7 @@ export async function toQtoneCreatorProfile(creator: QtoneCreatorRow) {
     countryCode: creator.countryCode,
     primaryCategory: creator.primaryCategory,
     avatarUrl: creator.avatarUrl,
-    socialLinks: creator.socialLinks,
+    socialLinks: publicOnly ? approvedDirectoryLinks(creator.socialLinks) : creator.socialLinks,
     status: creator.status,
     isVerified: creator.isVerified,
     publishedContentCount: Number(published?.total ?? 0),

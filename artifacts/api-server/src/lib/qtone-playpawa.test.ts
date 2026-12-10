@@ -11,7 +11,7 @@ test("combined requests use collectionTransfers, not the collection-only endpoin
     "https://payments.playpawa.com/api/v1.1/payments/collectionTransfers");
 });
 
-test("Mopay payee permission failures remain ambiguous, never safe to recharge", () => {
+test("Mobile Money payee permission failures remain ambiguous, never safe to recharge", () => {
   const error = new PlayPawaRequestError(406, {
     responseText: "java.lang.Exception: One of the payees numbers is not allowed to receive Partner Revenue Share transfer",
   });
@@ -20,7 +20,7 @@ test("Mopay payee permission failures remain ambiguous, never safe to recharge",
   assert.equal(new PlayPawaRequestError(406, { message: "Unknown error" }).payeeAuthorizationBlocked, false);
 });
 
-test("Rwanda MTN recipient verification identifies MTN airtime but not other products or networks", () => {
+test("Rwanda MTN owner verification covers airtime and voice/data bundles, not other networks", () => {
   assert.equal(normalizePlayPawaMtnPhone("0788 312 608"), "250788312608");
   assert.equal(normalizePlayPawaMtnPhone("+250 788 312 608"), "250788312608");
   assert.equal(normalizePlayPawaMtnPhone("0728 312 608"), null);
@@ -35,6 +35,12 @@ test("Rwanda MTN recipient verification identifies MTN airtime but not other pro
   }), false);
   assert.equal(requiresMtnAirtimeAccountVerification({
     verticalId: "ers", serviceName: "Voice and data bundles", recipientPhone: "0788 312 608",
+  }), true);
+  assert.equal(requiresMtnAirtimeAccountVerification({
+    verticalId: "data_bundle", serviceName: "MTN 1GB data", recipientPhone: "250788312608",
+  }), true);
+  assert.equal(requiresMtnAirtimeAccountVerification({
+    verticalId: "voice_bundle", serviceName: "Airtel voice bundle", recipientPhone: "0788 312 608",
   }), false);
 });
 
@@ -182,6 +188,18 @@ test("PlayPawa classifies rejected collections as failed", () => {
   }, transactionId).state, "failed");
 });
 
+test("PlayPawa recognizes spaced PAYMENT FAILED status and preserves provider wording", () => {
+  const result = classifyPlayPawaStatus({
+    id: 8,
+    transactionId,
+    amount: 107,
+    status: { name: "PAYMENT FAILED" },
+  }, "8");
+  assert.equal(result.state, "failed");
+  assert.equal(result.providerStatus, "PAYMENT FAILED");
+  assert.equal(result.collectedAmount, 107);
+});
+
 test("combined response retains collection lookup and MC reference separately", () => {
   const body = { collection: { id: 42, transactionId, amount: 2000, status: { name: "SUCCESS" } } };
   assert.equal(playPawaCollectionReference(body, null), "42");
@@ -217,6 +235,26 @@ test("combined request supports realtime cashback and separate revenue-share tra
   }));
 });
 
+test("live test payload debits 100 and returns 98 collection plus 2 cashback to the same number", () => {
+  const phone = "250794230137";
+  const payload = playPawaCombinedRequest({
+    phoneNumber: phone,
+    amount: 100,
+    message: "MONETIX test",
+    transfers: [
+      { phoneNumber: phone, typeId: 1, amount: 98, message: "MONETIX test collection" },
+      { phoneNumber: phone, typeId: 2, amount: 2, message: "MONETIX utility cashback" },
+    ],
+  });
+  assert.deepEqual(payload, {
+    collection: { phoneNumber: phone, amount: 100, message: "MONETIX test" },
+    transfers: [
+      { phoneNumber: phone, typeId: 1, amount: 98, message: "MONETIX test collection" },
+      { phoneNumber: phone, typeId: 2, amount: 2, message: "MONETIX utility cashback" },
+    ],
+  });
+});
+
 test("transfer acceptance never means settled and invalid numeric IDs stay unconfirmed", () => {
   const evidence = playPawaTransferEvidence({ transfers: [
     { id: 31, transactionId: "MT31", status: { id: 0, name: null } },
@@ -229,18 +267,22 @@ test("transfer acceptance never means settled and invalid numeric IDs stay uncon
 });
 
 test("transfer confirmation requires matching ID, reference, recipient, amount and revenue type", () => {
-  const body = { id: 31, transactionId: "MT31", amount: 2000,
+  const body = { id: 31, transactionId: "MT31", financialReferenceId: "NET31", transferAccountId: 1, amount: 2000,
     payee: { payeeNumber: "250788000002" }, type: { id: 1 }, status: { name: "SUCCESS" } };
   const expected = { id: "31", transactionId: "MT31", phone: "250788000002", amount: 2000 };
   assert.equal(classifyPlayPawaTransfer(body, expected).state, "succeeded");
+  assert.equal(classifyPlayPawaTransfer(body, expected).providerDisbursementConfirmed, true);
+  assert.equal(classifyPlayPawaTransfer(body, expected).providerTransferReference, "NET31");
   for (const mismatch of [
     { ...body, id: 32 }, { ...body, transactionId: "MTOTHER" }, { ...body, amount: 1960 },
     { ...body, payee: { payeeNumber: "250788000003" } }, { ...body, type: { id: 2 } },
   ]) assert.equal(classifyPlayPawaTransfer(mismatch, expected).state, "review");
+  assert.equal(classifyPlayPawaTransfer({ ...body, collection: { id: 9 } }, { ...expected, collectionId: "42" }).state, "review");
+  assert.equal(classifyPlayPawaTransfer(body, { ...expected, collectionId: "42" }).state, "succeeded");
   assert.equal(classifyPlayPawaTransfer({ ...body, status: { id: 0, name: null } }, expected).state, "review");
 });
 test("cashback confirmation requires a matching cashback type, and only explicit rejections permit fallback", () => {
-  const body = { id: 32, transactionId: "MT32", amount: 10,
+  const body = { id: 32, transactionId: "MT32", financialReferenceId: "NET32", transferAccountId: 1, amount: 10,
     payee: { payeeNumber: "250788000001" }, type: { id: 2 }, status: { name: "SUCCESS" } };
   const expected = { id: "32", transactionId: "MT32", phone: "250788000001", amount: 10, typeId: 2 as const };
   assert.equal(classifyPlayPawaTransfer(body, expected).state, "succeeded");
@@ -249,4 +291,33 @@ test("cashback confirmation requires a matching cashback type, and only explicit
   assert.equal(playPawaRejectedBeforeCollection(new PlayPawaRequestError(503)), false);
   assert.equal(playPawaRejectedBeforeCollection(new PlayPawaRequestError(406)), false);
   assert.equal(playPawaRejectedBeforeCollection(new PlayPawaRequestError(400, { collection: { id: 42 } })), false);
+});
+
+test("MoPay verifies separate transfers without treating its account field as wallet proof", () => {
+  const body = (status: string) => ({
+    id: 720, transactionId: "MT1795757014212212932",
+    processingReferenceId: "84682432-d659-448b-a561-859d25cafe98",
+    financialReferenceId: "b2616005-2087-4289-b2ab-721c48c44b7a",
+    transferAccountId: 1,
+    payee: { payeeNumber: "250788000137" }, amount: 20, type: { id: 2 }, status: { name: status },
+  });
+  const expected = { id: "720", transactionId: "MT1795757014212212932", phone: "250788000137", amount: 20, typeId: 2 as const };
+  const credited = classifyPlayPawaTransfer(body("SUCCESSFUL"), expected);
+  assert.equal(credited.state, "succeeded");
+  assert.equal(credited.providerDisbursementConfirmed, true);
+  assert.equal(credited.mobileMoneyTransactionId, null);
+  assert.equal(classifyPlayPawaTransfer({ ...body("SUCCESSFUL"), transferAccountId: 0 }, expected).state, "succeeded");
+  assert.equal(classifyPlayPawaTransfer({ ...body("SUCCESSFUL"), transferAccountId: null }, expected).providerDisbursementConfirmed, true);
+  assert.equal(classifyPlayPawaTransfer(body("SUCCESSFUL"), { ...expected, collectionId: "123" }).providerDisbursementConfirmed, true);
+  assert.equal(classifyPlayPawaTransfer({ ...body("SUCCESSFUL"), collectionId: "999" }, { ...expected, collectionId: "123" }).state, "review");
+  assert.equal(classifyPlayPawaTransfer(body("SUCCESSFUL"), { ...expected, transactionId: null, collectionId: "123" }).state, "review");
+  assert.equal(classifyPlayPawaTransfer(body("PENDING"), expected).mobileMoneyTransactionId, null);
+  assert.equal(classifyPlayPawaTransfer(body("PENDING"), expected).providerDisbursementConfirmed, false);
+  const mismatch = classifyPlayPawaTransfer(body("SUCCESSFUL"), { ...expected, phone: "250788999999" });
+  assert.equal(mismatch.mobileMoneyTransactionId, null);
+  assert.equal(mismatch.providerDisbursementConfirmed, false);
+  const missingFinancialReference = classifyPlayPawaTransfer({
+    ...body("SUCCESSFUL"), financialReferenceId: null,
+  }, expected);
+  assert.equal(missingFinancialReference.providerDisbursementConfirmed, false);
 });

@@ -46,6 +46,25 @@ export function openBrowserProfile(bytes: Buffer, ownerDigest: string, key = sec
   return data;
 }
 
+/** Metadata only. Never return cookies, tokens, storage values or object paths. */
+export async function browserProfileStatus(ownerId: string) {
+  const digest = browserProfileKey(ownerId);
+  let savedAt: string | null = null, active = false;
+  try {
+    const [metadata] = await storage.browserProfileFile(digest, "state").getMetadata();
+    savedAt = new Date(metadata.updated!).toISOString();
+  } catch (error) { if (!missing(error)) throw error; }
+  try {
+    const [bytes] = await storage.browserProfileFile(digest, "lease").download();
+    active = Number(JSON.parse(bytes.toString()).expiresAt) > Date.now();
+  } catch (error) { if (!missing(error)) throw error; }
+  return { savedAt, active };
+}
+
+export async function eraseSavedBrowserProfile(ownerId: string) {
+  await storage.browserProfileFile(browserProfileKey(ownerId), "state").delete({ ignoreNotFound: true });
+}
+
 /** Private state uses authenticated encryption; a generation-checked lease prevents
  * competing API instances from overwriting the same visitor's credentials.
  */
@@ -101,6 +120,11 @@ export async function acquireBrowserProfile(ownerId: string) {
       });
       queue = save.catch(() => undefined);
       return save;
+    },
+    erase: () => {
+      const erase = queue.then(() => stateFile.delete({ ignoreNotFound: true })).then(() => undefined);
+      queue = erase.catch(() => undefined);
+      return erase;
     },
     release: async () => {
       await queue;

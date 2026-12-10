@@ -17,7 +17,7 @@ router.get("/monetix/mobile-money/pass", requireQtoneAuth, async (req, res) => {
   try {
     const account = await monetixBuyer(req, res);
     if (!account) return;
-    if (!["RW", "TZ"].includes(account.countryCode)) { res.status(403).json({ error: "BeSoft mobile money supports Rwanda and Tanzania." }); return; }
+    if (!["RW", "TZ"].includes(account.countryCode)) { res.status(403).json({ error: "Mobile money is available in Rwanda and Tanzania." }); return; }
     const latest = await latestMonetixMobilePass(account.userId);
     if (!latest) {
       res.json(GetMonetixMobilePassResponse.parse({ id: null, status: "none", amount: null, currency: account.countryCode === "RW" ? "RWF" : "TZS", accessExpiresAt: null, message: "" }));
@@ -37,14 +37,16 @@ router.post("/monetix/mobile-money/pass", requireQtoneAuth, async (req, res) => 
   try {
     const account = await monetixBuyer(req, res);
     if (!account) return;
-    if (account.countryCode !== "TZ" && account.countryCode !== "RW") { res.status(403).json({ error: "BeSoft mobile money supports Rwanda and Tanzania." }); return; }
-    const row = await startMonetixMobilePass(account.userId, body.data.phone, account.countryCode);
+    if (account.countryCode !== "TZ" && account.countryCode !== "RW") { res.status(403).json({ error: "Mobile money is available in Rwanda and Tanzania." }); return; }
+    const row = await startMonetixMobilePass(account.userId, body.data.phone, account.countryCode,
+      body.data.provider);
     if (row.status === "paid" && row.accessExpiresAt && row.accessExpiresAt > new Date())
       setQtonePaidAccessCookie(req, res, row.id, row.accessExpiresAt);
     res.json(GetMonetixMobilePassResponse.parse(mobilePassResponse(row)));
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     const safeMessages = ["Enter a valid mobile-money number for your country.", "Mobile-money checkout is not available yet.",
+      "Enter a valid MTN or Airtel Rwanda Mobile Money number.",
       "You already have access or a card/PayPal checkout. Finish or check that payment first."];
     res.status(409).json({ error: safeMessages.includes(message) ? message : "Checkout could not be started. Check your latest payment before retrying." });
   }

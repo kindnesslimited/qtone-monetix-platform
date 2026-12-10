@@ -6,11 +6,13 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ListenerCheckoutCurrency } from './listenerCheckoutCurrency';
+import type { ListenerCheckoutProvider } from './listenerCheckoutProvider';
 import type { ListenerCheckoutStatus } from './listenerCheckoutStatus';
 
 export interface ListenerCheckout {
   id: string;
   stationSlug: string;
+  provider: ListenerCheckoutProvider;
   status: ListenerCheckoutStatus;
   amount: number;
   currency: ListenerCheckoutCurrency;

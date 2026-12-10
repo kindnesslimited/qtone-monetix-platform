@@ -8,6 +8,7 @@ test("mobile pass prices require an explicit whole TZS amount", () => {
     assert.equal(monetixMobilePrice(value), null);
   }
   assert.equal(monetixMobilePrice("1000"), 1000);
+  assert.equal(monetixMobilePrice("100"), 100);
 });
 
 test("Tanzania phone normalization accepts local and international formats", () => {

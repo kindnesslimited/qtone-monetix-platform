@@ -7,6 +7,9 @@ import { monetixWebhookSecret } from "./monetix-stripe-setup";
 import { creatorCardWebhook } from "./creator-api-card";
 import { recordQtoneSubscriptionInvoice, reverseQtoneSubscriptionContribution } from "./qtone-subscription-fund";
 import { reconcileMembershipNotification } from "./qtone-member-payments";
+import {
+  reconcileMonetixUtilityCardRefund, reconcileMonetixUtilityCardSession,
+} from "./monetix-utility-card";
 
 export async function monetixStripeWebhook(req: Request, res: Response): Promise<void> {
   const signature = req.get("stripe-signature");
@@ -36,6 +39,7 @@ export async function monetixStripeWebhook(req: Request, res: Response): Promise
       await reconcileMembershipNotification("stripe", session.id);
       await confirmMonetixCardPass(session);
       await creatorCardWebhook(session);
+      await reconcileMonetixUtilityCardSession(session);
     } else if (event.type === "invoice.paid") {
       await recordQtoneSubscriptionInvoice(stripe, event.data.object.id);
     } else if (event.type === "charge.refunded") {
@@ -44,6 +48,7 @@ export async function monetixStripeWebhook(req: Request, res: Response): Promise
       if (paymentIntentId) await reconcileMembershipNotification("stripe", undefined, paymentIntentId);
       if (paymentIntentId) await creatorCardWebhook(await stripe.paymentIntents.retrieve(paymentIntentId));
       if (paymentIntentId) await reverseQtoneSubscriptionContribution(paymentIntentId);
+      if (paymentIntentId) await reconcileMonetixUtilityCardRefund(paymentIntentId);
       if (paymentIntentId) await db.transaction(async tx => {
         const rows = await tx.update(monetixCardPassesTable).set({ status: "refunded", accessExpiresAt: new Date() })
           .where(eq(monetixCardPassesTable.paymentIntentId, paymentIntentId)).returning();

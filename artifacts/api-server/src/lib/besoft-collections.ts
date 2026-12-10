@@ -93,7 +93,18 @@ export async function readBeSoftCollection(reference: string, amount: number, cu
   if (route.amount !== amount || route.currency !== currency) {
     return { status: null, debitStatus: null, creditStatus: null };
   }
-  const evidence = collectionEvidence(body, route, reference);
+  const aggregate = collectionEvidence(body, route, reference);
+  const creditBodies = new Map<string, unknown>();
+  await Promise.all(aggregate.creditEvidence.map(async credit => {
+    if (!credit.reference) return;
+    try {
+      creditBodies.set(credit.reference,
+        await beSoftRequest(endpoints.transactionDetails(credit.reference), "GET"));
+    } catch {
+      // Unknown is not paid. Preserve the original references for the next check.
+    }
+  }));
+  const evidence = collectionEvidence(body, route, reference, creditBodies);
   await db.update(collections).set({
     debitStatus: evidence.debitStatus, creditStatus: evidence.creditStatus,
     creditReference: storedCreditReference(evidence),

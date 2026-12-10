@@ -36,11 +36,23 @@ export function normalizeStarTimesDuration(value: string | undefined): StarTimes
   }
   return null;
 }
+export function isSafeUtilityExtraInfoKey(value: string | undefined): value is string {
+  return !!value && /^[a-z][a-z0-9_]{0,63}$/i.test(value) &&
+    !["__proto__", "constructor", "prototype"].includes(value.toLowerCase());
+}
+export function starTimesBouquetDuration(option: {
+  duration?: string; label?: string; description?: string;
+}): StarTimesDuration | "other" {
+  return normalizeStarTimesDuration(option.duration) ??
+    normalizeStarTimesDuration(option.description) ??
+    normalizeStarTimesDuration(option.label) ??
+    "other";
+}
 export function isStarTimesBouquetOption(option: {
   bundleId?: string; label?: string; duration?: string; extraInfoKey?: string;
 } | null | undefined): boolean {
-  return !!option?.bundleId?.trim() && !!option.label?.trim() && option.extraInfoKey === "bundle_id" &&
-    normalizeStarTimesDuration(option.duration) !== null;
+  return !!option?.bundleId?.trim() && !!option.label?.trim() &&
+    isSafeUtilityExtraInfoKey(option.extraInfoKey) && !!option.duration?.trim();
 }
 export function utilityRequiresBundleSelection(verticalId: string, serviceName: string): boolean {
   return verticalId === "ers" || isStarTimesService(verticalId, serviceName);

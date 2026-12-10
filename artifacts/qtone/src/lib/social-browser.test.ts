@@ -7,6 +7,7 @@ import {
   socialBrowserSearchUrl,
   validateSocialBrowserUrl,
   resolveCreatorBrowserLink,
+  resolveCreatorWebsiteEmbedUrl,
 } from "./social-browser";
 
 test("only supported provider destinations are accepted over HTTPS", () => {
@@ -66,6 +67,15 @@ test("Website and Other creator links use the same browser without an embed filt
   assert.deepEqual(resolveCreatorBrowserLink("website", "https://example.org/creator?q=1"), { platform: "web", url: "https://example.org/creator?q=1" });
   assert.deepEqual(resolveCreatorBrowserLink("other", "https://news.example.org/channel"), { platform: "web", url: "https://news.example.org/channel" });
   assert.equal(resolveCreatorBrowserLink("website", "javascript:alert(1)"), null);
+});
+
+test("website iframe destinations require public HTTPS hostnames", () => {
+  assert.equal(resolveCreatorWebsiteEmbedUrl("https://bbkigali.com/"), "https://bbkigali.com/");
+  assert.equal(resolveCreatorWebsiteEmbedUrl("http://example.org/about"), "https://example.org/about");
+  assert.equal(resolveCreatorWebsiteEmbedUrl("http://localhost:5173/"), null);
+  assert.equal(resolveCreatorWebsiteEmbedUrl("https://192.168.1.10/"), null);
+  assert.equal(resolveCreatorWebsiteEmbedUrl("https://service.internal/"), null);
+  assert.equal(resolveCreatorWebsiteEmbedUrl("javascript:alert(1)"), null);
 });
 test("registered social share links retain their original path and query", () => {
   assert.deepEqual(resolveCreatorBrowserLink("snapchat", "https://snapchat.com/t/share-code"), { platform: "snapchat", url: "https://snapchat.com/t/share-code" });

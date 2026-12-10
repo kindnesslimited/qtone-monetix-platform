@@ -1,4 +1,6 @@
 import { hasVerifiedMemberPhone } from "../lib/qtone-account-controls";
+import { approvedDirectoryLinks } from "../lib/creator-directory";
+import { readOriginalReleases } from "../lib/qtone-original-releases";
 import { and, count, desc, eq, ilike, or, inArray, sql } from "drizzle-orm";
 import { Router, type IRouter, type Request, type Response } from "express";
 import {
@@ -152,7 +154,16 @@ router.get("/qtone/discovery", async (req, res): Promise<void> => {
       .innerJoin(qtoneCreatorsTable, eq(qtoneContentTable.creatorId, qtoneCreatorsTable.id))
       .leftJoin(qtoneMediaAssetsTable, eq(qtoneContentTable.thumbnailAssetId, qtoneMediaAssetsTable.id))
       .where(and(...contentFilters))
-      .orderBy(desc(qtoneContentTable.createdAt), desc(qtoneContentTable.id))
+      .orderBy(
+        ...(parsed.data.feed === "all"
+          ? [sql`row_number() over (
+              partition by ${qtoneContentTable.creatorId}
+              order by ${qtoneContentTable.createdAt} desc, ${qtoneContentTable.id} desc
+            )`]
+          : []),
+        desc(qtoneContentTable.createdAt),
+        desc(qtoneContentTable.id),
+      )
       .offset(offset)
       .limit(37);
     const [contentTotal] = await db.select({ total: count() })
@@ -177,7 +188,7 @@ router.get("/qtone/discovery", async (req, res): Promise<void> => {
       .orderBy(qtoneContentTable.category)
       .limit(100);
     const result = GetQtoneDiscoveryResponse.parse({
-      creators: await Promise.all(creatorRows.map(toQtoneCreatorProfile)),
+      creators: await Promise.all(creatorRows.map(creator => toQtoneCreatorProfile(creator, true))),
       content: contentRows.map((row) => toQtonePublicContent(
         row.content,
         row.creator,
@@ -254,7 +265,7 @@ router.get("/qtone/creators/:handle", async (req, res): Promise<void> => {
       .limit(49);
     res.setHeader("Cache-Control", "private, no-store");
     res.json(GetQtoneCreatorResponse.parse({
-      creator: await toQtoneCreatorProfile(creator),
+      creator: await toQtoneCreatorProfile(creator, true),
       hasMore: rows.length > 48,
       connectionStates,
       instagramConnectionState,
@@ -292,9 +303,8 @@ router.get("/qtone/creators/:handle/browser-links", async (req, res): Promise<vo
       res.status(404).json({ error: "Creator not found." });
       return;
     }
-    const supportedPlatforms = new Set(["youtube", "tiktok", "instagram", "facebook", "x", "snapchat"]);
-    const socialLinks = creator.socialLinks
-      .filter(link => supportedPlatforms.has(link.platform) && typeof link.url === "string" && link.url.length <= 500)
+    const socialLinks = approvedDirectoryLinks(creator.socialLinks)
+      .filter(link => typeof link.url === "string" && link.url.length <= 500)
       .map(link => ({ platform: link.platform, url: link.url }));
     res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     res.json(GetQtoneCreatorBrowserLinksResponse.parse({
@@ -303,8 +313,8 @@ router.get("/qtone/creators/:handle/browser-links", async (req, res): Promise<vo
       socialLinks,
     }));
   } catch (error) {
-    req.log.error({ err: error }, "Unable to load public creator social links");
-    res.status(503).json({ error: "Public social links could not be loaded. Please retry." });
+    req.log.error({ err: error }, "Unable to load public creator links");
+    res.status(503).json({ error: "Public creator links could not be loaded. Please retry." });
   }
 });
 
@@ -335,11 +345,12 @@ router.get("/qtone/content/:contentId", async (req, res): Promise<void> => {
       return;
     }
     res.setHeader("Cache-Control", "public, max-age=20, stale-while-revalidate=40");
-    res.json(GetQtoneContentResponse.parse(toQtonePublicContent(
+    const release = row.content.contentType === "audio" ? (await readOriginalReleases([row.content.id])).get(row.content.id) : null;
+    res.json(GetQtoneContentResponse.parse({ ...toQtonePublicContent(
       row.content,
       row.creator,
       row.thumbnail?.mediaKind === "thumbnail" && row.thumbnail.status === "ready",
-    )));
+    ), release: release ?? null }));
   } catch (error) {
     req.log.error({ err: error }, "Unable to load QTONE content detail");
     res.status(503).json({ error: "Content could not be loaded. Please retry." });

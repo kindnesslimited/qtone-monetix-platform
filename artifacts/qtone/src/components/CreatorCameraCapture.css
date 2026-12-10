@@ -1,0 +1,330 @@
+.creator-camera {
+  --cc-ink: #f4e7d2;
+  --cc-muted: #c4ab8c;
+  --cc-accent: #e0bd70;
+  --cc-line: #765b43;
+  --cc-shell: #38251a;
+  --cc-stage: #21150f;
+  --cc-soft: #493021;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  border: 1px solid var(--cc-line);
+  border-radius: 13px;
+  background: var(--cc-shell);
+  color: var(--cc-ink);
+  font-family: var(--app-font-sans, 'DM Sans', sans-serif);
+  box-shadow: 0 8px 22px #1d0e091c, inset 0 1px #ffffff0a;
+}
+
+.creator-camera__heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.creator-camera__mark {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: none;
+  place-items: center;
+  border: 1px solid #a78651;
+  border-radius: 8px;
+  background: #513722;
+  color: var(--cc-accent);
+}
+
+.creator-camera__title {
+  color: #f5e8d5;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+.creator-camera__limit { color: var(--cc-muted); font-size: 9px; white-space: nowrap; }
+
+.creator-camera__status {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: var(--cc-muted);
+  font-size: 10px;
+  line-height: 1.25;
+  text-align: right;
+}
+
+.creator-camera__status--denied,
+.creator-camera__status--unsupported,
+.creator-camera__status--error { color: #edb59e; }
+.creator-camera__status--recording { color: #f0b1a1; }
+.creator-camera__status--recording i,
+.creator-camera__button--record > span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #df6e5c;
+}
+
+.creator-camera__stage {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: 116px;
+  max-height: min(46vh, 340px);
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #594333;
+  border-radius: 9px;
+  background:
+    radial-gradient(ellipse at 50% 45%, #4b3425 0, #2c1d14 48%, #1b120d 100%);
+  color: var(--cc-muted);
+  isolation: isolate;
+}
+
+.creator-camera__stage.is-live {
+  background: #1b120d;
+}
+
+.creator-camera__stage.is-review {
+  background: #1b120d;
+}
+
+.creator-camera__feed,
+.creator-camera__preview {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.creator-camera__feed {
+  object-fit: cover;
+  transform: scaleX(var(--camera-mirror, 1));
+}
+
+.creator-camera__empty {
+  display: grid;
+  max-width: min(92%, 330px);
+  justify-items: center;
+  gap: 7px;
+  padding: 13px;
+  color: #c4ab8c;
+  font-size: 10px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.creator-camera__empty-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #8e704b;
+  border-radius: 50%;
+  background: #422c1d;
+  color: var(--cc-accent);
+}
+
+.creator-camera__recording-time {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid #f4c6b54d;
+  border-radius: 999px;
+  background: #261511db;
+  color: #fff0e6;
+  font: 700 10px/1 var(--app-font-mono, monospace);
+}
+
+.creator-camera__recording-time::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #df6e5c;
+  content: "";
+}
+
+.creator-camera__canvas,
+.creator-camera__file-input,
+.creator-camera__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.creator-camera__message {
+  margin: -1px 1px 0;
+  color: #dfc899;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.creator-camera__message--alert {
+  padding: 8px 9px;
+  border: 1px solid #a86b54;
+  border-radius: 7px;
+  background: #49291f;
+  color: #f0c6b1;
+}
+
+.creator-camera__controls {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.creator-camera__button,
+.creator-camera__icon-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: 700 10px/1 var(--app-font-sans, 'DM Sans', sans-serif);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color .16s, border-color .16s, transform .16s, opacity .16s;
+}
+
+.creator-camera__button:active:not(:disabled),
+.creator-camera__icon-button:active:not(:disabled) { transform: translateY(1px); }
+
+.creator-camera__button--primary {
+  border-color: #e0bd70;
+  background: linear-gradient(145deg, #e6c77f, #c49a50);
+  color: #382116;
+  box-shadow: inset 0 1px #fff0be66;
+}
+
+.creator-camera__button--primary:hover:not(:disabled) { background: #ecd38f; }
+
+.creator-camera__button--quiet {
+  border-color: #795f48;
+  background: #432d1f;
+  color: #ead8bd;
+}
+
+.creator-camera__button--quiet:hover:not(:disabled) {
+  border-color: #b18c56;
+  background: #513824;
+}
+
+.creator-camera__button--capture {
+  border-color: #e4c57c;
+  background: #d7b666;
+  color: #311d13;
+}
+
+.creator-camera__button--capture:hover:not(:disabled) { background: #ebcf88; }
+
+.creator-camera__button--record {
+  border-color: #c87763;
+  background: #873c31;
+  color: #fff1e8;
+}
+
+.creator-camera__button--record:hover:not(:disabled) { background: #9a493b; }
+.creator-camera__button--record > span { width: 9px; height: 9px; background: #f3b5a4; }
+.creator-camera__button--record:not(:has(svg)) > span { border-radius: 2px; }
+
+.creator-camera__icon-button {
+  width: 40px;
+  padding: 0;
+  border-color: #795f48;
+  background: #432d1f;
+  color: #ead8bd;
+}
+
+.creator-camera__icon-button:hover:not(:disabled) { background: #513824; }
+.creator-camera__close { margin-left: auto; }
+.creator-camera__picker { margin-left: auto; }
+.creator-camera__button:disabled,
+.creator-camera__icon-button:disabled { opacity: .48; cursor: not-allowed; }
+
+.creator-camera :is(button, input):focus-visible {
+  outline: 3px solid #e4c57c;
+  outline-offset: 2px;
+}
+
+.creator-camera__spin { animation: creator-camera-spin .9s linear infinite; }
+
+@keyframes creator-camera-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 420px) {
+  .creator-camera { gap: 8px; padding: 10px; }
+  .creator-camera__status { max-width: 48%; font-size: 9px; }
+  .creator-camera__stage { min-height: 108px; max-height: min(42vh, 280px); }
+  .creator-camera__button { min-height: 42px; padding: 0 10px; }
+  .creator-camera__controls { gap: 6px; }
+  .creator-camera__close { margin-left: 0; }
+  .creator-camera__picker { margin-left: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creator-camera *,
+  .creator-camera *::before,
+  .creator-camera *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+html[data-platform="monetix"] .creator-camera {
+  --cc-ink: #e8f2e8;
+  --cc-muted: #b2cdbb;
+  --cc-accent: #b8d9b9;
+  --cc-line: #386b51;
+  --cc-shell: #123d2e;
+  --cc-stage: #09271d;
+  --cc-soft: #1d523b;
+  box-shadow: 0 8px 22px #071b1238, inset 0 1px #ffffff0a;
+}
+
+html[data-platform="monetix"] .creator-camera__mark,
+html[data-platform="monetix"] .creator-camera__empty-icon { border-color: #56826a; background: #174d39; }
+html[data-platform="monetix"] .creator-camera__stage { border-color: #37624c; background: radial-gradient(ellipse at 50% 45%, #20543d 0, #103a2a 51%, #09271d 100%); }
+html[data-platform="monetix"] .creator-camera__stage.is-live,
+html[data-platform="monetix"] .creator-camera__stage.is-review { background: #09271d; }
+html[data-platform="monetix"] .creator-camera__button--primary,
+html[data-platform="monetix"] .creator-camera__button--capture { border-color: #b8d9b9; background: #b8d9b9; color: #103929; }
+html[data-platform="monetix"] .creator-camera__button--primary:hover:not(:disabled),
+html[data-platform="monetix"] .creator-camera__button--capture:hover:not(:disabled) { background: #d0e7cd; }
+html[data-platform="monetix"] .creator-camera__button--quiet,
+html[data-platform="monetix"] .creator-camera__icon-button { border-color: #47745b; background: #174a36; color: #e2efe3; }
+html[data-platform="monetix"] .creator-camera__button--quiet:hover:not(:disabled),
+html[data-platform="monetix"] .creator-camera__icon-button:hover:not(:disabled) { background: #20573f; }
+html[data-platform="monetix"] .creator-camera__message--alert { border-color: #9b715d; background: #423125; color: #f0d2bf; }
+
+@media (forced-colors: active) {
+  .creator-camera,
+  .creator-camera__stage,
+  .creator-camera__button,
+  .creator-camera__icon-button { border: 1px solid CanvasText; }
+}

@@ -4,7 +4,8 @@ import test from "node:test";
 import express from "express";
 import pino from "pino";
 import type { AddressInfo } from "node:net";
-import { monetixWebhookVerifyToken, parseMonetixWhatsAppSummary, receiveMonetixWhatsAppWebhook, verifyMonetixWhatsAppWebhook } from "./monetix-whatsapp-webhook";
+import { monetixWebhookVerifyToken, parseMonetixWhatsAppSummary, receiveMonetixWhatsAppWebhook, scopeMonetixWhatsAppPayload, verifyMonetixWhatsAppWebhook } from "./monetix-whatsapp-webhook";
+import { monetixReplySenderReady } from "./monetix-whatsapp-cloud";
 
 const wabaId = "123456789";
 const senderId = "987654321";
@@ -78,4 +79,26 @@ test("verification token cannot fall back to any shared-app secret or token", ()
   const derived = monetixWebhookVerifyToken({ MONETIX_WHATSAPP_APP_SECRET: "test-only-secret" });
   assert.match(derived, /^[a-f0-9]{64}$/);
   assert.notEqual(derived, "test-only-secret");
+});
+
+test("signed events for other WhatsApp accounts are acknowledged without reaching the queue", () => {
+  const foreign = { ...event, entry: [{ ...event.entry[0], id: "111111111" }] };
+  assert.deepEqual(scopeMonetixWhatsAppPayload(Buffer.from(JSON.stringify(foreign)), wabaId), { kind: "ignored", reason: "other_account", ignoredEntries: 1 });
+  assert.deepEqual(scopeMonetixWhatsAppPayload(Buffer.from(JSON.stringify({ object: "page", entry: [] })), wabaId), { kind: "ignored", reason: "not_whatsapp", ignoredEntries: 0 });
+  assert.deepEqual(scopeMonetixWhatsAppPayload(Buffer.from("{"), wabaId), { kind: "malformed" });
+  const mixed = { ...event, entry: [event.entry[0], { ...event.entry[0], id: "111111111" }] };
+  const scoped = scopeMonetixWhatsAppPayload(Buffer.from(JSON.stringify(mixed)), wabaId);
+  assert.equal(scoped.kind, "scoped");
+  if (scoped.kind !== "scoped") return;
+  assert.equal(scoped.ignoredEntries, 1);
+  assert.equal(JSON.parse(scoped.body.toString()).entry.length, 1);
+  assert.ok(parseMonetixWhatsAppSummary(scoped.body, wabaId, senderId));
+});
+
+test("service replies need a connected sender, not OTP ownership or display-name approval", () => {
+  const phone = { id: senderId, displayPhoneNumber: "+250700000000", verifiedName: null, providerStatus: "CONNECTED", verificationStatus: "EXPIRED", qualityRating: null, assignable: false, unavailableReason: null };
+  assert.equal(monetixReplySenderReady({ authorizationReady: true, phoneNumbers: [phone] }, senderId), true);
+  assert.equal(monetixReplySenderReady({ authorizationReady: false, phoneNumbers: [phone] }, senderId), false);
+  assert.equal(monetixReplySenderReady({ authorizationReady: true, phoneNumbers: [{ ...phone, providerStatus: "DISCONNECTED" }] }, senderId), false);
+  assert.equal(monetixReplySenderReady({ authorizationReady: true, phoneNumbers: [phone] }, "555555555"), false);
 });

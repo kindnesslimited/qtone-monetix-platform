@@ -27,6 +27,13 @@ test("Instagram profile and login pages are not treated as embeddable posts", ()
   }), null);
 });
 
+test("saved provider pages cannot masquerade as official players", () => {
+  for (const embedUrl of ["https://www.youtube.com/watch?v=abcdefghijk", "https://www.tiktok.com/@example", "https://www.facebook.com/example", "https://www.facebook.com/plugins/video.php?href=https://evil.example/post"]) {
+    assert.equal(getQtoneSocialEmbedUrl({ embedUrl, contentType: "video" }), null);
+  }
+  assert.equal(getQtoneSocialEmbedUrl({ provider: "facebook", sourceUrl: "https://www.facebook.com/example", contentType: "video" }), null);
+});
+
 test("public Instagram posts and reels use their official post embed URLs", () => {
   assert.equal(getQtoneSocialEmbedUrl({
     provider: "instagram",

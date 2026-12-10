@@ -1,0 +1,6 @@
+.official-social-post { display:flex; flex-direction:column; min-width:0; height:100%; color:#fff; }
+.official-social-post__actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px; }
+.official-social-post__actions > span { margin-right:auto; font-size:12px; overflow-wrap:anywhere; }
+.official-social-post > p { padding:0 10px; font-size:12px; }
+.official-social-post iframe { flex:1; width:100%; min-height:340px; border:0; background:transparent; }
+@media(max-width:600px) { .official-social-post iframe { min-height:0; height:100%; } }

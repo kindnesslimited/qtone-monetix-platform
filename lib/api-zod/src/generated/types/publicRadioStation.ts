@@ -29,4 +29,6 @@ export interface PublicRadioStation {
   accessDays: PublicRadioStationAccessDays;
   paymentMethod: PublicRadioStationPaymentMethod;
   checkoutEnabled: boolean;
+  mopayAvailable: boolean;
+  besoftAvailable: boolean;
 }

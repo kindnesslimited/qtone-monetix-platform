@@ -14,7 +14,9 @@
 - [QTONE Rwanda positioning](qtone-rwanda-positioning.md) — SIGA ART RWANDA LTD sells the Rwanda project; utility-led creator rewards and 1–10 billion RWF monthly targets.
 - [QTONE legal policy facts](qtone-legal-policy-facts.md) — use the user-confirmed operator, privacy contact, and minimum age in public legal pages; do not infer legal details.
 - [QTONE and Monetix markets](qtone-domain-routing.md) — QTONE serves Rwanda; Monetix serves other countries with matching creator/radio workflows and verified-email account linking.
-- [QTONE creator channel imports](qtone-creator-channel-imports.md) — the first channel connection feature is linking creator accounts and importing their existing posts into QTONE.
+- [Native creator platform](native-creator-platform-direction.md) — native mixed posts first, self-added safe social links, camera uploads, and no claims of unsupported external publishing or live streaming.
+- [Ayrshare authorization](ayrshare-authorization.md) — direct API and creator-profile costs approved; provision only on creator action, never share the primary account.
+- [Historical channel imports](qtone-creator-channel-imports.md) — useful legacy import context; superseded by native publishing and approved outbound links.
 - [QTONE creator access fees](qtone-creator-access-fees.md) — creator payout verification costs 100 RWF/TZS or €0.30 elsewhere by default; admins can edit the audited schedule.
 - [QTONE Live Game branding](qtone-live-game-branding.md) — public live-event features are branded “QTONE Live Game,” not by the streaming provider.
 - [QTONE preview and paid playback](qtone-paid-playback.md) — allow a three-minute per-session media preview, then require verified paid bundle access.
@@ -29,11 +31,19 @@
 - [QTONE creator-focused discovery](qtone-creator-feed-selection.md) — selecting a creator filters the paged feed to that creator; clearing selection restores the full feed, with live playback on creator profiles.
 - [Creator income reporting](creator-income-reporting.md) — prioritize views, balances and payout requests; distinguish qualified plays, available earnings and verified settled withdrawals.
 - [OpenAPI parameter naming](openapi-path-query-naming.md) — Orval path validators and query-input aliases can collide; resolve barrel exports without editing generated files.
+- [Drizzle correlated subqueries](drizzle-correlated-subqueries.md) — verify outer qualifiers in real PostgreSQL queries; single-table selection rewriting can alter nested references.
 - [Artifact callback metadata](artifact-callbacks.md) — normalize id/dir and artifactId/artifactDir aliases before finding and presenting existing artifacts.
 - [QTONE messaging and creator cash-outs](qtone-messaging-payouts.md) — IZERE/Galaxy and BEPAY/Swiftcome routing, approved Galaxy HTTP, and payer-funded zero-fee cash-out rules.
 - [Monetix card access](monetix-card-access.md) — three-minute preview, then €0.50 card or 500 TZS BeSoft for 30 days; preserve legacy payments and safe recovery.
 - [Monetix monthly distributions](monetix-monthly-distributions.md) — 50% creators, 25% BESOFT, 25% DM; 30-day hold, monthly manual settlement and isolated country collections.
+- [Monetix utility cashback](monetix-utility-cashback.md) — Mobile Money naming, provider's 2% cashback cap, per-utility defaults and reconcile-before-compensating rules.
+- [Monetise Ejoheza savings](monetix-ejoheza-savings.md) — customer-selected savings, paying-phone identity, editable private receiver and dated reports.
+- [RRA charge sharing](rra-charge-sharing.md) — table amounts control; separate BESOFT/Admin transfers; Admin receives the extra RWF on half-RWF shares.
+- [Monetix channel language](monetix-channel-language.md) — +250 numbers default Kinyarwanda, others English; customers may choose RW/EN/SW/FR.
+- [Monetix USSD and WhatsApp utilities](monetix-ussd-whatsapp.md) — any WhatsApp number can browse; collect a separate Rwanda Mobile Money number before checkout.
+- [Monetix chat wording](monetix-chat-copy.md) — short admin-editable copy, "Savings in Ejoheza", no MOPAY, cashback "returned" only with a Mobile Money ID.
 - [Email sender branding](email-sender-branding.md) — QTONE mail must display QTONE; Monetix mail must display MONETIX, never Radio Hosting Portal.
+- [Admin gift transfers](admin-gift-transfers.md) — new gifts use Rwanda-only MoPay Revenue Share type 1; separate collection and transfer checks gate completion.
 - [Monetix payment API](monetix-payment-api.md) — merchant collections are mobile money/cards; requested creator payout methods need separate provider authorization.
 - [Monetix admin OTP](monetix-admin-otp.md) — email-code login is allowed only after server-side verification against the Monetix admin email allowlist.
 - [Scorebat paid football](scorebat-paid-football.md) — user confirms a paid Scorebat plan and permission for paid playback; do not assume every Premier League match is included.
@@ -50,6 +60,8 @@
 - [Monetix WhatsApp onboarding](monetix-whatsapp-onboarding.md) — number intake and review do not mean activation or messaging; require verified Meta confirmation before marking a number active.
 - [QTONE WhatsApp OTP transport](qtone-whatsapp-via-monetix.md) — QTONE may send phone OTPs through Monetix’s approved sender; keep accounts, identities, and B&B systems separate.
 - [User action feedback](action-feedback.md) — show seven-second success messages and refresh affected views; never treat payment acceptance as settlement.
-- [Social browser scope](social-browser-scope.md) — preserve the PWA and use a native mobile browser handoff with honest web/provider limits.
-- [QTONE remote browser](qtone-remote-social-browser.md) — Use the existing Replit-hosted API with local Chromium on a Reserved VM, not a paid browser API or the shared radio VPS.
+- [Historical social browser scope](social-browser-scope.md) — superseded by native creator publishing and external browser/app links; do not resume browser investment.
+- [Historical remote browser](qtone-remote-social-browser.md) — abandoned shared-browser direction; security lessons only, not current implementation instructions.
 - [X remote browsing restrictions](qtone-x-browser-restriction.md) — distinguish old provider-specific refusals from current self-hosted results; never promise unrestricted access.
+- [QTONE website embedding](qtone-website-embedding.md) — embed creator websites only when their own framing policy allows QTONE; do not proxy around X-Frame-Options or CSP.
+- [Airtel Rwanda production integration](airtel-rwanda-production.md) — production credentials and host do not authorize payments; require Airtel’s confirmed signing, status, callback, and merchant-activation rules.

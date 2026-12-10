@@ -12,4 +12,5 @@ export type QtoneUtilityOrderResponseCollectionProvider = typeof QtoneUtilityOrd
 export const QtoneUtilityOrderResponseCollectionProvider = {
   mobile_money: 'mobile_money',
   paypal: 'paypal',
+  stripe: 'stripe',
 } as const;

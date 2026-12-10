@@ -8,6 +8,678 @@
 import * as zod from 'zod';
 
 
+export const getMonetixCashbackOptionsResponseRatesMinOne = 0;
+export const getMonetixCashbackOptionsResponseRatesMaxOne = 10000;
+
+
+
+export const GetMonetixCashbackOptionsResponse = zod.object({
+  "version": zod.number().int(),
+  "rates": zod.record(zod.string(), zod.number().int().min(getMonetixCashbackOptionsResponseRatesMinOne).max(getMonetixCashbackOptionsResponseRatesMaxOne)),
+  "defaultBps": zod.number().int(),
+  "mobileMoneyOnly": zod.boolean()
+})
+
+
+export const getMonetixCashbackSettingsResponseOneRatesMinOne = 0;
+export const getMonetixCashbackSettingsResponseOneRatesMaxOne = 10000;
+
+
+
+export const GetMonetixCashbackSettingsResponse = zod.object({
+  "version": zod.number().int(),
+  "rates": zod.record(zod.string(), zod.number().int().min(getMonetixCashbackSettingsResponseOneRatesMinOne).max(getMonetixCashbackSettingsResponseOneRatesMaxOne)),
+  "defaultBps": zod.number().int(),
+  "mobileMoneyOnly": zod.boolean()
+}).and(zod.object({
+  "history": zod.array(zod.object({
+  "version": zod.number().int(),
+  "rates": zod.record(zod.string(), zod.number().int()),
+  "actorId": zod.string(),
+  "notificationStatus": zod.string(),
+  "createdAt": zod.string()
+}))
+}))
+
+
+export const proposeMonetixCashbackRatesBodyVersionMin = 0;
+
+export const proposeMonetixCashbackRatesBodyRatesMinOne = 0;
+export const proposeMonetixCashbackRatesBodyRatesMaxOne = 10000;
+
+
+
+export const ProposeMonetixCashbackRatesBody = zod.object({
+  "version": zod.number().int().min(proposeMonetixCashbackRatesBodyVersionMin),
+  "rates": zod.record(zod.string(), zod.number().int().min(proposeMonetixCashbackRatesBodyRatesMinOne).max(proposeMonetixCashbackRatesBodyRatesMaxOne))
+})
+
+export const ProposeMonetixCashbackRatesResponse = zod.object({
+  "proposalId": zod.string().uuid(),
+  "expiresAt": zod.string(),
+  "maskedEmail": zod.string()
+})
+
+
+export const confirmMonetixCashbackRatesBodyCodeRegExp = new RegExp('^\\d{6}$');
+
+
+export const ConfirmMonetixCashbackRatesBody = zod.object({
+  "proposalId": zod.string().uuid(),
+  "code": zod.string().regex(confirmMonetixCashbackRatesBodyCodeRegExp)
+})
+
+export const confirmMonetixCashbackRatesResponseRatesMinOne = 0;
+export const confirmMonetixCashbackRatesResponseRatesMaxOne = 10000;
+
+
+
+export const ConfirmMonetixCashbackRatesResponse = zod.object({
+  "version": zod.number().int(),
+  "rates": zod.record(zod.string(), zod.number().int().min(confirmMonetixCashbackRatesResponseRatesMinOne).max(confirmMonetixCashbackRatesResponseRatesMaxOne)),
+  "defaultBps": zod.number().int(),
+  "mobileMoneyOnly": zod.boolean()
+})
+
+
+export const getMonetixUtilityChatCopyResponseVersionMin = 0;
+
+export const getMonetixUtilityChatCopyResponseMessagesItemRwMax = 1200;
+
+export const getMonetixUtilityChatCopyResponseMessagesItemEnMax = 1200;
+
+export const getMonetixUtilityChatCopyResponseMessagesItemSwMax = 1200;
+
+export const getMonetixUtilityChatCopyResponseMessagesItemFrMax = 1200;
+
+
+
+export const GetMonetixUtilityChatCopyResponse = zod.object({
+  "version": zod.number().int().min(getMonetixUtilityChatCopyResponseVersionMin),
+  "actorId": zod.string().nullable(),
+  "updatedAt": zod.coerce.date().nullable(),
+  "messages": zod.array(zod.object({
+  "key": zod.string(),
+  "rw": zod.string().min(1).max(getMonetixUtilityChatCopyResponseMessagesItemRwMax),
+  "en": zod.string().min(1).max(getMonetixUtilityChatCopyResponseMessagesItemEnMax),
+  "sw": zod.string().min(1).max(getMonetixUtilityChatCopyResponseMessagesItemSwMax),
+  "fr": zod.string().min(1).max(getMonetixUtilityChatCopyResponseMessagesItemFrMax)
+}))
+})
+
+
+export const updateMonetixUtilityChatCopyBodyVersionMin = 0;
+
+export const updateMonetixUtilityChatCopyBodyMessagesItemRwMax = 1200;
+
+export const updateMonetixUtilityChatCopyBodyMessagesItemEnMax = 1200;
+
+export const updateMonetixUtilityChatCopyBodyMessagesItemSwMax = 1200;
+
+export const updateMonetixUtilityChatCopyBodyMessagesItemFrMax = 1200;
+
+
+
+export const UpdateMonetixUtilityChatCopyBody = zod.object({
+  "version": zod.number().int().min(updateMonetixUtilityChatCopyBodyVersionMin),
+  "messages": zod.array(zod.object({
+  "key": zod.string(),
+  "rw": zod.string().min(1).max(updateMonetixUtilityChatCopyBodyMessagesItemRwMax),
+  "en": zod.string().min(1).max(updateMonetixUtilityChatCopyBodyMessagesItemEnMax),
+  "sw": zod.string().min(1).max(updateMonetixUtilityChatCopyBodyMessagesItemSwMax),
+  "fr": zod.string().min(1).max(updateMonetixUtilityChatCopyBodyMessagesItemFrMax)
+}))
+})
+
+export const updateMonetixUtilityChatCopyResponseVersionMin = 0;
+
+export const updateMonetixUtilityChatCopyResponseMessagesItemRwMax = 1200;
+
+export const updateMonetixUtilityChatCopyResponseMessagesItemEnMax = 1200;
+
+export const updateMonetixUtilityChatCopyResponseMessagesItemSwMax = 1200;
+
+export const updateMonetixUtilityChatCopyResponseMessagesItemFrMax = 1200;
+
+
+
+export const UpdateMonetixUtilityChatCopyResponse = zod.object({
+  "version": zod.number().int().min(updateMonetixUtilityChatCopyResponseVersionMin),
+  "actorId": zod.string().nullable(),
+  "updatedAt": zod.coerce.date().nullable(),
+  "messages": zod.array(zod.object({
+  "key": zod.string(),
+  "rw": zod.string().min(1).max(updateMonetixUtilityChatCopyResponseMessagesItemRwMax),
+  "en": zod.string().min(1).max(updateMonetixUtilityChatCopyResponseMessagesItemEnMax),
+  "sw": zod.string().min(1).max(updateMonetixUtilityChatCopyResponseMessagesItemSwMax),
+  "fr": zod.string().min(1).max(updateMonetixUtilityChatCopyResponseMessagesItemFrMax)
+}))
+})
+
+
+export const getMonetixCashbackReportQueryOffsetMin = 0;
+
+
+
+export const GetMonetixCashbackReportQueryParams = zod.object({
+  "offset": zod.coerce.number().int().min(getMonetixCashbackReportQueryOffsetMin).optional(),
+  "utility": zod.coerce.string().optional(),
+  "status": zod.enum(['all', 'alerts', 'paid', 'pending', 'failed']).optional(),
+  "from": zod.coerce.string().optional(),
+  "to": zod.coerce.string().optional(),
+  "payerPhone": zod.coerce.string().optional()
+})
+
+export const GetMonetixCashbackReportResponse = zod.object({
+  "items": zod.array(zod.object({
+  "orderId": zod.string(),
+  "utility": zod.string(),
+  "serviceName": zod.string(),
+  "paymentStatus": zod.string(),
+  "deliveryStatus": zod.string(),
+  "disbursementStatus": zod.string(),
+  "amount": zod.number().int(),
+  "cashbackAmount": zod.number().int(),
+  "collectionAmount": zod.number().int(),
+  "rateBps": zod.number().int(),
+  "policyVersion": zod.number().int(),
+  "payerPhone": zod.string(),
+  "recipientPhone": zod.string(),
+  "collectionPhone": zod.string(),
+  "collectionId": zod.string().nullable(),
+  "collectionReference": zod.string().nullable(),
+  "providerStatus": zod.string().nullable(),
+  "networkReference": zod.string().nullable(),
+  "providerReference": zod.string().nullable(),
+  "providerDisbursementConfirmed": zod.boolean(),
+  "destination": zod.string(),
+  "fundingMode": zod.string(),
+  "createdAt": zod.string(),
+  "paymentConfirmedAt": zod.string().nullable(),
+  "confirmedAt": zod.string().nullable(),
+  "lastCheckedAt": zod.string().nullable(),
+  "nextCheckAt": zod.string().nullable(),
+  "checkAttempts": zod.number().int(),
+  "alert": zod.string().nullable(),
+  "transfers": zod.array(zod.object({
+  "beneficiary": zod.string(),
+  "recipient": zod.string(),
+  "amount": zod.number().int(),
+  "state": zod.string(),
+  "transferId": zod.string().nullable(),
+  "reference": zod.string().nullable(),
+  "networkReference": zod.string().nullable(),
+  "providerReference": zod.string().nullable(),
+  "providerDisbursementConfirmed": zod.boolean()
+}))
+})),
+  "totalCount": zod.number().int(),
+  "offset": zod.number().int(),
+  "hasMore": zod.boolean(),
+  "chargedAmount": zod.number(),
+  "cashbackDue": zod.number(),
+  "cashbackPaid": zod.number(),
+  "cashbackOutstanding": zod.number(),
+  "alertCount": zod.number().int()
+})
+
+
+export const GetMonetixCashbackDetailParams = zod.object({
+  "orderId": zod.coerce.string().uuid()
+})
+
+export const GetMonetixCashbackDetailResponse = zod.object({
+  "transaction": zod.object({
+  "orderId": zod.string(),
+  "utility": zod.string(),
+  "serviceName": zod.string(),
+  "paymentStatus": zod.string(),
+  "deliveryStatus": zod.string(),
+  "disbursementStatus": zod.string(),
+  "amount": zod.number().int(),
+  "cashbackAmount": zod.number().int(),
+  "collectionAmount": zod.number().int(),
+  "rateBps": zod.number().int(),
+  "policyVersion": zod.number().int(),
+  "payerPhone": zod.string(),
+  "recipientPhone": zod.string(),
+  "collectionPhone": zod.string(),
+  "collectionId": zod.string().nullable(),
+  "collectionReference": zod.string().nullable(),
+  "providerStatus": zod.string().nullable(),
+  "networkReference": zod.string().nullable(),
+  "providerReference": zod.string().nullable(),
+  "providerDisbursementConfirmed": zod.boolean(),
+  "destination": zod.string(),
+  "fundingMode": zod.string(),
+  "createdAt": zod.string(),
+  "paymentConfirmedAt": zod.string().nullable(),
+  "confirmedAt": zod.string().nullable(),
+  "lastCheckedAt": zod.string().nullable(),
+  "nextCheckAt": zod.string().nullable(),
+  "checkAttempts": zod.number().int(),
+  "alert": zod.string().nullable(),
+  "transfers": zod.array(zod.object({
+  "beneficiary": zod.string(),
+  "recipient": zod.string(),
+  "amount": zod.number().int(),
+  "state": zod.string(),
+  "transferId": zod.string().nullable(),
+  "reference": zod.string().nullable(),
+  "networkReference": zod.string().nullable(),
+  "providerReference": zod.string().nullable(),
+  "providerDisbursementConfirmed": zod.boolean()
+}))
+}),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "paymentStatus": zod.string(),
+  "disbursementStatus": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+
+
+export const ReconcileMonetixCashbackOrderParams = zod.object({
+  "orderId": zod.coerce.string().uuid()
+})
+
+export const ReconcileMonetixCashbackOrderResponse = zod.object({
+  "transaction": zod.object({
+  "orderId": zod.string(),
+  "utility": zod.string(),
+  "serviceName": zod.string(),
+  "paymentStatus": zod.string(),
+  "deliveryStatus": zod.string(),
+  "disbursementStatus": zod.string(),
+  "amount": zod.number().int(),
+  "cashbackAmount": zod.number().int(),
+  "collectionAmount": zod.number().int(),
+  "rateBps": zod.number().int(),
+  "policyVersion": zod.number().int(),
+  "payerPhone": zod.string(),
+  "recipientPhone": zod.string(),
+  "collectionPhone": zod.string(),
+  "collectionId": zod.string().nullable(),
+  "collectionReference": zod.string().nullable(),
+  "providerStatus": zod.string().nullable(),
+  "networkReference": zod.string().nullable(),
+  "providerReference": zod.string().nullable(),
+  "providerDisbursementConfirmed": zod.boolean(),
+  "destination": zod.string(),
+  "fundingMode": zod.string(),
+  "createdAt": zod.string(),
+  "paymentConfirmedAt": zod.string().nullable(),
+  "confirmedAt": zod.string().nullable(),
+  "lastCheckedAt": zod.string().nullable(),
+  "nextCheckAt": zod.string().nullable(),
+  "checkAttempts": zod.number().int(),
+  "alert": zod.string().nullable(),
+  "transfers": zod.array(zod.object({
+  "beneficiary": zod.string(),
+  "recipient": zod.string(),
+  "amount": zod.number().int(),
+  "state": zod.string(),
+  "transferId": zod.string().nullable(),
+  "reference": zod.string().nullable(),
+  "networkReference": zod.string().nullable(),
+  "providerReference": zod.string().nullable(),
+  "providerDisbursementConfirmed": zod.boolean()
+}))
+}),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "paymentStatus": zod.string(),
+  "disbursementStatus": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+
+
+export const ExportMonetixCashbackReportQueryParams = zod.object({
+  "utility": zod.coerce.string().optional(),
+  "status": zod.coerce.string().optional(),
+  "from": zod.coerce.string().optional(),
+  "to": zod.coerce.string().optional(),
+  "payerPhone": zod.coerce.string().optional()
+})
+
+export const ExportMonetixCashbackReportResponse = zod.unknown()
+
+
+export const getQtoneAyrshareQueryPageDefault = 1;
+
+
+
+export const GetQtoneAyrshareQueryParams = zod.object({
+  "page": zod.coerce.number().int().min(1).default(getQtoneAyrshareQueryPageDefault)
+})
+
+export const GetQtoneAyrshareResponse = zod.object({
+  "configured": zod.boolean(),
+  "profileState": zod.enum(['not_created', 'provisioning', 'ready', 'reconciliation_required']),
+  "accounts": zod.array(zod.object({
+  "platform": zod.string(),
+  "displayName": zod.string()
+})),
+  "publications": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "contentId": zod.string().uuid(),
+  "title": zod.string(),
+  "platform": zod.string(),
+  "state": zod.string(),
+  "message": zod.string(),
+  "scheduledAt": zod.coerce.date().nullish(),
+  "viewCount": zod.number().int().nullish(),
+  "impressionCount": zod.number().int().nullish(),
+  "reachCount": zod.number().int().nullish(),
+  "likeCount": zod.number().int().nullish(),
+  "commentCount": zod.number().int().nullish(),
+  "shareCount": zod.number().int().nullish(),
+  "metricsState": zod.enum(['available', 'unavailable', 'error']).nullish(),
+  "metricsUpdatedAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date()
+})).optional(),
+  "publicationTotal": zod.number().int(),
+  "publicationPage": zod.number().int(),
+  "publicationTotalPages": zod.number().int(),
+  "totalViewCount": zod.number().int(),
+  "totalImpressionCount": zod.number().int()
+})
+
+
+export const ConnectQtoneAyrshareResponse = zod.object({
+  "url": zod.string().url()
+})
+
+
+export const publishQtoneAyrshareBodyPlatformsMax = 6;
+
+
+
+export const PublishQtoneAyrshareBody = zod.object({
+  "contentId": zod.string().uuid(),
+  "platforms": zod.array(zod.enum(['instagram', 'facebook', 'tiktok', 'youtube', 'snapchat', 'twitter'])).min(1).max(publishQtoneAyrshareBodyPlatformsMax),
+  "rightsConfirmed": zod.boolean(),
+  "publicPostingConfirmed": zod.boolean().optional(),
+  "scheduledAt": zod.coerce.date().optional()
+})
+
+export const PublishQtoneAyrshareResponse = zod.object({
+  "state": zod.enum(['scheduled', 'submitted', 'failed', 'unknown', 'cancelled']),
+  "message": zod.string()
+})
+
+
+export const RefreshQtoneAyrshareMetricsResponse = zod.object({
+  "refreshed": zod.number().int(),
+  "unavailable": zod.number().int()
+})
+
+
+export const CancelQtoneAyrsharePublicationParams = zod.object({
+  "publicationId": zod.coerce.string().uuid()
+})
+
+export const CancelQtoneAyrsharePublicationResponse = zod.unknown()
+
+
+export const getQtoneAdminAyrshareReportQuerySearchMax = 120;
+
+export const getQtoneAdminAyrshareReportQueryPageDefault = 1;
+
+
+
+export const GetQtoneAdminAyrshareReportQueryParams = zod.object({
+  "from": zod.date().optional(),
+  "to": zod.date().optional(),
+  "search": zod.coerce.string().max(getQtoneAdminAyrshareReportQuerySearchMax).optional(),
+  "page": zod.coerce.number().int().min(1).default(getQtoneAdminAyrshareReportQueryPageDefault)
+})
+
+export const GetQtoneAdminAyrshareReportResponse = zod.object({
+  "generatedAt": zod.coerce.date(),
+  "totalPosts": zod.number().int(),
+  "scheduledPosts": zod.number().int(),
+  "publishedPosts": zod.number().int(),
+  "failedPosts": zod.number().int(),
+  "viewCount": zod.number().int(),
+  "impressionCount": zod.number().int(),
+  "page": zod.number().int(),
+  "totalPages": zod.number().int(),
+  "rows": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "contentId": zod.string().uuid(),
+  "title": zod.string(),
+  "platform": zod.string(),
+  "state": zod.string(),
+  "message": zod.string(),
+  "scheduledAt": zod.coerce.date().nullish(),
+  "viewCount": zod.number().int().nullish(),
+  "impressionCount": zod.number().int().nullish(),
+  "reachCount": zod.number().int().nullish(),
+  "likeCount": zod.number().int().nullish(),
+  "commentCount": zod.number().int().nullish(),
+  "shareCount": zod.number().int().nullish(),
+  "metricsState": zod.enum(['available', 'unavailable', 'error']).nullish(),
+  "metricsUpdatedAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "creatorId": zod.string().uuid(),
+  "creatorName": zod.string(),
+  "creatorHandle": zod.string()
+})))
+})
+
+
+export const RefreshQtoneAdminAyrshareMetricsBody = zod.object({
+  "creatorId": zod.string().uuid()
+})
+
+export const RefreshQtoneAdminAyrshareMetricsResponse = zod.object({
+  "refreshed": zod.number().int(),
+  "unavailable": zod.number().int()
+})
+
+
+export const CancelQtoneAdminAyrsharePublicationParams = zod.object({
+  "publicationId": zod.coerce.string().uuid()
+})
+
+export const CancelQtoneAdminAyrsharePublicationResponse = zod.unknown()
+
+
+export const GetQtoneCreatorActivityParams = zod.object({
+  "handle": zod.coerce.string()
+})
+
+export const GetQtoneCreatorActivityResponse = zod.object({
+  "windowDays": zod.number().int(),
+  "rawReferrals": zod.number().int(),
+  "verifiedQtoneLinkVisits": zod.number().int(),
+  "qualifiedActivities": zod.number().int(),
+  "totalRecordedViews": zod.number().int(),
+  "postViews": zod.number().int(),
+  "postUniqueVisitors": zod.number().int(),
+  "uniqueVisitors": zod.number().int(),
+  "eligibleRewardViews": zod.number().int(),
+  "eligibleUniqueMembers": zod.number().int(),
+  "activePageViewers": zod.number().int(),
+  "nativeSessions": zod.number().int(),
+  "observedSeconds": zod.number().int(),
+  "completions": zod.number().int(),
+  "externalVerifiedPlays": zod.number().int().nullable(),
+  "platforms": zod.array(zod.object({
+  "platform": zod.string(),
+  "referrals": zod.number().int(),
+  "verifiedQtoneLinkVisits": zod.number().int()
+})),
+  "posts": zod.array(zod.object({
+  "contentId": zod.string().uuid(),
+  "title": zod.string(),
+  "contentType": zod.string(),
+  "views": zod.number().int(),
+  "uniqueVisitors": zod.number().int(),
+  "eligibleViews": zod.number().int()
+})),
+  "recent": zod.array(zod.object({
+  "id": zod.string(),
+  "platform": zod.string(),
+  "destination": zod.string(),
+  "reference": zod.string(),
+  "source": zod.string(),
+  "occurredAt": zod.coerce.date(),
+  "memberReference": zod.string(),
+  "eligibilityReason": zod.string(),
+  "verifiedQtoneLinkVisit": zod.boolean(),
+  "verificationReason": zod.string()
+}))
+})
+
+
+export const RecordQtoneCreatorPresenceParams = zod.object({
+  "handle": zod.coerce.string()
+})
+
+export const RecordQtoneCreatorPresenceResponse = zod.object({
+  "activePageViewers": zod.number().int(),
+  "asOf": zod.coerce.date()
+})
+
+
+export const GetQtoneDirectoryParams = zod.object({
+  "handle": zod.coerce.string()
+})
+
+export const GetQtoneDirectoryResponse = zod.object({
+  "canManage": zod.boolean(),
+  "canReview": zod.boolean(),
+  "referralCount": zod.number().int(),
+  "links": zod.array(zod.object({
+  "platform": zod.string(),
+  "url": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'revoked']),
+  "evidence": zod.string().optional(),
+  "note": zod.string().optional(),
+  "approvedUrl": zod.string().optional()
+}))
+})
+
+
+export const ReviewQtoneDirectoryParams = zod.object({
+  "handle": zod.coerce.string()
+})
+
+export const reviewQtoneDirectoryBodyPlatformMax = 30;
+
+export const reviewQtoneDirectoryBodyUrlMax = 500;
+
+export const reviewQtoneDirectoryBodyNoteMin = 3;
+export const reviewQtoneDirectoryBodyNoteMax = 1000;
+
+
+
+export const ReviewQtoneDirectoryBody = zod.object({
+  "platform": zod.string().max(reviewQtoneDirectoryBodyPlatformMax),
+  "url": zod.string().url().max(reviewQtoneDirectoryBodyUrlMax),
+  "action": zod.enum(['submit', 'approve', 'reject', 'revoke']),
+  "note": zod.string().min(reviewQtoneDirectoryBodyNoteMin).max(reviewQtoneDirectoryBodyNoteMax)
+})
+
+export const ReviewQtoneDirectoryResponse = zod.object({
+  "canManage": zod.boolean(),
+  "canReview": zod.boolean(),
+  "referralCount": zod.number().int(),
+  "links": zod.array(zod.object({
+  "platform": zod.string(),
+  "url": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'revoked']),
+  "evidence": zod.string().optional(),
+  "note": zod.string().optional(),
+  "approvedUrl": zod.string().optional()
+}))
+})
+
+
+export const VisitQtoneDirectoryParams = zod.object({
+  "handle": zod.coerce.string()
+})
+
+export const visitQtoneDirectoryBodyPlatformMax = 30;
+
+export const visitQtoneDirectoryBodyUrlMax = 500;
+
+
+
+export const VisitQtoneDirectoryBody = zod.object({
+  "platform": zod.string().max(visitQtoneDirectoryBodyPlatformMax),
+  "url": zod.string().url().max(visitQtoneDirectoryBodyUrlMax),
+  "eventId": zod.string().uuid()
+})
+
+export const VisitQtoneDirectoryResponse = zod.object({
+  "url": zod.string().url()
+})
+
+
+export const GetCentralSocialBrowserResponse = zod.object({
+  "revision": zod.string().uuid(),
+  "profileState": zod.enum(['empty', 'saved_unverified']),
+  "savedAt": zod.coerce.date().nullable(),
+  "operatorSessionActive": zod.boolean(),
+  "privateAdminSignInRequired": zod.boolean(),
+  "cleanupPending": zod.boolean(),
+  "memberAccess": zod.enum(['disabled']),
+  "providers": zod.array(zod.object({
+  "platform": zod.enum(['instagram', 'facebook', 'tiktok', 'x']),
+  "name": zod.string(),
+  "memberAccess": zod.enum(['disabled']),
+  "reason": zod.string()
+}))
+})
+
+
+export const ResetCentralSocialBrowserResponse = zod.object({
+  "revision": zod.string().uuid(),
+  "profileState": zod.enum(['empty', 'saved_unverified']),
+  "savedAt": zod.coerce.date().nullable(),
+  "operatorSessionActive": zod.boolean(),
+  "privateAdminSignInRequired": zod.boolean(),
+  "cleanupPending": zod.boolean(),
+  "memberAccess": zod.enum(['disabled']),
+  "providers": zod.array(zod.object({
+  "platform": zod.enum(['instagram', 'facebook', 'tiktok', 'x']),
+  "name": zod.string(),
+  "memberAccess": zod.enum(['disabled']),
+  "reason": zod.string()
+}))
+})
+
+
+export const startCentralSocialBrowserBodyViewportWidthMin = 320;
+export const startCentralSocialBrowserBodyViewportWidthMax = 3840;
+
+export const startCentralSocialBrowserBodyViewportHeightMin = 64;
+export const startCentralSocialBrowserBodyViewportHeightMax = 2160;
+
+
+
+export const StartCentralSocialBrowserBody = zod.object({
+  "platform": zod.enum(['instagram', 'facebook', 'tiktok', 'x']),
+  "viewport": zod.object({
+  "width": zod.number().int().min(startCentralSocialBrowserBodyViewportWidthMin).max(startCentralSocialBrowserBodyViewportWidthMax),
+  "height": zod.number().int().min(startCentralSocialBrowserBodyViewportHeightMin).max(startCentralSocialBrowserBodyViewportHeightMax)
+})
+})
+
+export const StartCentralSocialBrowserResponse = zod.object({
+  "sessionId": zod.string().uuid(),
+  "liveUrl": zod.string().url(),
+  "currentUrl": zod.string().url(),
+  "expiresAt": zod.coerce.date()
+})
+
+
 export const startQtoneRemoteBrowserSessionBodyUrlMax = 2048;
 
 export const startQtoneRemoteBrowserSessionBodyViewportWidthMin = 320;
@@ -382,20 +1054,37 @@ export const GetMonetixCreatorMonthlyRevenueResponse = zod.object({
 })
 
 
+export const getQtoneUtilityPurchasesResponseItemsItemCashbackAmountMin = 0;
+
+export const getQtoneUtilityPurchasesResponseItemsItemCashbackCollectionAmountMin = 0;
+
 
 export const getQtoneUtilityPurchasesResponseItemsItemServiceChargeMin = 0;
 
+
+export const getQtoneUtilityPurchasesResponseItemsItemDurationSecondsMin = 0;
 
 
 
 export const GetQtoneUtilityPurchasesResponse = zod.object({
   "items": zod.array(zod.object({
+  "market": zod.enum(['qtone', 'monetix']).optional(),
+  "cashback": zod.object({
+  "amount": zod.number().int().min(getQtoneUtilityPurchasesResponseItemsItemCashbackAmountMin),
+  "collectionAmount": zod.number().int().min(getQtoneUtilityPurchasesResponseItemsItemCashbackCollectionAmountMin),
+  "state": zod.enum(['pending', 'paid', 'review']),
+  "reference": zod.string().nullable(),
+  "rewardDestination": zod.enum(['cashback', 'ejoheza']).optional(),
+  "providerDisbursementConfirmed": zod.boolean().optional(),
+  "providerReference": zod.string().nullish(),
+  "recipientWalletConfirmed": zod.boolean().optional()
+}).nullish(),
   "verticalId": zod.string().optional(),
   "checkoutUrl": zod.string().nullish(),
   "paypalPaymentId": zod.string().nullish(),
   "paypalAmountMinor": zod.number().int().nullish(),
-  "collectionProvider": zod.enum(['mobile_money', 'paypal']).optional(),
-  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal']),
+  "collectionProvider": zod.enum(['mobile_money', 'paypal', 'stripe']).optional(),
+  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal', 'card']),
   "totalAmount": zod.number().int().min(1).optional(),
   "serviceCharge": zod.number().int().min(getQtoneUtilityPurchasesResponseItemsItemServiceChargeMin).optional(),
   "id": zod.string().uuid(),
@@ -408,8 +1097,13 @@ export const GetQtoneUtilityPurchasesResponse = zod.object({
   "deliveryStatus": zod.enum(['pending', 'succeeded', 'failed']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
+  "paymentStartedAt": zod.coerce.date().nullish(),
+  "paymentConfirmedAt": zod.coerce.date().nullish(),
+  "deliveryCompletedAt": zod.coerce.date().nullish(),
+  "durationSeconds": zod.number().int().min(getQtoneUtilityPurchasesResponseItemsItemDurationSecondsMin).nullish(),
   "accessExpiresAt": zod.coerce.date().nullable(),
   "message": zod.string(),
+  "receiptWhatsappStatus": zod.union([zod.literal('sending'),zod.literal('accepted'),zod.literal('failed'),zod.literal('failed_pdf'),zod.literal('unknown'),zod.literal('not_sent'),zod.literal(null)]).nullish(),
   "receipt": zod.union([zod.object({
   "ebmCheckedAt": zod.string().optional(),
   "ebmInvoice": zod.object({
@@ -441,19 +1135,36 @@ export const RefreshQtoneElectricityInvoiceParams = zod.object({
   "orderId": zod.coerce.string().uuid()
 })
 
+export const refreshQtoneElectricityInvoiceResponseCashbackAmountMin = 0;
+
+export const refreshQtoneElectricityInvoiceResponseCashbackCollectionAmountMin = 0;
+
 
 export const refreshQtoneElectricityInvoiceResponseServiceChargeMin = 0;
 
 
+export const refreshQtoneElectricityInvoiceResponseDurationSecondsMin = 0;
+
 
 
 export const RefreshQtoneElectricityInvoiceResponse = zod.object({
+  "market": zod.enum(['qtone', 'monetix']).optional(),
+  "cashback": zod.object({
+  "amount": zod.number().int().min(refreshQtoneElectricityInvoiceResponseCashbackAmountMin),
+  "collectionAmount": zod.number().int().min(refreshQtoneElectricityInvoiceResponseCashbackCollectionAmountMin),
+  "state": zod.enum(['pending', 'paid', 'review']),
+  "reference": zod.string().nullable(),
+  "rewardDestination": zod.enum(['cashback', 'ejoheza']).optional(),
+  "providerDisbursementConfirmed": zod.boolean().optional(),
+  "providerReference": zod.string().nullish(),
+  "recipientWalletConfirmed": zod.boolean().optional()
+}).nullish(),
   "verticalId": zod.string().optional(),
   "checkoutUrl": zod.string().nullish(),
   "paypalPaymentId": zod.string().nullish(),
   "paypalAmountMinor": zod.number().int().nullish(),
-  "collectionProvider": zod.enum(['mobile_money', 'paypal']).optional(),
-  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal']),
+  "collectionProvider": zod.enum(['mobile_money', 'paypal', 'stripe']).optional(),
+  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal', 'card']),
   "totalAmount": zod.number().int().min(1).optional(),
   "serviceCharge": zod.number().int().min(refreshQtoneElectricityInvoiceResponseServiceChargeMin).optional(),
   "id": zod.string().uuid(),
@@ -466,8 +1177,13 @@ export const RefreshQtoneElectricityInvoiceResponse = zod.object({
   "deliveryStatus": zod.enum(['pending', 'succeeded', 'failed']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
+  "paymentStartedAt": zod.coerce.date().nullish(),
+  "paymentConfirmedAt": zod.coerce.date().nullish(),
+  "deliveryCompletedAt": zod.coerce.date().nullish(),
+  "durationSeconds": zod.number().int().min(refreshQtoneElectricityInvoiceResponseDurationSecondsMin).nullish(),
   "accessExpiresAt": zod.coerce.date().nullable(),
   "message": zod.string(),
+  "receiptWhatsappStatus": zod.union([zod.literal('sending'),zod.literal('accepted'),zod.literal('failed'),zod.literal('failed_pdf'),zod.literal('unknown'),zod.literal('not_sent'),zod.literal(null)]).nullish(),
   "receipt": zod.union([zod.object({
   "ebmCheckedAt": zod.string().optional(),
   "ebmInvoice": zod.object({
@@ -707,7 +1423,7 @@ export const GetQtoneMembershipConfigResponse = zod.object({
   "amountRwf": zod.literal(1500),
   "accessDays": zod.literal(30),
   "methods": zod.array(zod.object({
-  "id": zod.enum(['besoft', 'stripe', 'paypal']),
+  "id": zod.enum(['besoft', 'playpawa', 'stripe', 'paypal']),
   "label": zod.string(),
   "enabled": zod.boolean(),
   "available": zod.boolean()
@@ -721,14 +1437,14 @@ export const createQtoneMembershipOrderBodyPhoneMax = 20;
 
 
 export const CreateQtoneMembershipOrderBody = zod.object({
-  "method": zod.enum(['besoft', 'stripe', 'paypal']),
+  "method": zod.enum(['besoft', 'playpawa', 'stripe', 'paypal']),
   "phone": zod.string().min(createQtoneMembershipOrderBodyPhoneMin).max(createQtoneMembershipOrderBodyPhoneMax).optional(),
   "idempotencyKey": zod.string().uuid()
 })
 
 export const CreateQtoneMembershipOrderResponse = zod.object({
   "id": zod.string().uuid(),
-  "method": zod.enum(['besoft', 'stripe', 'paypal']),
+  "method": zod.enum(['besoft', 'playpawa', 'stripe', 'paypal']),
   "status": zod.enum(['pending', 'paid', 'failed', 'refunded', 'review']),
   "localAmountRwf": zod.number().int(),
   "amountMinor": zod.number().int(),
@@ -744,7 +1460,7 @@ export const GetQtoneMembershipOrderParams = zod.object({
 
 export const GetQtoneMembershipOrderResponse = zod.object({
   "id": zod.string().uuid(),
-  "method": zod.enum(['besoft', 'stripe', 'paypal']),
+  "method": zod.enum(['besoft', 'playpawa', 'stripe', 'paypal']),
   "status": zod.enum(['pending', 'paid', 'failed', 'refunded', 'review']),
   "localAmountRwf": zod.number().int(),
   "amountMinor": zod.number().int(),
@@ -760,7 +1476,7 @@ export const ConfirmQtoneMembershipOrderParams = zod.object({
 
 export const ConfirmQtoneMembershipOrderResponse = zod.object({
   "id": zod.string().uuid(),
-  "method": zod.enum(['besoft', 'stripe', 'paypal']),
+  "method": zod.enum(['besoft', 'playpawa', 'stripe', 'paypal']),
   "status": zod.enum(['pending', 'paid', 'failed', 'refunded', 'review']),
   "localAmountRwf": zod.number().int(),
   "amountMinor": zod.number().int(),
@@ -1168,7 +1884,46 @@ export const ShareQtoneAdminExternalPostBody = zod.object({
   "contentType": zod.enum(['video', 'image'])
 })
 
+export const shareQtoneAdminExternalPostResponseReleaseOneArtistMin = 2;
+export const shareQtoneAdminExternalPostResponseReleaseOneArtistMax = 180;
+
+export const shareQtoneAdminExternalPostResponseReleaseOneReleaseTitleMin = 2;
+export const shareQtoneAdminExternalPostResponseReleaseOneReleaseTitleMax = 180;
+
+export const shareQtoneAdminExternalPostResponseReleaseOneAlbumTitleMax = 180;
+
+export const shareQtoneAdminExternalPostResponseReleaseOneTrackNumberMax = 999;
+
+export const shareQtoneAdminExternalPostResponseReleaseOneReleaseDateRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+export const shareQtoneAdminExternalPostResponseReleaseOneGenreMax = 80;
+
+export const shareQtoneAdminExternalPostResponseReleaseOneLanguageMax = 80;
+
+export const shareQtoneAdminExternalPostResponseReleaseOneIsrcRegExp = new RegExp('^$|^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$');
+export const shareQtoneAdminExternalPostResponseReleaseOneCreditsMax = 2000;
+
+export const shareQtoneAdminExternalPostResponseReleaseOneRightsDeclarationMin = 5;
+export const shareQtoneAdminExternalPostResponseReleaseOneRightsDeclarationMax = 2000;
+
+
+
 export const ShareQtoneAdminExternalPostResponse = zod.object({
+  "release": zod.union([zod.object({
+  "kind": zod.enum(['music', 'podcast']),
+  "artist": zod.string().min(shareQtoneAdminExternalPostResponseReleaseOneArtistMin).max(shareQtoneAdminExternalPostResponseReleaseOneArtistMax),
+  "releaseTitle": zod.string().min(shareQtoneAdminExternalPostResponseReleaseOneReleaseTitleMin).max(shareQtoneAdminExternalPostResponseReleaseOneReleaseTitleMax),
+  "albumTitle": zod.string().max(shareQtoneAdminExternalPostResponseReleaseOneAlbumTitleMax).optional(),
+  "trackNumber": zod.number().int().min(1).max(shareQtoneAdminExternalPostResponseReleaseOneTrackNumberMax).optional(),
+  "releaseDate": zod.string().regex(shareQtoneAdminExternalPostResponseReleaseOneReleaseDateRegExp).optional(),
+  "genre": zod.string().max(shareQtoneAdminExternalPostResponseReleaseOneGenreMax).optional(),
+  "language": zod.string().max(shareQtoneAdminExternalPostResponseReleaseOneLanguageMax).optional(),
+  "isrc": zod.string().regex(shareQtoneAdminExternalPostResponseReleaseOneIsrcRegExp).optional(),
+  "credits": zod.string().max(shareQtoneAdminExternalPostResponseReleaseOneCreditsMax).optional(),
+  "explicit": zod.boolean(),
+  "rightsBasis": zod.enum(['owner', 'licensed']),
+  "rightsDeclaration": zod.string().min(shareQtoneAdminExternalPostResponseReleaseOneRightsDeclarationMin).max(shareQtoneAdminExternalPostResponseReleaseOneRightsDeclarationMax),
+  "ownershipConfirmed": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.string().uuid(),
   "title": zod.string(),
   "description": zod.string(),
@@ -1385,7 +2140,46 @@ export const ShareQtoneExternalPostBody = zod.object({
   "contentType": zod.enum(['video', 'image'])
 })
 
+export const shareQtoneExternalPostResponseReleaseOneArtistMin = 2;
+export const shareQtoneExternalPostResponseReleaseOneArtistMax = 180;
+
+export const shareQtoneExternalPostResponseReleaseOneReleaseTitleMin = 2;
+export const shareQtoneExternalPostResponseReleaseOneReleaseTitleMax = 180;
+
+export const shareQtoneExternalPostResponseReleaseOneAlbumTitleMax = 180;
+
+export const shareQtoneExternalPostResponseReleaseOneTrackNumberMax = 999;
+
+export const shareQtoneExternalPostResponseReleaseOneReleaseDateRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+export const shareQtoneExternalPostResponseReleaseOneGenreMax = 80;
+
+export const shareQtoneExternalPostResponseReleaseOneLanguageMax = 80;
+
+export const shareQtoneExternalPostResponseReleaseOneIsrcRegExp = new RegExp('^$|^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$');
+export const shareQtoneExternalPostResponseReleaseOneCreditsMax = 2000;
+
+export const shareQtoneExternalPostResponseReleaseOneRightsDeclarationMin = 5;
+export const shareQtoneExternalPostResponseReleaseOneRightsDeclarationMax = 2000;
+
+
+
 export const ShareQtoneExternalPostResponse = zod.object({
+  "release": zod.union([zod.object({
+  "kind": zod.enum(['music', 'podcast']),
+  "artist": zod.string().min(shareQtoneExternalPostResponseReleaseOneArtistMin).max(shareQtoneExternalPostResponseReleaseOneArtistMax),
+  "releaseTitle": zod.string().min(shareQtoneExternalPostResponseReleaseOneReleaseTitleMin).max(shareQtoneExternalPostResponseReleaseOneReleaseTitleMax),
+  "albumTitle": zod.string().max(shareQtoneExternalPostResponseReleaseOneAlbumTitleMax).optional(),
+  "trackNumber": zod.number().int().min(1).max(shareQtoneExternalPostResponseReleaseOneTrackNumberMax).optional(),
+  "releaseDate": zod.string().regex(shareQtoneExternalPostResponseReleaseOneReleaseDateRegExp).optional(),
+  "genre": zod.string().max(shareQtoneExternalPostResponseReleaseOneGenreMax).optional(),
+  "language": zod.string().max(shareQtoneExternalPostResponseReleaseOneLanguageMax).optional(),
+  "isrc": zod.string().regex(shareQtoneExternalPostResponseReleaseOneIsrcRegExp).optional(),
+  "credits": zod.string().max(shareQtoneExternalPostResponseReleaseOneCreditsMax).optional(),
+  "explicit": zod.boolean(),
+  "rightsBasis": zod.enum(['owner', 'licensed']),
+  "rightsDeclaration": zod.string().min(shareQtoneExternalPostResponseReleaseOneRightsDeclarationMin).max(shareQtoneExternalPostResponseReleaseOneRightsDeclarationMax),
+  "ownershipConfirmed": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.string().uuid(),
   "title": zod.string(),
   "description": zod.string(),
@@ -1662,7 +2456,9 @@ export const ListPublicRadioStationsResponseItem = zod.object({
   "currency": zod.enum(['RWF', 'TZS']),
   "accessDays": zod.literal(30),
   "paymentMethod": zod.enum(['mtn_momo_collection', 'azam_pay_collection']),
-  "checkoutEnabled": zod.boolean()
+  "checkoutEnabled": zod.boolean(),
+  "mopayAvailable": zod.boolean(),
+  "besoftAvailable": zod.boolean()
 })
 export const ListPublicRadioStationsResponse = zod.array(ListPublicRadioStationsResponseItem)
 
@@ -1705,12 +2501,14 @@ export const createListenerCheckoutBodyPayerEmailMax = 320;
 export const CreateListenerCheckoutBody = zod.object({
   "payerMsisdn": zod.string().min(createListenerCheckoutBodyPayerMsisdnMin).max(createListenerCheckoutBodyPayerMsisdnMax).describe('International digits, without a leading plus'),
   "payerEmail": zod.string().email().max(createListenerCheckoutBodyPayerEmailMax),
-  "idempotencyKey": zod.string().uuid()
+  "idempotencyKey": zod.string().uuid(),
+  "provider": zod.enum(['besoft', 'playpawa']).optional()
 })
 
 export const CreateListenerCheckoutResponse = zod.object({
   "id": zod.string().uuid(),
   "stationSlug": zod.string(),
+  "provider": zod.enum(['besoft', 'playpawa']),
   "status": zod.enum(['pending', 'succeeded', 'failed']),
   "amount": zod.number().int(),
   "currency": zod.enum(['RWF', 'TZS']),
@@ -1773,6 +2571,7 @@ export const GetListenerCheckoutParams = zod.object({
 export const GetListenerCheckoutResponse = zod.object({
   "id": zod.string().uuid(),
   "stationSlug": zod.string(),
+  "provider": zod.enum(['besoft', 'playpawa']),
   "status": zod.enum(['pending', 'succeeded', 'failed']),
   "amount": zod.number().int(),
   "currency": zod.enum(['RWF', 'TZS']),
@@ -1873,6 +2672,212 @@ export const SavePublishedRadioStationResponse = zod.object({
 })
 
 
+export const RecordQtoneMediaObservationParams = zod.object({
+  "contentId": zod.coerce.string().uuid()
+})
+
+export const recordQtoneMediaObservationBodyPlayedSecondsMin = 0;
+export const recordQtoneMediaObservationBodyPlayedSecondsMax = 86400;
+
+
+
+export const RecordQtoneMediaObservationBody = zod.object({
+  "sessionId": zod.string().uuid(),
+  "event": zod.enum(['start', 'progress', 'pause', 'complete']),
+  "playedSeconds": zod.number().int().min(recordQtoneMediaObservationBodyPlayedSecondsMin).max(recordQtoneMediaObservationBodyPlayedSecondsMax)
+})
+
+export const RecordQtoneMediaObservationResponse = zod.object({
+  "recorded": zod.boolean()
+})
+
+
+export const GetQtoneDiscoveryCreatorsResponse = zod.object({
+  "top": zod.array(zod.object({
+  "id": zod.string(),
+  "handle": zod.string(),
+  "displayName": zod.string(),
+  "avatarUrl": zod.string().nullable(),
+  "primaryCategory": zod.string(),
+  "followers": zod.number().int(),
+  "qualifiedVisits": zod.number().int(),
+  "likes": zod.number().int(),
+  "comments": zod.number().int(),
+  "score": zod.number(),
+  "latestContentId": zod.string().nullable(),
+  "latestContentTitle": zod.string().nullable()
+})),
+  "latest": zod.array(zod.object({
+  "id": zod.string(),
+  "handle": zod.string(),
+  "displayName": zod.string(),
+  "avatarUrl": zod.string().nullable(),
+  "primaryCategory": zod.string(),
+  "followers": zod.number().int(),
+  "qualifiedVisits": zod.number().int(),
+  "likes": zod.number().int(),
+  "comments": zod.number().int(),
+  "score": zod.number(),
+  "latestContentId": zod.string().nullable(),
+  "latestContentTitle": zod.string().nullable()
+})),
+  "featured": zod.array(zod.object({
+  "id": zod.string(),
+  "handle": zod.string(),
+  "displayName": zod.string(),
+  "avatarUrl": zod.string().nullable(),
+  "primaryCategory": zod.string(),
+  "followers": zod.number().int(),
+  "qualifiedVisits": zod.number().int(),
+  "likes": zod.number().int(),
+  "comments": zod.number().int(),
+  "score": zod.number(),
+  "latestContentId": zod.string().nullable(),
+  "latestContentTitle": zod.string().nullable()
+})),
+  "windowDays": zod.number().int(),
+  "statisticsSource": zod.string()
+})
+
+
+export const listQtoneDiscoveryCreatorDirectoryQueryOffsetDefault = 0;
+export const listQtoneDiscoveryCreatorDirectoryQueryOffsetMin = 0;
+export const listQtoneDiscoveryCreatorDirectoryQueryOffsetMax = 1000000;
+
+export const listQtoneDiscoveryCreatorDirectoryQueryLimitDefault = 30;
+export const listQtoneDiscoveryCreatorDirectoryQueryLimitMax = 50;
+
+export const listQtoneDiscoveryCreatorDirectoryQuerySearchMax = 80;
+
+
+
+export const ListQtoneDiscoveryCreatorDirectoryQueryParams = zod.object({
+  "offset": zod.coerce.number().int().min(listQtoneDiscoveryCreatorDirectoryQueryOffsetMin).max(listQtoneDiscoveryCreatorDirectoryQueryOffsetMax).default(listQtoneDiscoveryCreatorDirectoryQueryOffsetDefault),
+  "limit": zod.coerce.number().int().min(1).max(listQtoneDiscoveryCreatorDirectoryQueryLimitMax).default(listQtoneDiscoveryCreatorDirectoryQueryLimitDefault),
+  "search": zod.coerce.string().max(listQtoneDiscoveryCreatorDirectoryQuerySearchMax).optional()
+})
+
+export const ListQtoneDiscoveryCreatorDirectoryResponse = zod.object({
+  "creators": zod.array(zod.object({
+  "id": zod.string(),
+  "handle": zod.string(),
+  "displayName": zod.string(),
+  "avatarUrl": zod.string().nullable(),
+  "primaryCategory": zod.string(),
+  "followers": zod.number().int(),
+  "qualifiedVisits": zod.number().int(),
+  "likes": zod.number().int(),
+  "comments": zod.number().int(),
+  "score": zod.number(),
+  "latestContentId": zod.string().nullable(),
+  "latestContentTitle": zod.string().nullable()
+})),
+  "total": zod.number().int(),
+  "nextOffset": zod.number().int().nullable()
+})
+
+
+export const getQtoneAdminDiscoveryResponseRulesWindowDaysMax = 90;
+
+export const getQtoneAdminDiscoveryResponseRulesViewWeightMin = 0;
+export const getQtoneAdminDiscoveryResponseRulesViewWeightMax = 100;
+
+export const getQtoneAdminDiscoveryResponseRulesLikeWeightMin = 0;
+export const getQtoneAdminDiscoveryResponseRulesLikeWeightMax = 100;
+
+export const getQtoneAdminDiscoveryResponseRulesCommentWeightMin = 0;
+export const getQtoneAdminDiscoveryResponseRulesCommentWeightMax = 100;
+
+export const getQtoneAdminDiscoveryResponseRulesFollowerWeightMin = 0;
+export const getQtoneAdminDiscoveryResponseRulesFollowerWeightMax = 100;
+
+export const getQtoneAdminDiscoveryResponseRulesFeaturedHandlesItemRegExp = new RegExp('^[a-z0-9_-]{2,50}$');
+export const getQtoneAdminDiscoveryResponseRulesFeaturedHandlesMax = 10;
+
+
+
+export const GetQtoneAdminDiscoveryResponse = zod.object({
+  "observations": zod.object({
+  "sessions": zod.number().int(),
+  "observedSeconds": zod.number().int(),
+  "completions": zod.number().int(),
+  "unmeasurablePosts": zod.number().int()
+}),
+  "rules": zod.object({
+  "windowDays": zod.number().int().min(1).max(getQtoneAdminDiscoveryResponseRulesWindowDaysMax),
+  "viewWeight": zod.number().int().min(getQtoneAdminDiscoveryResponseRulesViewWeightMin).max(getQtoneAdminDiscoveryResponseRulesViewWeightMax),
+  "likeWeight": zod.number().int().min(getQtoneAdminDiscoveryResponseRulesLikeWeightMin).max(getQtoneAdminDiscoveryResponseRulesLikeWeightMax),
+  "commentWeight": zod.number().int().min(getQtoneAdminDiscoveryResponseRulesCommentWeightMin).max(getQtoneAdminDiscoveryResponseRulesCommentWeightMax),
+  "followerWeight": zod.number().int().min(getQtoneAdminDiscoveryResponseRulesFollowerWeightMin).max(getQtoneAdminDiscoveryResponseRulesFollowerWeightMax),
+  "featuredHandles": zod.array(zod.string().regex(getQtoneAdminDiscoveryResponseRulesFeaturedHandlesItemRegExp)).max(getQtoneAdminDiscoveryResponseRulesFeaturedHandlesMax)
+}),
+  "links": zod.array(zod.object({
+  "handle": zod.string(),
+  "platform": zod.string(),
+  "url": zod.string(),
+  "status": zod.string(),
+  "detail": zod.string()
+}))
+})
+
+
+export const updateQtoneDiscoveryRulesBodyWindowDaysMax = 90;
+
+export const updateQtoneDiscoveryRulesBodyViewWeightMin = 0;
+export const updateQtoneDiscoveryRulesBodyViewWeightMax = 100;
+
+export const updateQtoneDiscoveryRulesBodyLikeWeightMin = 0;
+export const updateQtoneDiscoveryRulesBodyLikeWeightMax = 100;
+
+export const updateQtoneDiscoveryRulesBodyCommentWeightMin = 0;
+export const updateQtoneDiscoveryRulesBodyCommentWeightMax = 100;
+
+export const updateQtoneDiscoveryRulesBodyFollowerWeightMin = 0;
+export const updateQtoneDiscoveryRulesBodyFollowerWeightMax = 100;
+
+export const updateQtoneDiscoveryRulesBodyFeaturedHandlesItemRegExp = new RegExp('^[a-z0-9_-]{2,50}$');
+export const updateQtoneDiscoveryRulesBodyFeaturedHandlesMax = 10;
+
+
+
+export const UpdateQtoneDiscoveryRulesBody = zod.object({
+  "windowDays": zod.number().int().min(1).max(updateQtoneDiscoveryRulesBodyWindowDaysMax),
+  "viewWeight": zod.number().int().min(updateQtoneDiscoveryRulesBodyViewWeightMin).max(updateQtoneDiscoveryRulesBodyViewWeightMax),
+  "likeWeight": zod.number().int().min(updateQtoneDiscoveryRulesBodyLikeWeightMin).max(updateQtoneDiscoveryRulesBodyLikeWeightMax),
+  "commentWeight": zod.number().int().min(updateQtoneDiscoveryRulesBodyCommentWeightMin).max(updateQtoneDiscoveryRulesBodyCommentWeightMax),
+  "followerWeight": zod.number().int().min(updateQtoneDiscoveryRulesBodyFollowerWeightMin).max(updateQtoneDiscoveryRulesBodyFollowerWeightMax),
+  "featuredHandles": zod.array(zod.string().regex(updateQtoneDiscoveryRulesBodyFeaturedHandlesItemRegExp)).max(updateQtoneDiscoveryRulesBodyFeaturedHandlesMax)
+})
+
+export const updateQtoneDiscoveryRulesResponseWindowDaysMax = 90;
+
+export const updateQtoneDiscoveryRulesResponseViewWeightMin = 0;
+export const updateQtoneDiscoveryRulesResponseViewWeightMax = 100;
+
+export const updateQtoneDiscoveryRulesResponseLikeWeightMin = 0;
+export const updateQtoneDiscoveryRulesResponseLikeWeightMax = 100;
+
+export const updateQtoneDiscoveryRulesResponseCommentWeightMin = 0;
+export const updateQtoneDiscoveryRulesResponseCommentWeightMax = 100;
+
+export const updateQtoneDiscoveryRulesResponseFollowerWeightMin = 0;
+export const updateQtoneDiscoveryRulesResponseFollowerWeightMax = 100;
+
+export const updateQtoneDiscoveryRulesResponseFeaturedHandlesItemRegExp = new RegExp('^[a-z0-9_-]{2,50}$');
+export const updateQtoneDiscoveryRulesResponseFeaturedHandlesMax = 10;
+
+
+
+export const UpdateQtoneDiscoveryRulesResponse = zod.object({
+  "windowDays": zod.number().int().min(1).max(updateQtoneDiscoveryRulesResponseWindowDaysMax),
+  "viewWeight": zod.number().int().min(updateQtoneDiscoveryRulesResponseViewWeightMin).max(updateQtoneDiscoveryRulesResponseViewWeightMax),
+  "likeWeight": zod.number().int().min(updateQtoneDiscoveryRulesResponseLikeWeightMin).max(updateQtoneDiscoveryRulesResponseLikeWeightMax),
+  "commentWeight": zod.number().int().min(updateQtoneDiscoveryRulesResponseCommentWeightMin).max(updateQtoneDiscoveryRulesResponseCommentWeightMax),
+  "followerWeight": zod.number().int().min(updateQtoneDiscoveryRulesResponseFollowerWeightMin).max(updateQtoneDiscoveryRulesResponseFollowerWeightMax),
+  "featuredHandles": zod.array(zod.string().regex(updateQtoneDiscoveryRulesResponseFeaturedHandlesItemRegExp)).max(updateQtoneDiscoveryRulesResponseFeaturedHandlesMax)
+})
+
+
 export const getQtoneDiscoveryQueryQMax = 120;
 
 export const getQtoneDiscoveryQueryCategoryMax = 80;
@@ -1899,6 +2904,27 @@ export const GetQtoneDiscoveryQueryParams = zod.object({
 
 export const getQtoneDiscoveryResponseCreatorsItemSocialLinksItemUrlMax = 500;
 
+export const getQtoneDiscoveryResponseContentItemReleaseOneArtistMin = 2;
+export const getQtoneDiscoveryResponseContentItemReleaseOneArtistMax = 180;
+
+export const getQtoneDiscoveryResponseContentItemReleaseOneReleaseTitleMin = 2;
+export const getQtoneDiscoveryResponseContentItemReleaseOneReleaseTitleMax = 180;
+
+export const getQtoneDiscoveryResponseContentItemReleaseOneAlbumTitleMax = 180;
+
+export const getQtoneDiscoveryResponseContentItemReleaseOneTrackNumberMax = 999;
+
+export const getQtoneDiscoveryResponseContentItemReleaseOneReleaseDateRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+export const getQtoneDiscoveryResponseContentItemReleaseOneGenreMax = 80;
+
+export const getQtoneDiscoveryResponseContentItemReleaseOneLanguageMax = 80;
+
+export const getQtoneDiscoveryResponseContentItemReleaseOneIsrcRegExp = new RegExp('^$|^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$');
+export const getQtoneDiscoveryResponseContentItemReleaseOneCreditsMax = 2000;
+
+export const getQtoneDiscoveryResponseContentItemReleaseOneRightsDeclarationMin = 5;
+export const getQtoneDiscoveryResponseContentItemReleaseOneRightsDeclarationMax = 2000;
+
 
 
 export const GetQtoneDiscoveryResponse = zod.object({
@@ -1912,7 +2938,7 @@ export const GetQtoneDiscoveryResponse = zod.object({
   "primaryCategory": zod.string(),
   "avatarUrl": zod.string().nullable(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(getQtoneDiscoveryResponseCreatorsItemSocialLinksItemUrlMax)
 })),
   "status": zod.enum(['pending_approval', 'active', 'suspended']),
@@ -1922,6 +2948,22 @@ export const GetQtoneDiscoveryResponse = zod.object({
   "createdAt": zod.coerce.date()
 })),
   "content": zod.array(zod.object({
+  "release": zod.union([zod.object({
+  "kind": zod.enum(['music', 'podcast']),
+  "artist": zod.string().min(getQtoneDiscoveryResponseContentItemReleaseOneArtistMin).max(getQtoneDiscoveryResponseContentItemReleaseOneArtistMax),
+  "releaseTitle": zod.string().min(getQtoneDiscoveryResponseContentItemReleaseOneReleaseTitleMin).max(getQtoneDiscoveryResponseContentItemReleaseOneReleaseTitleMax),
+  "albumTitle": zod.string().max(getQtoneDiscoveryResponseContentItemReleaseOneAlbumTitleMax).optional(),
+  "trackNumber": zod.number().int().min(1).max(getQtoneDiscoveryResponseContentItemReleaseOneTrackNumberMax).optional(),
+  "releaseDate": zod.string().regex(getQtoneDiscoveryResponseContentItemReleaseOneReleaseDateRegExp).optional(),
+  "genre": zod.string().max(getQtoneDiscoveryResponseContentItemReleaseOneGenreMax).optional(),
+  "language": zod.string().max(getQtoneDiscoveryResponseContentItemReleaseOneLanguageMax).optional(),
+  "isrc": zod.string().regex(getQtoneDiscoveryResponseContentItemReleaseOneIsrcRegExp).optional(),
+  "credits": zod.string().max(getQtoneDiscoveryResponseContentItemReleaseOneCreditsMax).optional(),
+  "explicit": zod.boolean(),
+  "rightsBasis": zod.enum(['owner', 'licensed']),
+  "rightsDeclaration": zod.string().min(getQtoneDiscoveryResponseContentItemReleaseOneRightsDeclarationMin).max(getQtoneDiscoveryResponseContentItemReleaseOneRightsDeclarationMax),
+  "ownershipConfirmed": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.string().uuid(),
   "creatorHandle": zod.string(),
   "creatorName": zod.string(),
@@ -2027,6 +3069,27 @@ export const GetQtoneCreatorQueryParams = zod.object({
 
 export const getQtoneCreatorResponseCreatorSocialLinksItemUrlMax = 500;
 
+export const getQtoneCreatorResponseContentItemReleaseOneArtistMin = 2;
+export const getQtoneCreatorResponseContentItemReleaseOneArtistMax = 180;
+
+export const getQtoneCreatorResponseContentItemReleaseOneReleaseTitleMin = 2;
+export const getQtoneCreatorResponseContentItemReleaseOneReleaseTitleMax = 180;
+
+export const getQtoneCreatorResponseContentItemReleaseOneAlbumTitleMax = 180;
+
+export const getQtoneCreatorResponseContentItemReleaseOneTrackNumberMax = 999;
+
+export const getQtoneCreatorResponseContentItemReleaseOneReleaseDateRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+export const getQtoneCreatorResponseContentItemReleaseOneGenreMax = 80;
+
+export const getQtoneCreatorResponseContentItemReleaseOneLanguageMax = 80;
+
+export const getQtoneCreatorResponseContentItemReleaseOneIsrcRegExp = new RegExp('^$|^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$');
+export const getQtoneCreatorResponseContentItemReleaseOneCreditsMax = 2000;
+
+export const getQtoneCreatorResponseContentItemReleaseOneRightsDeclarationMin = 5;
+export const getQtoneCreatorResponseContentItemReleaseOneRightsDeclarationMax = 2000;
+
 
 
 export const GetQtoneCreatorResponse = zod.object({
@@ -2049,7 +3112,7 @@ export const GetQtoneCreatorResponse = zod.object({
   "primaryCategory": zod.string(),
   "avatarUrl": zod.string().nullable(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(getQtoneCreatorResponseCreatorSocialLinksItemUrlMax)
 })),
   "status": zod.enum(['pending_approval', 'active', 'suspended']),
@@ -2059,6 +3122,22 @@ export const GetQtoneCreatorResponse = zod.object({
   "createdAt": zod.coerce.date()
 }),
   "content": zod.array(zod.object({
+  "release": zod.union([zod.object({
+  "kind": zod.enum(['music', 'podcast']),
+  "artist": zod.string().min(getQtoneCreatorResponseContentItemReleaseOneArtistMin).max(getQtoneCreatorResponseContentItemReleaseOneArtistMax),
+  "releaseTitle": zod.string().min(getQtoneCreatorResponseContentItemReleaseOneReleaseTitleMin).max(getQtoneCreatorResponseContentItemReleaseOneReleaseTitleMax),
+  "albumTitle": zod.string().max(getQtoneCreatorResponseContentItemReleaseOneAlbumTitleMax).optional(),
+  "trackNumber": zod.number().int().min(1).max(getQtoneCreatorResponseContentItemReleaseOneTrackNumberMax).optional(),
+  "releaseDate": zod.string().regex(getQtoneCreatorResponseContentItemReleaseOneReleaseDateRegExp).optional(),
+  "genre": zod.string().max(getQtoneCreatorResponseContentItemReleaseOneGenreMax).optional(),
+  "language": zod.string().max(getQtoneCreatorResponseContentItemReleaseOneLanguageMax).optional(),
+  "isrc": zod.string().regex(getQtoneCreatorResponseContentItemReleaseOneIsrcRegExp).optional(),
+  "credits": zod.string().max(getQtoneCreatorResponseContentItemReleaseOneCreditsMax).optional(),
+  "explicit": zod.boolean(),
+  "rightsBasis": zod.enum(['owner', 'licensed']),
+  "rightsDeclaration": zod.string().min(getQtoneCreatorResponseContentItemReleaseOneRightsDeclarationMin).max(getQtoneCreatorResponseContentItemReleaseOneRightsDeclarationMax),
+  "ownershipConfirmed": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.string().uuid(),
   "creatorHandle": zod.string(),
   "creatorName": zod.string(),
@@ -2095,7 +3174,7 @@ export const GetQtoneCreatorBrowserLinksResponse = zod.object({
   "handle": zod.string(),
   "displayName": zod.string(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(getQtoneCreatorBrowserLinksResponseSocialLinksItemUrlMax)
 }))
 })
@@ -2105,7 +3184,46 @@ export const GetQtoneContentParams = zod.object({
   "contentId": zod.coerce.string().uuid()
 })
 
+export const getQtoneContentResponseReleaseOneArtistMin = 2;
+export const getQtoneContentResponseReleaseOneArtistMax = 180;
+
+export const getQtoneContentResponseReleaseOneReleaseTitleMin = 2;
+export const getQtoneContentResponseReleaseOneReleaseTitleMax = 180;
+
+export const getQtoneContentResponseReleaseOneAlbumTitleMax = 180;
+
+export const getQtoneContentResponseReleaseOneTrackNumberMax = 999;
+
+export const getQtoneContentResponseReleaseOneReleaseDateRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+export const getQtoneContentResponseReleaseOneGenreMax = 80;
+
+export const getQtoneContentResponseReleaseOneLanguageMax = 80;
+
+export const getQtoneContentResponseReleaseOneIsrcRegExp = new RegExp('^$|^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$');
+export const getQtoneContentResponseReleaseOneCreditsMax = 2000;
+
+export const getQtoneContentResponseReleaseOneRightsDeclarationMin = 5;
+export const getQtoneContentResponseReleaseOneRightsDeclarationMax = 2000;
+
+
+
 export const GetQtoneContentResponse = zod.object({
+  "release": zod.union([zod.object({
+  "kind": zod.enum(['music', 'podcast']),
+  "artist": zod.string().min(getQtoneContentResponseReleaseOneArtistMin).max(getQtoneContentResponseReleaseOneArtistMax),
+  "releaseTitle": zod.string().min(getQtoneContentResponseReleaseOneReleaseTitleMin).max(getQtoneContentResponseReleaseOneReleaseTitleMax),
+  "albumTitle": zod.string().max(getQtoneContentResponseReleaseOneAlbumTitleMax).optional(),
+  "trackNumber": zod.number().int().min(1).max(getQtoneContentResponseReleaseOneTrackNumberMax).optional(),
+  "releaseDate": zod.string().regex(getQtoneContentResponseReleaseOneReleaseDateRegExp).optional(),
+  "genre": zod.string().max(getQtoneContentResponseReleaseOneGenreMax).optional(),
+  "language": zod.string().max(getQtoneContentResponseReleaseOneLanguageMax).optional(),
+  "isrc": zod.string().regex(getQtoneContentResponseReleaseOneIsrcRegExp).optional(),
+  "credits": zod.string().max(getQtoneContentResponseReleaseOneCreditsMax).optional(),
+  "explicit": zod.boolean(),
+  "rightsBasis": zod.enum(['owner', 'licensed']),
+  "rightsDeclaration": zod.string().min(getQtoneContentResponseReleaseOneRightsDeclarationMin).max(getQtoneContentResponseReleaseOneRightsDeclarationMax),
+  "ownershipConfirmed": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.string().uuid(),
   "creatorHandle": zod.string(),
   "creatorName": zod.string(),
@@ -2174,7 +3292,7 @@ export const UpdateQtoneMemberCountryResponse = zod.object({
   "primaryCategory": zod.string(),
   "avatarUrl": zod.string().nullable(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(updateQtoneMemberCountryResponseCreatorProfileOneSocialLinksItemUrlMax)
 })),
   "status": zod.enum(['pending_approval', 'active', 'suspended']),
@@ -2267,7 +3385,7 @@ export const GetQtoneCurrentUserResponse = zod.object({
   "primaryCategory": zod.string(),
   "avatarUrl": zod.string().nullable(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(getQtoneCurrentUserResponseCreatorProfileOneSocialLinksItemUrlMax)
 })),
   "status": zod.enum(['pending_approval', 'active', 'suspended']),
@@ -2601,6 +3719,8 @@ export const GetMonetixMobileConfigQueryParams = zod.object({
 export const GetMonetixMobileConfigResponse = zod.object({
   "available": zod.boolean(),
   "providerAvailable": zod.boolean(),
+  "mopayAvailable": zod.boolean(),
+  "besoftAvailable": zod.boolean(),
   "amount": zod.number().int().nullable(),
   "currency": zod.enum(['RWF', 'TZS']),
   "countryCode": zod.enum(['RW', 'TZ']),
@@ -2611,6 +3731,7 @@ export const GetMonetixMobileConfigResponse = zod.object({
 export const GetMonetixMobilePassResponse = zod.object({
   "id": zod.string().nullable(),
   "status": zod.enum(['none', 'pending', 'paid', 'failed']),
+  "provider": zod.union([zod.literal('playpawa'),zod.literal('besoft'),zod.literal(null)]).nullish(),
   "amount": zod.number().int().nullable(),
   "currency": zod.enum(['RWF', 'TZS']),
   "accessExpiresAt": zod.coerce.date().nullable(),
@@ -2624,12 +3745,14 @@ export const createMonetixMobilePassBodyPhoneMax = 24;
 
 
 export const CreateMonetixMobilePassBody = zod.object({
-  "phone": zod.string().min(createMonetixMobilePassBodyPhoneMin).max(createMonetixMobilePassBodyPhoneMax)
+  "phone": zod.string().min(createMonetixMobilePassBodyPhoneMin).max(createMonetixMobilePassBodyPhoneMax),
+  "provider": zod.enum(['playpawa', 'besoft']).optional()
 })
 
 export const CreateMonetixMobilePassResponse = zod.object({
   "id": zod.string().nullable(),
   "status": zod.enum(['none', 'pending', 'paid', 'failed']),
+  "provider": zod.union([zod.literal('playpawa'),zod.literal('besoft'),zod.literal(null)]).nullish(),
   "amount": zod.number().int().nullable(),
   "currency": zod.enum(['RWF', 'TZS']),
   "accessExpiresAt": zod.coerce.date().nullable(),
@@ -2770,6 +3893,7 @@ export const GetQtoneUtilityCatalogResponse = zod.object({
   "playpawaAvailable": zod.boolean().optional(),
   "paypalAvailable": zod.boolean().optional(),
   "besoftAvailable": zod.boolean().optional(),
+  "stripeCardAvailable": zod.boolean(),
   "services": zod.array(zod.object({
   "verticalId": zod.string().min(1).max(getQtoneUtilityCatalogResponseServicesItemVerticalIdMax),
   "name": zod.string().min(1).max(getQtoneUtilityCatalogResponseServicesItemNameMax)
@@ -2793,6 +3917,13 @@ export const ValidateQtoneUtilityBody = zod.object({
   "customerAccountNumber": zod.string().min(validateQtoneUtilityBodyCustomerAccountNumberMin).max(validateQtoneUtilityBodyCustomerAccountNumberMax)
 })
 
+export const validateQtoneUtilityResponseReceiptTokenMin = 40;
+export const validateQtoneUtilityResponseReceiptTokenMax = 60;
+
+
+export const validateQtoneUtilityResponseReceiptTokenRegExp = new RegExp('^[A-Za-z0-9_-]+$');
+export const validateQtoneUtilityResponseMaskedServiceAccountMax = 24;
+
 export const validateQtoneUtilityResponseMinAmountMin = 0;
 
 export const validateQtoneUtilityResponseMaxAmountMin = 0;
@@ -2815,12 +3946,16 @@ export const validateQtoneUtilityResponseAmountOptionsItemDescriptionMax = 300;
 
 export const ValidateQtoneUtilityResponse = zod.object({
   "quoteId": zod.string().uuid(),
+  "receiptToken": zod.string().min(validateQtoneUtilityResponseReceiptTokenMin).max(validateQtoneUtilityResponseReceiptTokenMax).regex(validateQtoneUtilityResponseReceiptTokenRegExp).optional().describe('Returned only to the signed internal Monetix utility-channel service; store encrypted and use only inside a secure receipt link, never as a standalone value.'),
   "serviceName": zod.string(),
   "providerName": zod.string(),
   "productName": zod.string(),
   "recipientName": zod.string().nullable(),
+  "maskedServiceAccount": zod.string().max(validateQtoneUtilityResponseMaskedServiceAccountMax).optional(),
   "mtnRecipientVerified": zod.boolean().optional(),
   "mtnRecipientPhone": zod.string().nullish(),
+  "airtelRecipientVerified": zod.boolean().optional().describe('True only when Airtel returned a successful registered-name lookup for this recipient.'),
+  "airtelRecipientPhone": zod.string().nullish(),
   "pricingType": zod.enum(['fixed', 'flexible']),
   "minAmount": zod.number().int().min(validateQtoneUtilityResponseMinAmountMin),
   "maxAmount": zod.number().int().min(validateQtoneUtilityResponseMaxAmountMin),
@@ -2840,8 +3975,30 @@ export const ValidateQtoneUtilityResponse = zod.object({
 
 
 /**
- * Requests collection through Mopay Mobile Money for QTONE utility purchases. eFashe delivery begins only after payment is confirmed.
+ * Performs a name-only enquiry for the Rwanda MTN Mobile Money number that may be debited. It never starts a payment.
  */
+export const verifyQtoneUtilityPayerBodyPayerPhoneMin = 9;
+export const verifyQtoneUtilityPayerBodyPayerPhoneMax = 24;
+
+
+
+export const VerifyQtoneUtilityPayerBody = zod.object({
+  "payerPhone": zod.string().min(verifyQtoneUtilityPayerBodyPayerPhoneMin).max(verifyQtoneUtilityPayerBodyPayerPhoneMax)
+})
+
+export const VerifyQtoneUtilityPayerResponse = zod.object({
+  "network": zod.enum(['MTN']),
+  "verified": zod.boolean(),
+  "registeredName": zod.string().nullable(),
+  "reason": zod.string().nullable()
+})
+
+
+/**
+ * Requests collection through Mobile Money for QTONE utility purchases. eFashe delivery begins only after payment is confirmed.
+ */
+export const startQtoneUtilityOrderBodyCashbackPolicyVersionMin = 0;
+
 export const startQtoneUtilityOrderBodyPaymentProviderDefault = `mobile_money`;
 export const startQtoneUtilityOrderBodyPolicyVersionMin = 0;
 
@@ -2851,32 +4008,55 @@ export const startQtoneUtilityOrderBodyPayerPhoneMax = 24;
 
 export const startQtoneUtilityOrderBodyBundleIdMax = 100;
 
+export const startQtoneUtilityOrderBodySavingsSettingsVersionMin = 0;
+
 
 
 export const StartQtoneUtilityOrderBody = zod.object({
-  "paymentProvider": zod.enum(['mobile_money', 'besoft', 'playpawa', 'paypal']).default(startQtoneUtilityOrderBodyPaymentProviderDefault).describe('Selected Rwanda provider. Mopay Mobile Money is the QTONE checkout default.'),
+  "cashbackPolicyVersion": zod.number().int().min(startQtoneUtilityOrderBodyCashbackPolicyVersionMin).optional(),
+  "paymentProvider": zod.enum(['mobile_money', 'besoft', 'playpawa', 'paypal', 'stripe']).default(startQtoneUtilityOrderBodyPaymentProviderDefault).describe('Selected payment method. Monetix supports Mobile Money and hosted Stripe card checkout; QTONE methods remain unchanged.'),
   "paypalQuoteId": zod.string().uuid().optional(),
   "policyVersion": zod.number().int().min(startQtoneUtilityOrderBodyPolicyVersionMin).optional(),
   "quoteId": zod.string().uuid(),
   "amount": zod.number().int().min(1),
-  "payerPhone": zod.string().min(startQtoneUtilityOrderBodyPayerPhoneMin).max(startQtoneUtilityOrderBodyPayerPhoneMax),
+  "payerPhone": zod.string().min(startQtoneUtilityOrderBodyPayerPhoneMin).max(startQtoneUtilityOrderBodyPayerPhoneMax).optional(),
   "bundleId": zod.string().min(1).max(startQtoneUtilityOrderBodyBundleIdMax).optional(),
-  "recipientConfirmed": zod.boolean().optional()
+  "recipientConfirmed": zod.boolean().optional(),
+  "detailsConfirmed": zod.boolean().optional().describe('Explicit approval of supplier-returned customer and service details'),
+  "rewardDestination": zod.enum(['cashback', 'ejoheza']).optional(),
+  "savingsSettingsVersion": zod.number().int().min(startQtoneUtilityOrderBodySavingsSettingsVersionMin).optional()
 })
+
+export const startQtoneUtilityOrderResponseCashbackAmountMin = 0;
+
+export const startQtoneUtilityOrderResponseCashbackCollectionAmountMin = 0;
 
 
 export const startQtoneUtilityOrderResponseServiceChargeMin = 0;
 
 
+export const startQtoneUtilityOrderResponseDurationSecondsMin = 0;
+
 
 
 export const StartQtoneUtilityOrderResponse = zod.object({
+  "market": zod.enum(['qtone', 'monetix']).optional(),
+  "cashback": zod.object({
+  "amount": zod.number().int().min(startQtoneUtilityOrderResponseCashbackAmountMin),
+  "collectionAmount": zod.number().int().min(startQtoneUtilityOrderResponseCashbackCollectionAmountMin),
+  "state": zod.enum(['pending', 'paid', 'review']),
+  "reference": zod.string().nullable(),
+  "rewardDestination": zod.enum(['cashback', 'ejoheza']).optional(),
+  "providerDisbursementConfirmed": zod.boolean().optional(),
+  "providerReference": zod.string().nullish(),
+  "recipientWalletConfirmed": zod.boolean().optional()
+}).nullish(),
   "verticalId": zod.string().optional(),
   "checkoutUrl": zod.string().nullish(),
   "paypalPaymentId": zod.string().nullish(),
   "paypalAmountMinor": zod.number().int().nullish(),
-  "collectionProvider": zod.enum(['mobile_money', 'paypal']).optional(),
-  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal']),
+  "collectionProvider": zod.enum(['mobile_money', 'paypal', 'stripe']).optional(),
+  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal', 'card']),
   "totalAmount": zod.number().int().min(1).optional(),
   "serviceCharge": zod.number().int().min(startQtoneUtilityOrderResponseServiceChargeMin).optional(),
   "id": zod.string().uuid(),
@@ -2889,8 +4069,13 @@ export const StartQtoneUtilityOrderResponse = zod.object({
   "deliveryStatus": zod.enum(['pending', 'succeeded', 'failed']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
+  "paymentStartedAt": zod.coerce.date().nullish(),
+  "paymentConfirmedAt": zod.coerce.date().nullish(),
+  "deliveryCompletedAt": zod.coerce.date().nullish(),
+  "durationSeconds": zod.number().int().min(startQtoneUtilityOrderResponseDurationSecondsMin).nullish(),
   "accessExpiresAt": zod.coerce.date().nullable(),
   "message": zod.string(),
+  "receiptWhatsappStatus": zod.union([zod.literal('sending'),zod.literal('accepted'),zod.literal('failed'),zod.literal('failed_pdf'),zod.literal('unknown'),zod.literal('not_sent'),zod.literal(null)]).nullish(),
   "receipt": zod.union([zod.object({
   "ebmCheckedAt": zod.string().optional(),
   "ebmInvoice": zod.object({
@@ -2924,19 +4109,36 @@ export const GetQtoneUtilityOrderParams = zod.object({
   "orderId": zod.coerce.string().uuid()
 })
 
+export const getQtoneUtilityOrderResponseCashbackAmountMin = 0;
+
+export const getQtoneUtilityOrderResponseCashbackCollectionAmountMin = 0;
+
 
 export const getQtoneUtilityOrderResponseServiceChargeMin = 0;
 
 
+export const getQtoneUtilityOrderResponseDurationSecondsMin = 0;
+
 
 
 export const GetQtoneUtilityOrderResponse = zod.object({
+  "market": zod.enum(['qtone', 'monetix']).optional(),
+  "cashback": zod.object({
+  "amount": zod.number().int().min(getQtoneUtilityOrderResponseCashbackAmountMin),
+  "collectionAmount": zod.number().int().min(getQtoneUtilityOrderResponseCashbackCollectionAmountMin),
+  "state": zod.enum(['pending', 'paid', 'review']),
+  "reference": zod.string().nullable(),
+  "rewardDestination": zod.enum(['cashback', 'ejoheza']).optional(),
+  "providerDisbursementConfirmed": zod.boolean().optional(),
+  "providerReference": zod.string().nullish(),
+  "recipientWalletConfirmed": zod.boolean().optional()
+}).nullish(),
   "verticalId": zod.string().optional(),
   "checkoutUrl": zod.string().nullish(),
   "paypalPaymentId": zod.string().nullish(),
   "paypalAmountMinor": zod.number().int().nullish(),
-  "collectionProvider": zod.enum(['mobile_money', 'paypal']).optional(),
-  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal']),
+  "collectionProvider": zod.enum(['mobile_money', 'paypal', 'stripe']).optional(),
+  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal', 'card']),
   "totalAmount": zod.number().int().min(1).optional(),
   "serviceCharge": zod.number().int().min(getQtoneUtilityOrderResponseServiceChargeMin).optional(),
   "id": zod.string().uuid(),
@@ -2949,8 +4151,13 @@ export const GetQtoneUtilityOrderResponse = zod.object({
   "deliveryStatus": zod.enum(['pending', 'succeeded', 'failed']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
+  "paymentStartedAt": zod.coerce.date().nullish(),
+  "paymentConfirmedAt": zod.coerce.date().nullish(),
+  "deliveryCompletedAt": zod.coerce.date().nullish(),
+  "durationSeconds": zod.number().int().min(getQtoneUtilityOrderResponseDurationSecondsMin).nullish(),
   "accessExpiresAt": zod.coerce.date().nullable(),
   "message": zod.string(),
+  "receiptWhatsappStatus": zod.union([zod.literal('sending'),zod.literal('accepted'),zod.literal('failed'),zod.literal('failed_pdf'),zod.literal('unknown'),zod.literal('not_sent'),zod.literal(null)]).nullish(),
   "receipt": zod.union([zod.object({
   "ebmCheckedAt": zod.string().optional(),
   "ebmInvoice": zod.object({
@@ -2984,19 +4191,36 @@ export const CancelQtoneUtilityOrderParams = zod.object({
   "orderId": zod.coerce.string().uuid()
 })
 
+export const cancelQtoneUtilityOrderResponseCashbackAmountMin = 0;
+
+export const cancelQtoneUtilityOrderResponseCashbackCollectionAmountMin = 0;
+
 
 export const cancelQtoneUtilityOrderResponseServiceChargeMin = 0;
 
 
+export const cancelQtoneUtilityOrderResponseDurationSecondsMin = 0;
+
 
 
 export const CancelQtoneUtilityOrderResponse = zod.object({
+  "market": zod.enum(['qtone', 'monetix']).optional(),
+  "cashback": zod.object({
+  "amount": zod.number().int().min(cancelQtoneUtilityOrderResponseCashbackAmountMin),
+  "collectionAmount": zod.number().int().min(cancelQtoneUtilityOrderResponseCashbackCollectionAmountMin),
+  "state": zod.enum(['pending', 'paid', 'review']),
+  "reference": zod.string().nullable(),
+  "rewardDestination": zod.enum(['cashback', 'ejoheza']).optional(),
+  "providerDisbursementConfirmed": zod.boolean().optional(),
+  "providerReference": zod.string().nullish(),
+  "recipientWalletConfirmed": zod.boolean().optional()
+}).nullish(),
   "verticalId": zod.string().optional(),
   "checkoutUrl": zod.string().nullish(),
   "paypalPaymentId": zod.string().nullish(),
   "paypalAmountMinor": zod.number().int().nullish(),
-  "collectionProvider": zod.enum(['mobile_money', 'paypal']).optional(),
-  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal']),
+  "collectionProvider": zod.enum(['mobile_money', 'paypal', 'stripe']).optional(),
+  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal', 'card']),
   "totalAmount": zod.number().int().min(1).optional(),
   "serviceCharge": zod.number().int().min(cancelQtoneUtilityOrderResponseServiceChargeMin).optional(),
   "id": zod.string().uuid(),
@@ -3009,8 +4233,13 @@ export const CancelQtoneUtilityOrderResponse = zod.object({
   "deliveryStatus": zod.enum(['pending', 'succeeded', 'failed']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
+  "paymentStartedAt": zod.coerce.date().nullish(),
+  "paymentConfirmedAt": zod.coerce.date().nullish(),
+  "deliveryCompletedAt": zod.coerce.date().nullish(),
+  "durationSeconds": zod.number().int().min(cancelQtoneUtilityOrderResponseDurationSecondsMin).nullish(),
   "accessExpiresAt": zod.coerce.date().nullable(),
   "message": zod.string(),
+  "receiptWhatsappStatus": zod.union([zod.literal('sending'),zod.literal('accepted'),zod.literal('failed'),zod.literal('failed_pdf'),zod.literal('unknown'),zod.literal('not_sent'),zod.literal(null)]).nullish(),
   "receipt": zod.union([zod.object({
   "ebmCheckedAt": zod.string().optional(),
   "ebmInvoice": zod.object({
@@ -3056,19 +4285,36 @@ export const ClaimQtoneUtilityPaymentBody = zod.object({
   "paymentReference": zod.string().max(claimQtoneUtilityPaymentBodyPaymentReferenceMax).optional()
 })
 
+export const claimQtoneUtilityPaymentResponseCashbackAmountMin = 0;
+
+export const claimQtoneUtilityPaymentResponseCashbackCollectionAmountMin = 0;
+
 
 export const claimQtoneUtilityPaymentResponseServiceChargeMin = 0;
 
 
+export const claimQtoneUtilityPaymentResponseDurationSecondsMin = 0;
+
 
 
 export const ClaimQtoneUtilityPaymentResponse = zod.object({
+  "market": zod.enum(['qtone', 'monetix']).optional(),
+  "cashback": zod.object({
+  "amount": zod.number().int().min(claimQtoneUtilityPaymentResponseCashbackAmountMin),
+  "collectionAmount": zod.number().int().min(claimQtoneUtilityPaymentResponseCashbackCollectionAmountMin),
+  "state": zod.enum(['pending', 'paid', 'review']),
+  "reference": zod.string().nullable(),
+  "rewardDestination": zod.enum(['cashback', 'ejoheza']).optional(),
+  "providerDisbursementConfirmed": zod.boolean().optional(),
+  "providerReference": zod.string().nullish(),
+  "recipientWalletConfirmed": zod.boolean().optional()
+}).nullish(),
   "verticalId": zod.string().optional(),
   "checkoutUrl": zod.string().nullish(),
   "paypalPaymentId": zod.string().nullish(),
   "paypalAmountMinor": zod.number().int().nullish(),
-  "collectionProvider": zod.enum(['mobile_money', 'paypal']).optional(),
-  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal']),
+  "collectionProvider": zod.enum(['mobile_money', 'paypal', 'stripe']).optional(),
+  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal', 'card']),
   "totalAmount": zod.number().int().min(1).optional(),
   "serviceCharge": zod.number().int().min(claimQtoneUtilityPaymentResponseServiceChargeMin).optional(),
   "id": zod.string().uuid(),
@@ -3081,8 +4327,13 @@ export const ClaimQtoneUtilityPaymentResponse = zod.object({
   "deliveryStatus": zod.enum(['pending', 'succeeded', 'failed']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
+  "paymentStartedAt": zod.coerce.date().nullish(),
+  "paymentConfirmedAt": zod.coerce.date().nullish(),
+  "deliveryCompletedAt": zod.coerce.date().nullish(),
+  "durationSeconds": zod.number().int().min(claimQtoneUtilityPaymentResponseDurationSecondsMin).nullish(),
   "accessExpiresAt": zod.coerce.date().nullable(),
   "message": zod.string(),
+  "receiptWhatsappStatus": zod.union([zod.literal('sending'),zod.literal('accepted'),zod.literal('failed'),zod.literal('failed_pdf'),zod.literal('unknown'),zod.literal('not_sent'),zod.literal(null)]).nullish(),
   "receipt": zod.union([zod.object({
   "ebmCheckedAt": zod.string().optional(),
   "ebmInvoice": zod.object({
@@ -3112,19 +4363,36 @@ export const ClaimQtoneUtilityPaymentResponse = zod.object({
 /**
  * Lists this signed-in member's unresolved utility payment attempts so they can be checked or claimed from another session.
  */
+export const getQtoneUtilityPaymentChecksResponseCashbackAmountMin = 0;
+
+export const getQtoneUtilityPaymentChecksResponseCashbackCollectionAmountMin = 0;
+
 
 export const getQtoneUtilityPaymentChecksResponseServiceChargeMin = 0;
 
 
+export const getQtoneUtilityPaymentChecksResponseDurationSecondsMin = 0;
+
 
 
 export const GetQtoneUtilityPaymentChecksResponseItem = zod.object({
+  "market": zod.enum(['qtone', 'monetix']).optional(),
+  "cashback": zod.object({
+  "amount": zod.number().int().min(getQtoneUtilityPaymentChecksResponseCashbackAmountMin),
+  "collectionAmount": zod.number().int().min(getQtoneUtilityPaymentChecksResponseCashbackCollectionAmountMin),
+  "state": zod.enum(['pending', 'paid', 'review']),
+  "reference": zod.string().nullable(),
+  "rewardDestination": zod.enum(['cashback', 'ejoheza']).optional(),
+  "providerDisbursementConfirmed": zod.boolean().optional(),
+  "providerReference": zod.string().nullish(),
+  "recipientWalletConfirmed": zod.boolean().optional()
+}).nullish(),
   "verticalId": zod.string().optional(),
   "checkoutUrl": zod.string().nullish(),
   "paypalPaymentId": zod.string().nullish(),
   "paypalAmountMinor": zod.number().int().nullish(),
-  "collectionProvider": zod.enum(['mobile_money', 'paypal']).optional(),
-  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal']),
+  "collectionProvider": zod.enum(['mobile_money', 'paypal', 'stripe']).optional(),
+  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal', 'card']),
   "totalAmount": zod.number().int().min(1).optional(),
   "serviceCharge": zod.number().int().min(getQtoneUtilityPaymentChecksResponseServiceChargeMin).optional(),
   "id": zod.string().uuid(),
@@ -3137,8 +4405,13 @@ export const GetQtoneUtilityPaymentChecksResponseItem = zod.object({
   "deliveryStatus": zod.enum(['pending', 'succeeded', 'failed']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
+  "paymentStartedAt": zod.coerce.date().nullish(),
+  "paymentConfirmedAt": zod.coerce.date().nullish(),
+  "deliveryCompletedAt": zod.coerce.date().nullish(),
+  "durationSeconds": zod.number().int().min(getQtoneUtilityPaymentChecksResponseDurationSecondsMin).nullish(),
   "accessExpiresAt": zod.coerce.date().nullable(),
   "message": zod.string(),
+  "receiptWhatsappStatus": zod.union([zod.literal('sending'),zod.literal('accepted'),zod.literal('failed'),zod.literal('failed_pdf'),zod.literal('unknown'),zod.literal('not_sent'),zod.literal(null)]).nullish(),
   "receipt": zod.union([zod.object({
   "ebmCheckedAt": zod.string().optional(),
   "ebmInvoice": zod.object({
@@ -3186,19 +4459,36 @@ export const ReconcileQtoneUtilityOrderManuallyBody = zod.object({
   "providerReference": zod.string().max(reconcileQtoneUtilityOrderManuallyBodyProviderReferenceMax).optional()
 })
 
+export const reconcileQtoneUtilityOrderManuallyResponseCashbackAmountMin = 0;
+
+export const reconcileQtoneUtilityOrderManuallyResponseCashbackCollectionAmountMin = 0;
+
 
 export const reconcileQtoneUtilityOrderManuallyResponseServiceChargeMin = 0;
 
 
+export const reconcileQtoneUtilityOrderManuallyResponseDurationSecondsMin = 0;
+
 
 
 export const ReconcileQtoneUtilityOrderManuallyResponse = zod.object({
+  "market": zod.enum(['qtone', 'monetix']).optional(),
+  "cashback": zod.object({
+  "amount": zod.number().int().min(reconcileQtoneUtilityOrderManuallyResponseCashbackAmountMin),
+  "collectionAmount": zod.number().int().min(reconcileQtoneUtilityOrderManuallyResponseCashbackCollectionAmountMin),
+  "state": zod.enum(['pending', 'paid', 'review']),
+  "reference": zod.string().nullable(),
+  "rewardDestination": zod.enum(['cashback', 'ejoheza']).optional(),
+  "providerDisbursementConfirmed": zod.boolean().optional(),
+  "providerReference": zod.string().nullish(),
+  "recipientWalletConfirmed": zod.boolean().optional()
+}).nullish(),
   "verticalId": zod.string().optional(),
   "checkoutUrl": zod.string().nullish(),
   "paypalPaymentId": zod.string().nullish(),
   "paypalAmountMinor": zod.number().int().nullish(),
-  "collectionProvider": zod.enum(['mobile_money', 'paypal']).optional(),
-  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal']),
+  "collectionProvider": zod.enum(['mobile_money', 'paypal', 'stripe']).optional(),
+  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal', 'card']),
   "totalAmount": zod.number().int().min(1).optional(),
   "serviceCharge": zod.number().int().min(reconcileQtoneUtilityOrderManuallyResponseServiceChargeMin).optional(),
   "id": zod.string().uuid(),
@@ -3211,8 +4501,13 @@ export const ReconcileQtoneUtilityOrderManuallyResponse = zod.object({
   "deliveryStatus": zod.enum(['pending', 'succeeded', 'failed']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
+  "paymentStartedAt": zod.coerce.date().nullish(),
+  "paymentConfirmedAt": zod.coerce.date().nullish(),
+  "deliveryCompletedAt": zod.coerce.date().nullish(),
+  "durationSeconds": zod.number().int().min(reconcileQtoneUtilityOrderManuallyResponseDurationSecondsMin).nullish(),
   "accessExpiresAt": zod.coerce.date().nullable(),
   "message": zod.string(),
+  "receiptWhatsappStatus": zod.union([zod.literal('sending'),zod.literal('accepted'),zod.literal('failed'),zod.literal('failed_pdf'),zod.literal('unknown'),zod.literal('not_sent'),zod.literal(null)]).nullish(),
   "receipt": zod.union([zod.object({
   "ebmCheckedAt": zod.string().optional(),
   "ebmInvoice": zod.object({
@@ -3267,19 +4562,36 @@ export const RetryQtoneUtilityDeliveryParams = zod.object({
   "orderId": zod.coerce.string().uuid()
 })
 
+export const retryQtoneUtilityDeliveryResponseCashbackAmountMin = 0;
+
+export const retryQtoneUtilityDeliveryResponseCashbackCollectionAmountMin = 0;
+
 
 export const retryQtoneUtilityDeliveryResponseServiceChargeMin = 0;
 
 
+export const retryQtoneUtilityDeliveryResponseDurationSecondsMin = 0;
+
 
 
 export const RetryQtoneUtilityDeliveryResponse = zod.object({
+  "market": zod.enum(['qtone', 'monetix']).optional(),
+  "cashback": zod.object({
+  "amount": zod.number().int().min(retryQtoneUtilityDeliveryResponseCashbackAmountMin),
+  "collectionAmount": zod.number().int().min(retryQtoneUtilityDeliveryResponseCashbackCollectionAmountMin),
+  "state": zod.enum(['pending', 'paid', 'review']),
+  "reference": zod.string().nullable(),
+  "rewardDestination": zod.enum(['cashback', 'ejoheza']).optional(),
+  "providerDisbursementConfirmed": zod.boolean().optional(),
+  "providerReference": zod.string().nullish(),
+  "recipientWalletConfirmed": zod.boolean().optional()
+}).nullish(),
   "verticalId": zod.string().optional(),
   "checkoutUrl": zod.string().nullish(),
   "paypalPaymentId": zod.string().nullish(),
   "paypalAmountMinor": zod.number().int().nullish(),
-  "collectionProvider": zod.enum(['mobile_money', 'paypal']).optional(),
-  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal']),
+  "collectionProvider": zod.enum(['mobile_money', 'paypal', 'stripe']).optional(),
+  "paymentRoute": zod.enum(['mobile_money', 'alternate_mobile_money', 'paypal', 'card']),
   "totalAmount": zod.number().int().min(1).optional(),
   "serviceCharge": zod.number().int().min(retryQtoneUtilityDeliveryResponseServiceChargeMin).optional(),
   "id": zod.string().uuid(),
@@ -3292,8 +4604,13 @@ export const RetryQtoneUtilityDeliveryResponse = zod.object({
   "deliveryStatus": zod.enum(['pending', 'succeeded', 'failed']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
+  "paymentStartedAt": zod.coerce.date().nullish(),
+  "paymentConfirmedAt": zod.coerce.date().nullish(),
+  "deliveryCompletedAt": zod.coerce.date().nullish(),
+  "durationSeconds": zod.number().int().min(retryQtoneUtilityDeliveryResponseDurationSecondsMin).nullish(),
   "accessExpiresAt": zod.coerce.date().nullable(),
   "message": zod.string(),
+  "receiptWhatsappStatus": zod.union([zod.literal('sending'),zod.literal('accepted'),zod.literal('failed'),zod.literal('failed_pdf'),zod.literal('unknown'),zod.literal('not_sent'),zod.literal(null)]).nullish(),
   "receipt": zod.union([zod.object({
   "ebmCheckedAt": zod.string().optional(),
   "ebmInvoice": zod.object({
@@ -3321,42 +4638,38 @@ export const RetryQtoneUtilityDeliveryResponse = zod.object({
 
 
 /**
- * Prepares a full service receipt and a short SMS link to a protected downloadable PDF after confirmed delivery. SMS submission status is reported separately from delivery.
+ * Prepares the full digital receipt details after confirmed delivery. Customer receipt SMS is disabled; SMS is reserved for one-time passcodes.
  */
 export const GetQtoneUtilityReceiptMessageParams = zod.object({
   "orderId": zod.coerce.string().uuid()
 })
 
 export const GetQtoneUtilityReceiptMessageResponse = zod.object({
-  "provider": zod.enum(['galaxy', 'swiftcome']),
-  "senderId": zod.enum(['IZERE', 'BEPAY']),
-  "smsStatus": zod.enum(['not_requested', 'sending', 'submitted', 'failed', 'unknown']),
-  "statusMessage": zod.string(),
-  "fullMessage": zod.string(),
-  "smsMessage": zod.string().nullable(),
-  "smsCharacters": zod.number().int().nullable(),
-  "smsAvailable": zod.boolean(),
-  "unavailableReason": zod.string().nullable()
+  "fullMessage": zod.string()
 })
 
 
 /**
- * Retries a failed QTONE PDF-receipt link SMS to the original payer through the configured sender. Automatic sending is initiated after confirmed payment and delivery. No cross-provider fallback or resend after submitted or uncertain requests.
+ * Creates a protected internal receipt reference for a signed Monetix WhatsApp session after confirmed payment and delivery. The reference is never sent to customers; WhatsApp receives the PDF as a document.
  */
-export const SendQtoneUtilityReceiptSmsParams = zod.object({
+export const CreateMonetixUtilityReceiptLinkParams = zod.object({
   "orderId": zod.coerce.string().uuid()
 })
 
-export const SendQtoneUtilityReceiptSmsResponse = zod.object({
-  "provider": zod.enum(['galaxy', 'swiftcome']),
-  "senderId": zod.enum(['IZERE', 'BEPAY']),
-  "smsStatus": zod.enum(['not_requested', 'sending', 'submitted', 'failed', 'unknown']),
-  "statusMessage": zod.string(),
-  "fullMessage": zod.string(),
-  "smsMessage": zod.string().nullable(),
-  "smsCharacters": zod.number().int().nullable(),
-  "smsAvailable": zod.boolean(),
-  "unavailableReason": zod.string().nullable()
+export const createMonetixUtilityReceiptLinkBodyReceiptTokenMin = 40;
+export const createMonetixUtilityReceiptLinkBodyReceiptTokenMax = 60;
+
+
+export const createMonetixUtilityReceiptLinkBodyReceiptTokenRegExp = new RegExp('^[A-Za-z0-9_-]+$');
+
+
+export const CreateMonetixUtilityReceiptLinkBody = zod.object({
+  "receiptToken": zod.string().min(createMonetixUtilityReceiptLinkBodyReceiptTokenMin).max(createMonetixUtilityReceiptLinkBodyReceiptTokenMax).regex(createMonetixUtilityReceiptLinkBodyReceiptTokenRegExp),
+  "receiptStatus": zod.enum(['accepted', 'failed', 'failed_pdf', 'unknown']).optional().describe('Internal result of an attempted WhatsApp PDF delivery.')
+})
+
+export const CreateMonetixUtilityReceiptLinkResponse = zod.object({
+  "receiptUrl": zod.string().url().nullable()
 })
 
 
@@ -3527,8 +4840,22 @@ export const getQtoneAdminUtilityReportResponseGrossPaidRwfMin = 0;
 
 export const getQtoneAdminUtilityReportResponseConfirmedCollectedRwfMin = 0;
 
+export const getQtoneAdminUtilityReportResponseDebitTotalRwfMin = 0;
+
+export const getQtoneAdminUtilityReportResponseCreditTotalRwfMin = 0;
+
+export const getQtoneAdminUtilityReportResponseOrdersItemTransfersItemAmountMin = 0;
+
 
 export const getQtoneAdminUtilityReportResponseOrdersItemCollectedAmountMin = 0;
+
+export const getQtoneAdminUtilityReportResponseOrdersItemDurationSecondsMin = 0;
+
+export const getQtoneAdminUtilityReportResponseOrdersItemDebitAmountMin = 0;
+
+export const getQtoneAdminUtilityReportResponseOrdersItemCreditAmountMin = 0;
+
+export const getQtoneAdminUtilityReportResponseOrdersItemFinancialEntriesItemAmountMin = 0;
 
 
 export const getQtoneAdminUtilityReportResponsePageSizeMax = 100;
@@ -3548,12 +4875,19 @@ export const GetQtoneAdminUtilityReportResponse = zod.object({
   "reviewOrders": zod.number().int().min(getQtoneAdminUtilityReportResponseReviewOrdersMin),
   "grossPaidRwf": zod.number().int().min(getQtoneAdminUtilityReportResponseGrossPaidRwfMin),
   "confirmedCollectedRwf": zod.number().int().min(getQtoneAdminUtilityReportResponseConfirmedCollectedRwfMin),
+  "debitTotalRwf": zod.number().int().min(getQtoneAdminUtilityReportResponseDebitTotalRwfMin).optional(),
+  "creditTotalRwf": zod.number().int().min(getQtoneAdminUtilityReportResponseCreditTotalRwfMin).optional(),
   "orders": zod.array(zod.object({
   "collectionTransactionReference": zod.string().nullish(),
   "transfers": zod.array(zod.object({
   "id": zod.string().nullable(),
   "transactionId": zod.string().nullable(),
-  "state": zod.enum(['pending', 'succeeded', 'failed', 'review'])
+  "providerReference": zod.string().nullable(),
+  "state": zod.enum(['pending', 'succeeded', 'failed', 'review']),
+  "amount": zod.number().int().min(getQtoneAdminUtilityReportResponseOrdersItemTransfersItemAmountMin).nullable(),
+  "beneficiary": zod.string().nullable(),
+  "recordedAt": zod.coerce.date().nullable(),
+  "confirmedAt": zod.coerce.date().nullable()
 })).optional(),
   "id": zod.string().uuid(),
   "serviceName": zod.string(),
@@ -3564,7 +4898,7 @@ export const GetQtoneAdminUtilityReportResponse = zod.object({
   "paymentStatus": zod.enum(['pending', 'succeeded', 'failed', 'review']),
   "deliveryStatus": zod.enum(['pending', 'succeeded', 'failed']),
   "paymentReference": zod.string().nullable(),
-  "collectionProvider": zod.enum(['besoft', 'playpawa', 'paypal']),
+  "collectionProvider": zod.enum(['besoft', 'playpawa', 'paypal', 'stripe']),
   "collectionProviderStatus": zod.string().nullable(),
   "collectionConfirmed": zod.boolean(),
   "collectedAmount": zod.number().int().min(getQtoneAdminUtilityReportResponseOrdersItemCollectedAmountMin).nullable(),
@@ -3572,6 +4906,23 @@ export const GetQtoneAdminUtilityReportResponse = zod.object({
   "maskedServiceAccount": zod.string(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
+  "paymentStartedAt": zod.coerce.date().nullable(),
+  "paymentConfirmedAt": zod.coerce.date().nullable(),
+  "deliveryCompletedAt": zod.coerce.date().nullable(),
+  "durationSeconds": zod.number().int().min(getQtoneAdminUtilityReportResponseOrdersItemDurationSecondsMin).nullable(),
+  "debitAmount": zod.number().int().min(getQtoneAdminUtilityReportResponseOrdersItemDebitAmountMin).nullable(),
+  "creditAmount": zod.number().int().min(getQtoneAdminUtilityReportResponseOrdersItemCreditAmountMin).nullable(),
+  "financialEntries": zod.array(zod.object({
+  "direction": zod.enum(['debit', 'credit']),
+  "amount": zod.number().int().min(getQtoneAdminUtilityReportResponseOrdersItemFinancialEntriesItemAmountMin),
+  "currencyCode": zod.enum(['RWF']),
+  "beneficiary": zod.string(),
+  "status": zod.string(),
+  "reference": zod.string().nullable(),
+  "providerReference": zod.string().nullable(),
+  "transferId": zod.string().nullable(),
+  "occurredAt": zod.coerce.date().nullable()
+})),
   "accessExpiresAt": zod.coerce.date().nullable(),
   "supportClaimStatus": zod.enum(['none', 'open', 'resolved']),
   "supportClaimNote": zod.string().nullable(),
@@ -3584,6 +4935,339 @@ export const GetQtoneAdminUtilityReportResponse = zod.object({
   "pageSize": zod.number().int().min(1).max(getQtoneAdminUtilityReportResponsePageSizeMax),
   "totalRows": zod.number().int().min(getQtoneAdminUtilityReportResponseTotalRowsMin),
   "totalPages": zod.number().int().min(1)
+})
+
+
+/**
+ * Lists administrator gift drafts and transfers with masked phone numbers, Rwanda and Tanzania BeSoft routes, and each recipient credit status.
+ */
+
+export const getMonetixAdminGiftsResponseRoutesItemCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const getMonetixAdminGiftsResponseRoutesItemCurrencyCodeRegExp = new RegExp('^[A-Z]{3}$');
+
+
+
+
+export const getMonetixAdminGiftsResponseGiftsItemAmountExclusiveMin = 0;
+export const getMonetixAdminGiftsResponseGiftsItemAmountMax = 1000000000000;
+
+export const getMonetixAdminGiftsResponseGiftsItemCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const getMonetixAdminGiftsResponseGiftsItemCurrencyCodeRegExp = new RegExp('^[A-Z]{3}$');
+export const getMonetixAdminGiftsResponseGiftsItemRecipientCreditsItemAmountMax = 1000000000000;
+
+
+
+export const GetMonetixAdminGiftsResponse = zod.object({
+  "generatedAt": zod.coerce.date(),
+  "providerStatus": zod.string(),
+  "routes": zod.array(zod.object({
+  "provider": zod.string().min(1),
+  "countryCode": zod.string().regex(getMonetixAdminGiftsResponseRoutesItemCountryCodeRegExp),
+  "currencyCode": zod.string().regex(getMonetixAdminGiftsResponseRoutesItemCurrencyCodeRegExp),
+  "debitMethod": zod.string().min(1),
+  "debitName": zod.string().min(1),
+  "creditMethod": zod.string().min(1),
+  "creditName": zod.string().min(1)
+})),
+  "gifts": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "giftName": zod.string(),
+  "amount": zod.number().gt(getMonetixAdminGiftsResponseGiftsItemAmountExclusiveMin).max(getMonetixAdminGiftsResponseGiftsItemAmountMax),
+  "countryCode": zod.string().regex(getMonetixAdminGiftsResponseGiftsItemCountryCodeRegExp),
+  "currencyCode": zod.string().regex(getMonetixAdminGiftsResponseGiftsItemCurrencyCodeRegExp),
+  "provider": zod.string(),
+  "debitMethod": zod.string(),
+  "creditMethod": zod.string(),
+  "maskedPayerPhone": zod.string(),
+  "maskedRecipientPhone": zod.string(),
+  "recipientCredits": zod.array(zod.object({
+  "maskedPhone": zod.string(),
+  "amount": zod.number().int().min(1).max(getMonetixAdminGiftsResponseGiftsItemRecipientCreditsItemAmountMax),
+  "status": zod.enum(['not_started', 'pending', 'succeeded', 'failed', 'review']),
+  "reference": zod.string().nullable()
+})),
+  "status": zod.enum(['draft', 'starting', 'awaiting_payer', 'processing', 'paid', 'failed', 'review']),
+  "providerTransactionId": zod.string().nullable(),
+  "providerStatus": zod.string().nullable(),
+  "debitReference": zod.string().nullable(),
+  "creditReference": zod.string().nullable(),
+  "failureCode": zod.string().nullable(),
+  "requestedAt": zod.coerce.date(),
+  "startedAt": zod.coerce.date().nullable(),
+  "paidAt": zod.coerce.date().nullable()
+}))
+})
+
+
+/**
+ * Creates an audited gift draft only; it does not start a debit or credit.
+ */
+export const createMonetixAdminGiftBodyGiftNameMin = 2;
+export const createMonetixAdminGiftBodyGiftNameMax = 100;
+
+export const createMonetixAdminGiftBodyPayerPhoneMin = 9;
+export const createMonetixAdminGiftBodyPayerPhoneMax = 20;
+
+export const createMonetixAdminGiftBodyRecipientCreditsItemPhoneMin = 9;
+export const createMonetixAdminGiftBodyRecipientCreditsItemPhoneMax = 20;
+
+export const createMonetixAdminGiftBodyRecipientCreditsItemAmountMax = 1000000000000;
+
+export const createMonetixAdminGiftBodyRecipientCreditsMax = 20;
+
+
+
+export const CreateMonetixAdminGiftBody = zod.object({
+  "giftName": zod.string().min(createMonetixAdminGiftBodyGiftNameMin).max(createMonetixAdminGiftBodyGiftNameMax),
+  "countryCode": zod.enum(['RW', 'TZ']),
+  "payerPhone": zod.string().min(createMonetixAdminGiftBodyPayerPhoneMin).max(createMonetixAdminGiftBodyPayerPhoneMax),
+  "recipientCredits": zod.array(zod.object({
+  "phone": zod.string().min(createMonetixAdminGiftBodyRecipientCreditsItemPhoneMin).max(createMonetixAdminGiftBodyRecipientCreditsItemPhoneMax),
+  "amount": zod.number().int().min(1).max(createMonetixAdminGiftBodyRecipientCreditsItemAmountMax)
+})).min(1).max(createMonetixAdminGiftBodyRecipientCreditsMax)
+})
+
+export const createMonetixAdminGiftResponseAmountExclusiveMin = 0;
+export const createMonetixAdminGiftResponseAmountMax = 1000000000000;
+
+export const createMonetixAdminGiftResponseCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const createMonetixAdminGiftResponseCurrencyCodeRegExp = new RegExp('^[A-Z]{3}$');
+export const createMonetixAdminGiftResponseRecipientCreditsItemAmountMax = 1000000000000;
+
+
+
+export const CreateMonetixAdminGiftResponse = zod.object({
+  "id": zod.string().uuid(),
+  "giftName": zod.string(),
+  "amount": zod.number().gt(createMonetixAdminGiftResponseAmountExclusiveMin).max(createMonetixAdminGiftResponseAmountMax),
+  "countryCode": zod.string().regex(createMonetixAdminGiftResponseCountryCodeRegExp),
+  "currencyCode": zod.string().regex(createMonetixAdminGiftResponseCurrencyCodeRegExp),
+  "provider": zod.string(),
+  "debitMethod": zod.string(),
+  "creditMethod": zod.string(),
+  "maskedPayerPhone": zod.string(),
+  "maskedRecipientPhone": zod.string(),
+  "recipientCredits": zod.array(zod.object({
+  "maskedPhone": zod.string(),
+  "amount": zod.number().int().min(1).max(createMonetixAdminGiftResponseRecipientCreditsItemAmountMax),
+  "status": zod.enum(['not_started', 'pending', 'succeeded', 'failed', 'review']),
+  "reference": zod.string().nullable()
+})),
+  "status": zod.enum(['draft', 'starting', 'awaiting_payer', 'processing', 'paid', 'failed', 'review']),
+  "providerTransactionId": zod.string().nullable(),
+  "providerStatus": zod.string().nullable(),
+  "debitReference": zod.string().nullable(),
+  "creditReference": zod.string().nullable(),
+  "failureCode": zod.string().nullable(),
+  "requestedAt": zod.coerce.date(),
+  "startedAt": zod.coerce.date().nullable(),
+  "paidAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * After explicit administrator confirmation, asks BeSoft for one debit and multiple recipient credits. The payer must approve the Mobile Money prompt.
+ */
+export const StartMonetixAdminGiftParams = zod.object({
+  "giftId": zod.coerce.string().uuid()
+})
+
+export const startMonetixAdminGiftBodyConfirmPayerLast4RegExp = new RegExp('^[0-9]{4}$');
+export const startMonetixAdminGiftBodyConfirmRecipientLast4sItemRegExp = new RegExp('^[0-9]{4}$');
+export const startMonetixAdminGiftBodyConfirmRecipientLast4sMax = 20;
+
+
+
+export const StartMonetixAdminGiftBody = zod.object({
+  "confirmPayerLast4": zod.string().regex(startMonetixAdminGiftBodyConfirmPayerLast4RegExp),
+  "confirmRecipientLast4s": zod.array(zod.string().regex(startMonetixAdminGiftBodyConfirmRecipientLast4sItemRegExp)).min(1).max(startMonetixAdminGiftBodyConfirmRecipientLast4sMax)
+})
+
+export const startMonetixAdminGiftResponseAmountExclusiveMin = 0;
+export const startMonetixAdminGiftResponseAmountMax = 1000000000000;
+
+export const startMonetixAdminGiftResponseCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const startMonetixAdminGiftResponseCurrencyCodeRegExp = new RegExp('^[A-Z]{3}$');
+export const startMonetixAdminGiftResponseRecipientCreditsItemAmountMax = 1000000000000;
+
+
+
+export const StartMonetixAdminGiftResponse = zod.object({
+  "id": zod.string().uuid(),
+  "giftName": zod.string(),
+  "amount": zod.number().gt(startMonetixAdminGiftResponseAmountExclusiveMin).max(startMonetixAdminGiftResponseAmountMax),
+  "countryCode": zod.string().regex(startMonetixAdminGiftResponseCountryCodeRegExp),
+  "currencyCode": zod.string().regex(startMonetixAdminGiftResponseCurrencyCodeRegExp),
+  "provider": zod.string(),
+  "debitMethod": zod.string(),
+  "creditMethod": zod.string(),
+  "maskedPayerPhone": zod.string(),
+  "maskedRecipientPhone": zod.string(),
+  "recipientCredits": zod.array(zod.object({
+  "maskedPhone": zod.string(),
+  "amount": zod.number().int().min(1).max(startMonetixAdminGiftResponseRecipientCreditsItemAmountMax),
+  "status": zod.enum(['not_started', 'pending', 'succeeded', 'failed', 'review']),
+  "reference": zod.string().nullable()
+})),
+  "status": zod.enum(['draft', 'starting', 'awaiting_payer', 'processing', 'paid', 'failed', 'review']),
+  "providerTransactionId": zod.string().nullable(),
+  "providerStatus": zod.string().nullable(),
+  "debitReference": zod.string().nullable(),
+  "creditReference": zod.string().nullable(),
+  "failureCode": zod.string().nullable(),
+  "requestedAt": zod.coerce.date(),
+  "startedAt": zod.coerce.date().nullable(),
+  "paidAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * Reads the existing BeSoft debit and credit status without creating another transfer.
+ */
+export const RefreshMonetixAdminGiftParams = zod.object({
+  "giftId": zod.coerce.string().uuid()
+})
+
+export const refreshMonetixAdminGiftResponseAmountExclusiveMin = 0;
+export const refreshMonetixAdminGiftResponseAmountMax = 1000000000000;
+
+export const refreshMonetixAdminGiftResponseCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const refreshMonetixAdminGiftResponseCurrencyCodeRegExp = new RegExp('^[A-Z]{3}$');
+export const refreshMonetixAdminGiftResponseRecipientCreditsItemAmountMax = 1000000000000;
+
+
+
+export const RefreshMonetixAdminGiftResponse = zod.object({
+  "id": zod.string().uuid(),
+  "giftName": zod.string(),
+  "amount": zod.number().gt(refreshMonetixAdminGiftResponseAmountExclusiveMin).max(refreshMonetixAdminGiftResponseAmountMax),
+  "countryCode": zod.string().regex(refreshMonetixAdminGiftResponseCountryCodeRegExp),
+  "currencyCode": zod.string().regex(refreshMonetixAdminGiftResponseCurrencyCodeRegExp),
+  "provider": zod.string(),
+  "debitMethod": zod.string(),
+  "creditMethod": zod.string(),
+  "maskedPayerPhone": zod.string(),
+  "maskedRecipientPhone": zod.string(),
+  "recipientCredits": zod.array(zod.object({
+  "maskedPhone": zod.string(),
+  "amount": zod.number().int().min(1).max(refreshMonetixAdminGiftResponseRecipientCreditsItemAmountMax),
+  "status": zod.enum(['not_started', 'pending', 'succeeded', 'failed', 'review']),
+  "reference": zod.string().nullable()
+})),
+  "status": zod.enum(['draft', 'starting', 'awaiting_payer', 'processing', 'paid', 'failed', 'review']),
+  "providerTransactionId": zod.string().nullable(),
+  "providerStatus": zod.string().nullable(),
+  "debitReference": zod.string().nullable(),
+  "creditReference": zod.string().nullable(),
+  "failureCode": zod.string().nullable(),
+  "requestedAt": zod.coerce.date(),
+  "startedAt": zod.coerce.date().nullable(),
+  "paidAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * Lists recent masked PlayPawa test transfers and whether a live test can be submitted.
+ */
+export const GetMonetixPlayPawaTestsResponse = zod.object({
+  "providerConfigured": zod.boolean(),
+  "tests": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "maskedPhone": zod.string(),
+  "amount": zod.literal(100),
+  "collectionAmount": zod.literal(98),
+  "cashbackAmount": zod.literal(2),
+  "status": zod.enum(['starting', 'awaiting_payer', 'processing', 'paid', 'failed', 'review']),
+  "providerStatus": zod.string().nullable(),
+  "collectionId": zod.string().nullable(),
+  "collectionReference": zod.string().nullable(),
+  "collectionStatus": zod.string().nullable(),
+  "collectionTransferId": zod.string().nullable(),
+  "collectionTransferReference": zod.string().nullable(),
+  "collectionTransferStatus": zod.string().nullable(),
+  "collectionNetworkReference": zod.string().nullable(),
+  "cashbackTransferId": zod.string().nullable(),
+  "cashbackTransferReference": zod.string().nullable(),
+  "cashbackTransferStatus": zod.string().nullable(),
+  "cashbackNetworkReference": zod.string().nullable(),
+  "failureCode": zod.string().nullable(),
+  "requestedAt": zod.coerce.date(),
+  "paidAt": zod.coerce.date().nullable()
+}))
+})
+
+
+/**
+ * Sends one live RWF 100 PlayPawa collection-transfer request: RWF 98 collection and RWF 2 cashback to the same payer number. The payer must approve the debit on their phone.
+ */
+export const createMonetixPlayPawaTestBodyPhoneNumberMin = 9;
+export const createMonetixPlayPawaTestBodyPhoneNumberMax = 16;
+
+
+export const createMonetixPlayPawaTestBodyPhoneNumberRegExp = new RegExp('^\\+[1-9][0-9]{7,14}$');
+export const createMonetixPlayPawaTestBodyConfirmPhoneLast4RegExp = new RegExp('^[0-9]{4}$');
+
+
+export const CreateMonetixPlayPawaTestBody = zod.object({
+  "phoneNumber": zod.string().min(createMonetixPlayPawaTestBodyPhoneNumberMin).max(createMonetixPlayPawaTestBodyPhoneNumberMax).regex(createMonetixPlayPawaTestBodyPhoneNumberRegExp),
+  "confirmPhoneLast4": zod.string().regex(createMonetixPlayPawaTestBodyConfirmPhoneLast4RegExp),
+  "acknowledgeExactSplit": zod.literal(true)
+})
+
+export const CreateMonetixPlayPawaTestResponse = zod.object({
+  "id": zod.string().uuid(),
+  "maskedPhone": zod.string(),
+  "amount": zod.literal(100),
+  "collectionAmount": zod.literal(98),
+  "cashbackAmount": zod.literal(2),
+  "status": zod.enum(['starting', 'awaiting_payer', 'processing', 'paid', 'failed', 'review']),
+  "providerStatus": zod.string().nullable(),
+  "collectionId": zod.string().nullable(),
+  "collectionReference": zod.string().nullable(),
+  "collectionStatus": zod.string().nullable(),
+  "collectionTransferId": zod.string().nullable(),
+  "collectionTransferReference": zod.string().nullable(),
+  "collectionTransferStatus": zod.string().nullable(),
+  "collectionNetworkReference": zod.string().nullable(),
+  "cashbackTransferId": zod.string().nullable(),
+  "cashbackTransferReference": zod.string().nullable(),
+  "cashbackTransferStatus": zod.string().nullable(),
+  "cashbackNetworkReference": zod.string().nullable(),
+  "failureCode": zod.string().nullable(),
+  "requestedAt": zod.coerce.date(),
+  "paidAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * Checks the existing collection and transfer references without submitting another payment.
+ */
+export const RefreshMonetixPlayPawaTestParams = zod.object({
+  "testId": zod.coerce.string().uuid()
+})
+
+export const RefreshMonetixPlayPawaTestResponse = zod.object({
+  "id": zod.string().uuid(),
+  "maskedPhone": zod.string(),
+  "amount": zod.literal(100),
+  "collectionAmount": zod.literal(98),
+  "cashbackAmount": zod.literal(2),
+  "status": zod.enum(['starting', 'awaiting_payer', 'processing', 'paid', 'failed', 'review']),
+  "providerStatus": zod.string().nullable(),
+  "collectionId": zod.string().nullable(),
+  "collectionReference": zod.string().nullable(),
+  "collectionStatus": zod.string().nullable(),
+  "collectionTransferId": zod.string().nullable(),
+  "collectionTransferReference": zod.string().nullable(),
+  "collectionTransferStatus": zod.string().nullable(),
+  "collectionNetworkReference": zod.string().nullable(),
+  "cashbackTransferId": zod.string().nullable(),
+  "cashbackTransferReference": zod.string().nullable(),
+  "cashbackTransferStatus": zod.string().nullable(),
+  "cashbackNetworkReference": zod.string().nullable(),
+  "failureCode": zod.string().nullable(),
+  "requestedAt": zod.coerce.date(),
+  "paidAt": zod.coerce.date().nullable()
 })
 
 
@@ -3884,7 +5568,7 @@ export const VerifyQtoneLoginCodeResponse = zod.object({
   "primaryCategory": zod.string(),
   "avatarUrl": zod.string().nullable(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(verifyQtoneLoginCodeResponseCreatorProfileOneSocialLinksItemUrlMax)
 })),
   "status": zod.enum(['pending_approval', 'active', 'suspended']),
@@ -3957,7 +5641,7 @@ export const SwitchQtoneAuthAccountResponse = zod.object({
   "primaryCategory": zod.string(),
   "avatarUrl": zod.string().nullable(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(switchQtoneAuthAccountResponseCreatorProfileOneSocialLinksItemUrlMax)
 })),
   "status": zod.enum(['pending_approval', 'active', 'suspended']),
@@ -4074,7 +5758,7 @@ export const GetQtoneMyCreatorProfileResponse = zod.union([zod.object({
   "primaryCategory": zod.string(),
   "avatarUrl": zod.string().nullable(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(getQtoneMyCreatorProfileResponseOneSocialLinksItemUrlMax)
 })),
   "status": zod.enum(['pending_approval', 'active', 'suspended']),
@@ -4105,7 +5789,7 @@ export const saveQtoneMyCreatorProfileBodyAvatarUrlMax = 500;
 
 export const saveQtoneMyCreatorProfileBodySocialLinksItemUrlMax = 500;
 
-export const saveQtoneMyCreatorProfileBodySocialLinksMax = 10;
+export const saveQtoneMyCreatorProfileBodySocialLinksMax = 20;
 
 
 
@@ -4117,7 +5801,7 @@ export const SaveQtoneMyCreatorProfileBody = zod.object({
   "primaryCategory": zod.string().min(saveQtoneMyCreatorProfileBodyPrimaryCategoryMin).max(saveQtoneMyCreatorProfileBodyPrimaryCategoryMax),
   "avatarUrl": zod.string().max(saveQtoneMyCreatorProfileBodyAvatarUrlMax).nullish(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(saveQtoneMyCreatorProfileBodySocialLinksItemUrlMax)
 })).max(saveQtoneMyCreatorProfileBodySocialLinksMax)
 })
@@ -4135,7 +5819,7 @@ export const SaveQtoneMyCreatorProfileResponse = zod.object({
   "primaryCategory": zod.string(),
   "avatarUrl": zod.string().nullable(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(saveQtoneMyCreatorProfileResponseSocialLinksItemUrlMax)
 })),
   "status": zod.enum(['pending_approval', 'active', 'suspended']),
@@ -4166,7 +5850,7 @@ export const listQtoneMyCreatorProfileChangeRequestsResponseProposedProfileAvata
 
 export const listQtoneMyCreatorProfileChangeRequestsResponseProposedProfileSocialLinksItemUrlMax = 500;
 
-export const listQtoneMyCreatorProfileChangeRequestsResponseProposedProfileSocialLinksMax = 10;
+export const listQtoneMyCreatorProfileChangeRequestsResponseProposedProfileSocialLinksMax = 20;
 
 
 
@@ -4181,7 +5865,7 @@ export const ListQtoneMyCreatorProfileChangeRequestsResponseItem = zod.object({
   "primaryCategory": zod.string().min(listQtoneMyCreatorProfileChangeRequestsResponseProposedProfilePrimaryCategoryMin).max(listQtoneMyCreatorProfileChangeRequestsResponseProposedProfilePrimaryCategoryMax),
   "avatarUrl": zod.string().max(listQtoneMyCreatorProfileChangeRequestsResponseProposedProfileAvatarUrlMax).nullish(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(listQtoneMyCreatorProfileChangeRequestsResponseProposedProfileSocialLinksItemUrlMax)
 })).max(listQtoneMyCreatorProfileChangeRequestsResponseProposedProfileSocialLinksMax)
 }),
@@ -4215,7 +5899,7 @@ export const startQtoneCreatorProfileChangeRequestBodyProfileAvatarUrlMax = 500;
 
 export const startQtoneCreatorProfileChangeRequestBodyProfileSocialLinksItemUrlMax = 500;
 
-export const startQtoneCreatorProfileChangeRequestBodyProfileSocialLinksMax = 10;
+export const startQtoneCreatorProfileChangeRequestBodyProfileSocialLinksMax = 20;
 
 
 
@@ -4229,7 +5913,7 @@ export const StartQtoneCreatorProfileChangeRequestBody = zod.object({
   "primaryCategory": zod.string().min(startQtoneCreatorProfileChangeRequestBodyProfilePrimaryCategoryMin).max(startQtoneCreatorProfileChangeRequestBodyProfilePrimaryCategoryMax),
   "avatarUrl": zod.string().max(startQtoneCreatorProfileChangeRequestBodyProfileAvatarUrlMax).nullish(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(startQtoneCreatorProfileChangeRequestBodyProfileSocialLinksItemUrlMax)
 })).max(startQtoneCreatorProfileChangeRequestBodyProfileSocialLinksMax)
 })
@@ -4255,7 +5939,7 @@ export const startQtoneCreatorProfileChangeRequestResponseProposedProfileAvatarU
 
 export const startQtoneCreatorProfileChangeRequestResponseProposedProfileSocialLinksItemUrlMax = 500;
 
-export const startQtoneCreatorProfileChangeRequestResponseProposedProfileSocialLinksMax = 10;
+export const startQtoneCreatorProfileChangeRequestResponseProposedProfileSocialLinksMax = 20;
 
 
 
@@ -4270,7 +5954,7 @@ export const StartQtoneCreatorProfileChangeRequestResponse = zod.object({
   "primaryCategory": zod.string().min(startQtoneCreatorProfileChangeRequestResponseProposedProfilePrimaryCategoryMin).max(startQtoneCreatorProfileChangeRequestResponseProposedProfilePrimaryCategoryMax),
   "avatarUrl": zod.string().max(startQtoneCreatorProfileChangeRequestResponseProposedProfileAvatarUrlMax).nullish(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(startQtoneCreatorProfileChangeRequestResponseProposedProfileSocialLinksItemUrlMax)
 })).max(startQtoneCreatorProfileChangeRequestResponseProposedProfileSocialLinksMax)
 }),
@@ -4312,7 +5996,7 @@ export const verifyQtoneCreatorProfileChangeRequestResponseProposedProfileAvatar
 
 export const verifyQtoneCreatorProfileChangeRequestResponseProposedProfileSocialLinksItemUrlMax = 500;
 
-export const verifyQtoneCreatorProfileChangeRequestResponseProposedProfileSocialLinksMax = 10;
+export const verifyQtoneCreatorProfileChangeRequestResponseProposedProfileSocialLinksMax = 20;
 
 
 
@@ -4327,7 +6011,7 @@ export const VerifyQtoneCreatorProfileChangeRequestResponse = zod.object({
   "primaryCategory": zod.string().min(verifyQtoneCreatorProfileChangeRequestResponseProposedProfilePrimaryCategoryMin).max(verifyQtoneCreatorProfileChangeRequestResponseProposedProfilePrimaryCategoryMax),
   "avatarUrl": zod.string().max(verifyQtoneCreatorProfileChangeRequestResponseProposedProfileAvatarUrlMax).nullish(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(verifyQtoneCreatorProfileChangeRequestResponseProposedProfileSocialLinksItemUrlMax)
 })).max(verifyQtoneCreatorProfileChangeRequestResponseProposedProfileSocialLinksMax)
 }),
@@ -4469,7 +6153,46 @@ export const AddQtoneImportedPostParams = zod.object({
   "postId": zod.coerce.string().uuid()
 })
 
+export const addQtoneImportedPostResponseReleaseOneArtistMin = 2;
+export const addQtoneImportedPostResponseReleaseOneArtistMax = 180;
+
+export const addQtoneImportedPostResponseReleaseOneReleaseTitleMin = 2;
+export const addQtoneImportedPostResponseReleaseOneReleaseTitleMax = 180;
+
+export const addQtoneImportedPostResponseReleaseOneAlbumTitleMax = 180;
+
+export const addQtoneImportedPostResponseReleaseOneTrackNumberMax = 999;
+
+export const addQtoneImportedPostResponseReleaseOneReleaseDateRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+export const addQtoneImportedPostResponseReleaseOneGenreMax = 80;
+
+export const addQtoneImportedPostResponseReleaseOneLanguageMax = 80;
+
+export const addQtoneImportedPostResponseReleaseOneIsrcRegExp = new RegExp('^$|^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$');
+export const addQtoneImportedPostResponseReleaseOneCreditsMax = 2000;
+
+export const addQtoneImportedPostResponseReleaseOneRightsDeclarationMin = 5;
+export const addQtoneImportedPostResponseReleaseOneRightsDeclarationMax = 2000;
+
+
+
 export const AddQtoneImportedPostResponse = zod.object({
+  "release": zod.union([zod.object({
+  "kind": zod.enum(['music', 'podcast']),
+  "artist": zod.string().min(addQtoneImportedPostResponseReleaseOneArtistMin).max(addQtoneImportedPostResponseReleaseOneArtistMax),
+  "releaseTitle": zod.string().min(addQtoneImportedPostResponseReleaseOneReleaseTitleMin).max(addQtoneImportedPostResponseReleaseOneReleaseTitleMax),
+  "albumTitle": zod.string().max(addQtoneImportedPostResponseReleaseOneAlbumTitleMax).optional(),
+  "trackNumber": zod.number().int().min(1).max(addQtoneImportedPostResponseReleaseOneTrackNumberMax).optional(),
+  "releaseDate": zod.string().regex(addQtoneImportedPostResponseReleaseOneReleaseDateRegExp).optional(),
+  "genre": zod.string().max(addQtoneImportedPostResponseReleaseOneGenreMax).optional(),
+  "language": zod.string().max(addQtoneImportedPostResponseReleaseOneLanguageMax).optional(),
+  "isrc": zod.string().regex(addQtoneImportedPostResponseReleaseOneIsrcRegExp).optional(),
+  "credits": zod.string().max(addQtoneImportedPostResponseReleaseOneCreditsMax).optional(),
+  "explicit": zod.boolean(),
+  "rightsBasis": zod.enum(['owner', 'licensed']),
+  "rightsDeclaration": zod.string().min(addQtoneImportedPostResponseReleaseOneRightsDeclarationMin).max(addQtoneImportedPostResponseReleaseOneRightsDeclarationMax),
+  "ownershipConfirmed": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.string().uuid(),
   "title": zod.string(),
   "description": zod.string(),
@@ -4489,7 +6212,46 @@ export const AddQtoneImportedPostResponse = zod.object({
 })
 
 
+export const listQtoneMyContentResponseReleaseOneArtistMin = 2;
+export const listQtoneMyContentResponseReleaseOneArtistMax = 180;
+
+export const listQtoneMyContentResponseReleaseOneReleaseTitleMin = 2;
+export const listQtoneMyContentResponseReleaseOneReleaseTitleMax = 180;
+
+export const listQtoneMyContentResponseReleaseOneAlbumTitleMax = 180;
+
+export const listQtoneMyContentResponseReleaseOneTrackNumberMax = 999;
+
+export const listQtoneMyContentResponseReleaseOneReleaseDateRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+export const listQtoneMyContentResponseReleaseOneGenreMax = 80;
+
+export const listQtoneMyContentResponseReleaseOneLanguageMax = 80;
+
+export const listQtoneMyContentResponseReleaseOneIsrcRegExp = new RegExp('^$|^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$');
+export const listQtoneMyContentResponseReleaseOneCreditsMax = 2000;
+
+export const listQtoneMyContentResponseReleaseOneRightsDeclarationMin = 5;
+export const listQtoneMyContentResponseReleaseOneRightsDeclarationMax = 2000;
+
+
+
 export const ListQtoneMyContentResponseItem = zod.object({
+  "release": zod.union([zod.object({
+  "kind": zod.enum(['music', 'podcast']),
+  "artist": zod.string().min(listQtoneMyContentResponseReleaseOneArtistMin).max(listQtoneMyContentResponseReleaseOneArtistMax),
+  "releaseTitle": zod.string().min(listQtoneMyContentResponseReleaseOneReleaseTitleMin).max(listQtoneMyContentResponseReleaseOneReleaseTitleMax),
+  "albumTitle": zod.string().max(listQtoneMyContentResponseReleaseOneAlbumTitleMax).optional(),
+  "trackNumber": zod.number().int().min(1).max(listQtoneMyContentResponseReleaseOneTrackNumberMax).optional(),
+  "releaseDate": zod.string().regex(listQtoneMyContentResponseReleaseOneReleaseDateRegExp).optional(),
+  "genre": zod.string().max(listQtoneMyContentResponseReleaseOneGenreMax).optional(),
+  "language": zod.string().max(listQtoneMyContentResponseReleaseOneLanguageMax).optional(),
+  "isrc": zod.string().regex(listQtoneMyContentResponseReleaseOneIsrcRegExp).optional(),
+  "credits": zod.string().max(listQtoneMyContentResponseReleaseOneCreditsMax).optional(),
+  "explicit": zod.boolean(),
+  "rightsBasis": zod.enum(['owner', 'licensed']),
+  "rightsDeclaration": zod.string().min(listQtoneMyContentResponseReleaseOneRightsDeclarationMin).max(listQtoneMyContentResponseReleaseOneRightsDeclarationMax),
+  "ownershipConfirmed": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.string().uuid(),
   "title": zod.string(),
   "description": zod.string(),
@@ -4510,6 +6272,27 @@ export const ListQtoneMyContentResponseItem = zod.object({
 export const ListQtoneMyContentResponse = zod.array(ListQtoneMyContentResponseItem)
 
 
+export const createQtoneContentBodyReleaseOneArtistMin = 2;
+export const createQtoneContentBodyReleaseOneArtistMax = 180;
+
+export const createQtoneContentBodyReleaseOneReleaseTitleMin = 2;
+export const createQtoneContentBodyReleaseOneReleaseTitleMax = 180;
+
+export const createQtoneContentBodyReleaseOneAlbumTitleMax = 180;
+
+export const createQtoneContentBodyReleaseOneTrackNumberMax = 999;
+
+export const createQtoneContentBodyReleaseOneReleaseDateRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+export const createQtoneContentBodyReleaseOneGenreMax = 80;
+
+export const createQtoneContentBodyReleaseOneLanguageMax = 80;
+
+export const createQtoneContentBodyReleaseOneIsrcRegExp = new RegExp('^$|^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$');
+export const createQtoneContentBodyReleaseOneCreditsMax = 2000;
+
+export const createQtoneContentBodyReleaseOneRightsDeclarationMin = 5;
+export const createQtoneContentBodyReleaseOneRightsDeclarationMax = 2000;
+
 export const createQtoneContentBodyTitleMin = 2;
 export const createQtoneContentBodyTitleMax = 180;
 
@@ -4521,6 +6304,22 @@ export const createQtoneContentBodyCategoryMax = 80;
 
 
 export const CreateQtoneContentBody = zod.object({
+  "release": zod.union([zod.object({
+  "kind": zod.enum(['music', 'podcast']),
+  "artist": zod.string().min(createQtoneContentBodyReleaseOneArtistMin).max(createQtoneContentBodyReleaseOneArtistMax),
+  "releaseTitle": zod.string().min(createQtoneContentBodyReleaseOneReleaseTitleMin).max(createQtoneContentBodyReleaseOneReleaseTitleMax),
+  "albumTitle": zod.string().max(createQtoneContentBodyReleaseOneAlbumTitleMax).optional(),
+  "trackNumber": zod.number().int().min(1).max(createQtoneContentBodyReleaseOneTrackNumberMax).optional(),
+  "releaseDate": zod.string().regex(createQtoneContentBodyReleaseOneReleaseDateRegExp).optional(),
+  "genre": zod.string().max(createQtoneContentBodyReleaseOneGenreMax).optional(),
+  "language": zod.string().max(createQtoneContentBodyReleaseOneLanguageMax).optional(),
+  "isrc": zod.string().regex(createQtoneContentBodyReleaseOneIsrcRegExp).optional(),
+  "credits": zod.string().max(createQtoneContentBodyReleaseOneCreditsMax).optional(),
+  "explicit": zod.boolean(),
+  "rightsBasis": zod.enum(['owner', 'licensed']),
+  "rightsDeclaration": zod.string().min(createQtoneContentBodyReleaseOneRightsDeclarationMin).max(createQtoneContentBodyReleaseOneRightsDeclarationMax),
+  "ownershipConfirmed": zod.boolean()
+}),zod.null()]).optional(),
   "title": zod.string().min(createQtoneContentBodyTitleMin).max(createQtoneContentBodyTitleMax),
   "description": zod.string().max(createQtoneContentBodyDescriptionMax),
   "category": zod.string().min(createQtoneContentBodyCategoryMin).max(createQtoneContentBodyCategoryMax),
@@ -4529,7 +6328,46 @@ export const CreateQtoneContentBody = zod.object({
   "thumbnailAssetId": zod.string().uuid().nullish()
 })
 
+export const createQtoneContentResponseReleaseOneArtistMin = 2;
+export const createQtoneContentResponseReleaseOneArtistMax = 180;
+
+export const createQtoneContentResponseReleaseOneReleaseTitleMin = 2;
+export const createQtoneContentResponseReleaseOneReleaseTitleMax = 180;
+
+export const createQtoneContentResponseReleaseOneAlbumTitleMax = 180;
+
+export const createQtoneContentResponseReleaseOneTrackNumberMax = 999;
+
+export const createQtoneContentResponseReleaseOneReleaseDateRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+export const createQtoneContentResponseReleaseOneGenreMax = 80;
+
+export const createQtoneContentResponseReleaseOneLanguageMax = 80;
+
+export const createQtoneContentResponseReleaseOneIsrcRegExp = new RegExp('^$|^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$');
+export const createQtoneContentResponseReleaseOneCreditsMax = 2000;
+
+export const createQtoneContentResponseReleaseOneRightsDeclarationMin = 5;
+export const createQtoneContentResponseReleaseOneRightsDeclarationMax = 2000;
+
+
+
 export const CreateQtoneContentResponse = zod.object({
+  "release": zod.union([zod.object({
+  "kind": zod.enum(['music', 'podcast']),
+  "artist": zod.string().min(createQtoneContentResponseReleaseOneArtistMin).max(createQtoneContentResponseReleaseOneArtistMax),
+  "releaseTitle": zod.string().min(createQtoneContentResponseReleaseOneReleaseTitleMin).max(createQtoneContentResponseReleaseOneReleaseTitleMax),
+  "albumTitle": zod.string().max(createQtoneContentResponseReleaseOneAlbumTitleMax).optional(),
+  "trackNumber": zod.number().int().min(1).max(createQtoneContentResponseReleaseOneTrackNumberMax).optional(),
+  "releaseDate": zod.string().regex(createQtoneContentResponseReleaseOneReleaseDateRegExp).optional(),
+  "genre": zod.string().max(createQtoneContentResponseReleaseOneGenreMax).optional(),
+  "language": zod.string().max(createQtoneContentResponseReleaseOneLanguageMax).optional(),
+  "isrc": zod.string().regex(createQtoneContentResponseReleaseOneIsrcRegExp).optional(),
+  "credits": zod.string().max(createQtoneContentResponseReleaseOneCreditsMax).optional(),
+  "explicit": zod.boolean(),
+  "rightsBasis": zod.enum(['owner', 'licensed']),
+  "rightsDeclaration": zod.string().min(createQtoneContentResponseReleaseOneRightsDeclarationMin).max(createQtoneContentResponseReleaseOneRightsDeclarationMax),
+  "ownershipConfirmed": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.string().uuid(),
   "title": zod.string(),
   "description": zod.string(),
@@ -4553,6 +6391,27 @@ export const UpdateQtoneContentParams = zod.object({
   "contentId": zod.coerce.string().uuid()
 })
 
+export const updateQtoneContentBodyReleaseOneArtistMin = 2;
+export const updateQtoneContentBodyReleaseOneArtistMax = 180;
+
+export const updateQtoneContentBodyReleaseOneReleaseTitleMin = 2;
+export const updateQtoneContentBodyReleaseOneReleaseTitleMax = 180;
+
+export const updateQtoneContentBodyReleaseOneAlbumTitleMax = 180;
+
+export const updateQtoneContentBodyReleaseOneTrackNumberMax = 999;
+
+export const updateQtoneContentBodyReleaseOneReleaseDateRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+export const updateQtoneContentBodyReleaseOneGenreMax = 80;
+
+export const updateQtoneContentBodyReleaseOneLanguageMax = 80;
+
+export const updateQtoneContentBodyReleaseOneIsrcRegExp = new RegExp('^$|^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$');
+export const updateQtoneContentBodyReleaseOneCreditsMax = 2000;
+
+export const updateQtoneContentBodyReleaseOneRightsDeclarationMin = 5;
+export const updateQtoneContentBodyReleaseOneRightsDeclarationMax = 2000;
+
 export const updateQtoneContentBodyTitleMin = 2;
 export const updateQtoneContentBodyTitleMax = 180;
 
@@ -4564,6 +6423,22 @@ export const updateQtoneContentBodyCategoryMax = 80;
 
 
 export const UpdateQtoneContentBody = zod.object({
+  "release": zod.union([zod.object({
+  "kind": zod.enum(['music', 'podcast']),
+  "artist": zod.string().min(updateQtoneContentBodyReleaseOneArtistMin).max(updateQtoneContentBodyReleaseOneArtistMax),
+  "releaseTitle": zod.string().min(updateQtoneContentBodyReleaseOneReleaseTitleMin).max(updateQtoneContentBodyReleaseOneReleaseTitleMax),
+  "albumTitle": zod.string().max(updateQtoneContentBodyReleaseOneAlbumTitleMax).optional(),
+  "trackNumber": zod.number().int().min(1).max(updateQtoneContentBodyReleaseOneTrackNumberMax).optional(),
+  "releaseDate": zod.string().regex(updateQtoneContentBodyReleaseOneReleaseDateRegExp).optional(),
+  "genre": zod.string().max(updateQtoneContentBodyReleaseOneGenreMax).optional(),
+  "language": zod.string().max(updateQtoneContentBodyReleaseOneLanguageMax).optional(),
+  "isrc": zod.string().regex(updateQtoneContentBodyReleaseOneIsrcRegExp).optional(),
+  "credits": zod.string().max(updateQtoneContentBodyReleaseOneCreditsMax).optional(),
+  "explicit": zod.boolean(),
+  "rightsBasis": zod.enum(['owner', 'licensed']),
+  "rightsDeclaration": zod.string().min(updateQtoneContentBodyReleaseOneRightsDeclarationMin).max(updateQtoneContentBodyReleaseOneRightsDeclarationMax),
+  "ownershipConfirmed": zod.boolean()
+}),zod.null()]).optional(),
   "title": zod.string().min(updateQtoneContentBodyTitleMin).max(updateQtoneContentBodyTitleMax).optional(),
   "description": zod.string().max(updateQtoneContentBodyDescriptionMax).optional(),
   "category": zod.string().min(updateQtoneContentBodyCategoryMin).max(updateQtoneContentBodyCategoryMax).optional(),
@@ -4573,7 +6448,46 @@ export const UpdateQtoneContentBody = zod.object({
   "status": zod.enum(['draft', 'pending_review', 'published']).optional()
 })
 
+export const updateQtoneContentResponseReleaseOneArtistMin = 2;
+export const updateQtoneContentResponseReleaseOneArtistMax = 180;
+
+export const updateQtoneContentResponseReleaseOneReleaseTitleMin = 2;
+export const updateQtoneContentResponseReleaseOneReleaseTitleMax = 180;
+
+export const updateQtoneContentResponseReleaseOneAlbumTitleMax = 180;
+
+export const updateQtoneContentResponseReleaseOneTrackNumberMax = 999;
+
+export const updateQtoneContentResponseReleaseOneReleaseDateRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+export const updateQtoneContentResponseReleaseOneGenreMax = 80;
+
+export const updateQtoneContentResponseReleaseOneLanguageMax = 80;
+
+export const updateQtoneContentResponseReleaseOneIsrcRegExp = new RegExp('^$|^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$');
+export const updateQtoneContentResponseReleaseOneCreditsMax = 2000;
+
+export const updateQtoneContentResponseReleaseOneRightsDeclarationMin = 5;
+export const updateQtoneContentResponseReleaseOneRightsDeclarationMax = 2000;
+
+
+
 export const UpdateQtoneContentResponse = zod.object({
+  "release": zod.union([zod.object({
+  "kind": zod.enum(['music', 'podcast']),
+  "artist": zod.string().min(updateQtoneContentResponseReleaseOneArtistMin).max(updateQtoneContentResponseReleaseOneArtistMax),
+  "releaseTitle": zod.string().min(updateQtoneContentResponseReleaseOneReleaseTitleMin).max(updateQtoneContentResponseReleaseOneReleaseTitleMax),
+  "albumTitle": zod.string().max(updateQtoneContentResponseReleaseOneAlbumTitleMax).optional(),
+  "trackNumber": zod.number().int().min(1).max(updateQtoneContentResponseReleaseOneTrackNumberMax).optional(),
+  "releaseDate": zod.string().regex(updateQtoneContentResponseReleaseOneReleaseDateRegExp).optional(),
+  "genre": zod.string().max(updateQtoneContentResponseReleaseOneGenreMax).optional(),
+  "language": zod.string().max(updateQtoneContentResponseReleaseOneLanguageMax).optional(),
+  "isrc": zod.string().regex(updateQtoneContentResponseReleaseOneIsrcRegExp).optional(),
+  "credits": zod.string().max(updateQtoneContentResponseReleaseOneCreditsMax).optional(),
+  "explicit": zod.boolean(),
+  "rightsBasis": zod.enum(['owner', 'licensed']),
+  "rightsDeclaration": zod.string().min(updateQtoneContentResponseReleaseOneRightsDeclarationMin).max(updateQtoneContentResponseReleaseOneRightsDeclarationMax),
+  "ownershipConfirmed": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.string().uuid(),
   "title": zod.string(),
   "description": zod.string(),
@@ -4625,7 +6539,7 @@ export const GetQtoneCreatorDashboardResponse = zod.object({
   "primaryCategory": zod.string(),
   "avatarUrl": zod.string().nullable(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(getQtoneCreatorDashboardResponseCreatorSocialLinksItemUrlMax)
 })),
   "status": zod.enum(['pending_approval', 'active', 'suspended']),
@@ -4958,6 +6872,49 @@ export const CreateQtoneLiveGameResponse = zod.object({
 })
 
 
+export const GetQtoneMainLiveGameResponse = zod.object({
+  "game": zod.union([zod.object({
+  "title": zod.string(),
+  "playerUrl": zod.string().url(),
+  "enabled": zod.boolean(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()])
+})
+
+
+export const GetQtoneAdminMainLiveGameResponse = zod.object({
+  "game": zod.union([zod.object({
+  "title": zod.string(),
+  "playerUrl": zod.string().url(),
+  "enabled": zod.boolean(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()])
+})
+
+
+export const saveQtoneAdminMainLiveGameBodyTitleMin = 3;
+export const saveQtoneAdminMainLiveGameBodyTitleMax = 160;
+
+export const saveQtoneAdminMainLiveGameBodyPlayerUrlMax = 2000;
+
+
+
+export const SaveQtoneAdminMainLiveGameBody = zod.object({
+  "title": zod.string().min(saveQtoneAdminMainLiveGameBodyTitleMin).max(saveQtoneAdminMainLiveGameBodyTitleMax),
+  "playerUrl": zod.string().url().max(saveQtoneAdminMainLiveGameBodyPlayerUrlMax),
+  "enabled": zod.boolean()
+})
+
+export const SaveQtoneAdminMainLiveGameResponse = zod.object({
+  "game": zod.union([zod.object({
+  "title": zod.string(),
+  "playerUrl": zod.string().url(),
+  "enabled": zod.boolean(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()])
+})
+
+
 export const UpdateQtoneAdminEventParams = zod.object({
   "eventId": zod.coerce.string().uuid()
 })
@@ -5028,7 +6985,7 @@ export const listQtoneAdminCreatorsResponseAvatarUrlMax = 500;
 
 export const listQtoneAdminCreatorsResponseSocialLinksItemUrlMax = 500;
 
-export const listQtoneAdminCreatorsResponseSocialLinksMax = 10;
+export const listQtoneAdminCreatorsResponseSocialLinksMax = 20;
 
 
 
@@ -5041,7 +6998,7 @@ export const ListQtoneAdminCreatorsResponseItem = zod.object({
   "primaryCategory": zod.string(),
   "avatarUrl": zod.string().max(listQtoneAdminCreatorsResponseAvatarUrlMax).nullable(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(listQtoneAdminCreatorsResponseSocialLinksItemUrlMax)
 })).max(listQtoneAdminCreatorsResponseSocialLinksMax),
   "status": zod.enum(['pending_approval', 'active', 'suspended', 'permanently_blocked']),
@@ -5080,7 +7037,7 @@ export const updateQtoneCreatorStatusBodyProfileAvatarUrlMax = 500;
 
 export const updateQtoneCreatorStatusBodyProfileSocialLinksItemUrlMax = 500;
 
-export const updateQtoneCreatorStatusBodyProfileSocialLinksMax = 10;
+export const updateQtoneCreatorStatusBodyProfileSocialLinksMax = 20;
 
 
 
@@ -5099,7 +7056,7 @@ export const UpdateQtoneCreatorStatusBody = zod.object({
   "primaryCategory": zod.string().min(updateQtoneCreatorStatusBodyProfilePrimaryCategoryMin).max(updateQtoneCreatorStatusBodyProfilePrimaryCategoryMax),
   "avatarUrl": zod.string().max(updateQtoneCreatorStatusBodyProfileAvatarUrlMax).nullable(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(updateQtoneCreatorStatusBodyProfileSocialLinksItemUrlMax)
 })).max(updateQtoneCreatorStatusBodyProfileSocialLinksMax)
 }).optional()
@@ -5109,7 +7066,7 @@ export const updateQtoneCreatorStatusResponseAvatarUrlMax = 500;
 
 export const updateQtoneCreatorStatusResponseSocialLinksItemUrlMax = 500;
 
-export const updateQtoneCreatorStatusResponseSocialLinksMax = 10;
+export const updateQtoneCreatorStatusResponseSocialLinksMax = 20;
 
 
 
@@ -5122,7 +7079,7 @@ export const UpdateQtoneCreatorStatusResponse = zod.object({
   "primaryCategory": zod.string(),
   "avatarUrl": zod.string().max(updateQtoneCreatorStatusResponseAvatarUrlMax).nullable(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(updateQtoneCreatorStatusResponseSocialLinksItemUrlMax)
 })).max(updateQtoneCreatorStatusResponseSocialLinksMax),
   "status": zod.enum(['pending_approval', 'active', 'suspended', 'permanently_blocked']),
@@ -5152,7 +7109,7 @@ export const listQtoneAdminCreatorProfileChangeRequestsResponseOneProposedProfil
 
 export const listQtoneAdminCreatorProfileChangeRequestsResponseOneProposedProfileSocialLinksItemUrlMax = 500;
 
-export const listQtoneAdminCreatorProfileChangeRequestsResponseOneProposedProfileSocialLinksMax = 10;
+export const listQtoneAdminCreatorProfileChangeRequestsResponseOneProposedProfileSocialLinksMax = 20;
 
 
 
@@ -5167,7 +7124,7 @@ export const ListQtoneAdminCreatorProfileChangeRequestsResponseItem = zod.object
   "primaryCategory": zod.string().min(listQtoneAdminCreatorProfileChangeRequestsResponseOneProposedProfilePrimaryCategoryMin).max(listQtoneAdminCreatorProfileChangeRequestsResponseOneProposedProfilePrimaryCategoryMax),
   "avatarUrl": zod.string().max(listQtoneAdminCreatorProfileChangeRequestsResponseOneProposedProfileAvatarUrlMax).nullish(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(listQtoneAdminCreatorProfileChangeRequestsResponseOneProposedProfileSocialLinksItemUrlMax)
 })).max(listQtoneAdminCreatorProfileChangeRequestsResponseOneProposedProfileSocialLinksMax)
 }),
@@ -5216,7 +7173,7 @@ export const decideQtoneCreatorProfileChangeRequestResponseProposedProfileAvatar
 
 export const decideQtoneCreatorProfileChangeRequestResponseProposedProfileSocialLinksItemUrlMax = 500;
 
-export const decideQtoneCreatorProfileChangeRequestResponseProposedProfileSocialLinksMax = 10;
+export const decideQtoneCreatorProfileChangeRequestResponseProposedProfileSocialLinksMax = 20;
 
 
 
@@ -5231,7 +7188,7 @@ export const DecideQtoneCreatorProfileChangeRequestResponse = zod.object({
   "primaryCategory": zod.string().min(decideQtoneCreatorProfileChangeRequestResponseProposedProfilePrimaryCategoryMin).max(decideQtoneCreatorProfileChangeRequestResponseProposedProfilePrimaryCategoryMax),
   "avatarUrl": zod.string().max(decideQtoneCreatorProfileChangeRequestResponseProposedProfileAvatarUrlMax).nullish(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(decideQtoneCreatorProfileChangeRequestResponseProposedProfileSocialLinksItemUrlMax)
 })).max(decideQtoneCreatorProfileChangeRequestResponseProposedProfileSocialLinksMax)
 }),
@@ -5317,7 +7274,7 @@ export const ListQtoneCreatorInvitationsResponseItem = zod.union([zod.object({
   "countryCode": zod.string().min(listQtoneCreatorInvitationsResponseOneOneCountryCodeMin).max(listQtoneCreatorInvitationsResponseOneOneCountryCodeMax).optional(),
   "primaryCategory": zod.string().min(listQtoneCreatorInvitationsResponseOneOnePrimaryCategoryMin).max(listQtoneCreatorInvitationsResponseOneOnePrimaryCategoryMax).optional(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(listQtoneCreatorInvitationsResponseOneOneSocialLinksItemUrlMax)
 })).max(listQtoneCreatorInvitationsResponseOneOneSocialLinksMax).optional(),
   "contactEmail": zod.string().email().max(listQtoneCreatorInvitationsResponseOneOneContactEmailMax).nullable().describe('Optional verified claim identity; provide this or contactPhone.'),
@@ -5329,7 +7286,7 @@ export const ListQtoneCreatorInvitationsResponseItem = zod.union([zod.object({
   "countryCode": zod.string().min(listQtoneCreatorInvitationsResponseOneTwoCountryCodeMin).max(listQtoneCreatorInvitationsResponseOneTwoCountryCodeMax).optional(),
   "primaryCategory": zod.string().min(listQtoneCreatorInvitationsResponseOneTwoPrimaryCategoryMin).max(listQtoneCreatorInvitationsResponseOneTwoPrimaryCategoryMax).optional(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(listQtoneCreatorInvitationsResponseOneTwoSocialLinksItemUrlMax)
 })).max(listQtoneCreatorInvitationsResponseOneTwoSocialLinksMax).optional(),
   "contactEmail": zod.string().email().max(listQtoneCreatorInvitationsResponseOneTwoContactEmailMax).nullish().describe('Optional verified claim identity; provide this or contactPhone.'),
@@ -5341,7 +7298,7 @@ export const ListQtoneCreatorInvitationsResponseItem = zod.union([zod.object({
   "countryCode": zod.string().min(listQtoneCreatorInvitationsResponseOneThreeCountryCodeMin).max(listQtoneCreatorInvitationsResponseOneThreeCountryCodeMax),
   "primaryCategory": zod.string().min(listQtoneCreatorInvitationsResponseOneThreePrimaryCategoryMin).max(listQtoneCreatorInvitationsResponseOneThreePrimaryCategoryMax),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(listQtoneCreatorInvitationsResponseOneThreeSocialLinksItemUrlMax)
 })).max(listQtoneCreatorInvitationsResponseOneThreeSocialLinksMax),
   "contactEmail": zod.string().email().max(listQtoneCreatorInvitationsResponseOneThreeContactEmailMax).nullish().describe('Optional verified claim identity; provide this or contactPhone.'),
@@ -5430,7 +7387,7 @@ export const CreateQtoneCreatorInvitationBody = zod.union([zod.object({
   "countryCode": zod.string().min(createQtoneCreatorInvitationBodyOneCountryCodeMin).max(createQtoneCreatorInvitationBodyOneCountryCodeMax).optional(),
   "primaryCategory": zod.string().min(createQtoneCreatorInvitationBodyOnePrimaryCategoryMin).max(createQtoneCreatorInvitationBodyOnePrimaryCategoryMax).optional(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(createQtoneCreatorInvitationBodyOneSocialLinksItemUrlMax)
 })).max(createQtoneCreatorInvitationBodyOneSocialLinksMax).optional(),
   "contactEmail": zod.string().email().max(createQtoneCreatorInvitationBodyOneContactEmailMax).nullable().describe('Optional verified claim identity; provide this or contactPhone.'),
@@ -5442,7 +7399,7 @@ export const CreateQtoneCreatorInvitationBody = zod.union([zod.object({
   "countryCode": zod.string().min(createQtoneCreatorInvitationBodyTwoCountryCodeMin).max(createQtoneCreatorInvitationBodyTwoCountryCodeMax).optional(),
   "primaryCategory": zod.string().min(createQtoneCreatorInvitationBodyTwoPrimaryCategoryMin).max(createQtoneCreatorInvitationBodyTwoPrimaryCategoryMax).optional(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(createQtoneCreatorInvitationBodyTwoSocialLinksItemUrlMax)
 })).max(createQtoneCreatorInvitationBodyTwoSocialLinksMax).optional(),
   "contactEmail": zod.string().email().max(createQtoneCreatorInvitationBodyTwoContactEmailMax).nullish().describe('Optional verified claim identity; provide this or contactPhone.'),
@@ -5454,7 +7411,7 @@ export const CreateQtoneCreatorInvitationBody = zod.union([zod.object({
   "countryCode": zod.string().min(createQtoneCreatorInvitationBodyThreeCountryCodeMin).max(createQtoneCreatorInvitationBodyThreeCountryCodeMax),
   "primaryCategory": zod.string().min(createQtoneCreatorInvitationBodyThreePrimaryCategoryMin).max(createQtoneCreatorInvitationBodyThreePrimaryCategoryMax),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(createQtoneCreatorInvitationBodyThreeSocialLinksItemUrlMax)
 })).max(createQtoneCreatorInvitationBodyThreeSocialLinksMax),
   "contactEmail": zod.string().email().max(createQtoneCreatorInvitationBodyThreeContactEmailMax).nullish().describe('Optional verified claim identity; provide this or contactPhone.'),
@@ -5536,7 +7493,7 @@ export const CreateQtoneCreatorInvitationResponse = zod.union([zod.object({
   "countryCode": zod.string().min(createQtoneCreatorInvitationResponseOneOneCountryCodeMin).max(createQtoneCreatorInvitationResponseOneOneCountryCodeMax).optional(),
   "primaryCategory": zod.string().min(createQtoneCreatorInvitationResponseOneOnePrimaryCategoryMin).max(createQtoneCreatorInvitationResponseOneOnePrimaryCategoryMax).optional(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(createQtoneCreatorInvitationResponseOneOneSocialLinksItemUrlMax)
 })).max(createQtoneCreatorInvitationResponseOneOneSocialLinksMax).optional(),
   "contactEmail": zod.string().email().max(createQtoneCreatorInvitationResponseOneOneContactEmailMax).nullable().describe('Optional verified claim identity; provide this or contactPhone.'),
@@ -5548,7 +7505,7 @@ export const CreateQtoneCreatorInvitationResponse = zod.union([zod.object({
   "countryCode": zod.string().min(createQtoneCreatorInvitationResponseOneTwoCountryCodeMin).max(createQtoneCreatorInvitationResponseOneTwoCountryCodeMax).optional(),
   "primaryCategory": zod.string().min(createQtoneCreatorInvitationResponseOneTwoPrimaryCategoryMin).max(createQtoneCreatorInvitationResponseOneTwoPrimaryCategoryMax).optional(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(createQtoneCreatorInvitationResponseOneTwoSocialLinksItemUrlMax)
 })).max(createQtoneCreatorInvitationResponseOneTwoSocialLinksMax).optional(),
   "contactEmail": zod.string().email().max(createQtoneCreatorInvitationResponseOneTwoContactEmailMax).nullish().describe('Optional verified claim identity; provide this or contactPhone.'),
@@ -5560,7 +7517,7 @@ export const CreateQtoneCreatorInvitationResponse = zod.union([zod.object({
   "countryCode": zod.string().min(createQtoneCreatorInvitationResponseOneThreeCountryCodeMin).max(createQtoneCreatorInvitationResponseOneThreeCountryCodeMax),
   "primaryCategory": zod.string().min(createQtoneCreatorInvitationResponseOneThreePrimaryCategoryMin).max(createQtoneCreatorInvitationResponseOneThreePrimaryCategoryMax),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(createQtoneCreatorInvitationResponseOneThreeSocialLinksItemUrlMax)
 })).max(createQtoneCreatorInvitationResponseOneThreeSocialLinksMax),
   "contactEmail": zod.string().email().max(createQtoneCreatorInvitationResponseOneThreeContactEmailMax).nullish().describe('Optional verified claim identity; provide this or contactPhone.'),
@@ -5604,7 +7561,7 @@ export const UpdateQtoneCreatorInvitationBody = zod.object({
   "countryCode": zod.string().min(updateQtoneCreatorInvitationBodyCountryCodeMin).max(updateQtoneCreatorInvitationBodyCountryCodeMax).optional(),
   "primaryCategory": zod.string().min(updateQtoneCreatorInvitationBodyPrimaryCategoryMin).max(updateQtoneCreatorInvitationBodyPrimaryCategoryMax).optional(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(updateQtoneCreatorInvitationBodySocialLinksItemUrlMax)
 })).max(updateQtoneCreatorInvitationBodySocialLinksMax).optional(),
   "contactEmail": zod.string().email().max(updateQtoneCreatorInvitationBodyContactEmailMax).nullish(),
@@ -5686,7 +7643,7 @@ export const UpdateQtoneCreatorInvitationResponse = zod.union([zod.object({
   "countryCode": zod.string().min(updateQtoneCreatorInvitationResponseOneOneCountryCodeMin).max(updateQtoneCreatorInvitationResponseOneOneCountryCodeMax).optional(),
   "primaryCategory": zod.string().min(updateQtoneCreatorInvitationResponseOneOnePrimaryCategoryMin).max(updateQtoneCreatorInvitationResponseOneOnePrimaryCategoryMax).optional(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(updateQtoneCreatorInvitationResponseOneOneSocialLinksItemUrlMax)
 })).max(updateQtoneCreatorInvitationResponseOneOneSocialLinksMax).optional(),
   "contactEmail": zod.string().email().max(updateQtoneCreatorInvitationResponseOneOneContactEmailMax).nullable().describe('Optional verified claim identity; provide this or contactPhone.'),
@@ -5698,7 +7655,7 @@ export const UpdateQtoneCreatorInvitationResponse = zod.union([zod.object({
   "countryCode": zod.string().min(updateQtoneCreatorInvitationResponseOneTwoCountryCodeMin).max(updateQtoneCreatorInvitationResponseOneTwoCountryCodeMax).optional(),
   "primaryCategory": zod.string().min(updateQtoneCreatorInvitationResponseOneTwoPrimaryCategoryMin).max(updateQtoneCreatorInvitationResponseOneTwoPrimaryCategoryMax).optional(),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(updateQtoneCreatorInvitationResponseOneTwoSocialLinksItemUrlMax)
 })).max(updateQtoneCreatorInvitationResponseOneTwoSocialLinksMax).optional(),
   "contactEmail": zod.string().email().max(updateQtoneCreatorInvitationResponseOneTwoContactEmailMax).nullish().describe('Optional verified claim identity; provide this or contactPhone.'),
@@ -5710,7 +7667,7 @@ export const UpdateQtoneCreatorInvitationResponse = zod.union([zod.object({
   "countryCode": zod.string().min(updateQtoneCreatorInvitationResponseOneThreeCountryCodeMin).max(updateQtoneCreatorInvitationResponseOneThreeCountryCodeMax),
   "primaryCategory": zod.string().min(updateQtoneCreatorInvitationResponseOneThreePrimaryCategoryMin).max(updateQtoneCreatorInvitationResponseOneThreePrimaryCategoryMax),
   "socialLinks": zod.array(zod.object({
-  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other']),
+  "platform": zod.enum(['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'website', 'other', 'vimeo', 'dailymotion', 'spotify', 'apple_music', 'youtube_music', 'amazon_music', 'deezer', 'soundcloud', 'tidal', 'pandora', 'audiomack']),
   "url": zod.string().url().max(updateQtoneCreatorInvitationResponseOneThreeSocialLinksItemUrlMax)
 })).max(updateQtoneCreatorInvitationResponseOneThreeSocialLinksMax),
   "contactEmail": zod.string().email().max(updateQtoneCreatorInvitationResponseOneThreeContactEmailMax).nullish().describe('Optional verified claim identity; provide this or contactPhone.'),
@@ -5804,7 +7761,46 @@ export const ListQtoneAdminContentQueryParams = zod.object({
   "status": zod.enum(['draft', 'pending_review', 'published', 'rejected', 'suspended']).optional()
 })
 
+export const listQtoneAdminContentResponseReleaseOneArtistMin = 2;
+export const listQtoneAdminContentResponseReleaseOneArtistMax = 180;
+
+export const listQtoneAdminContentResponseReleaseOneReleaseTitleMin = 2;
+export const listQtoneAdminContentResponseReleaseOneReleaseTitleMax = 180;
+
+export const listQtoneAdminContentResponseReleaseOneAlbumTitleMax = 180;
+
+export const listQtoneAdminContentResponseReleaseOneTrackNumberMax = 999;
+
+export const listQtoneAdminContentResponseReleaseOneReleaseDateRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+export const listQtoneAdminContentResponseReleaseOneGenreMax = 80;
+
+export const listQtoneAdminContentResponseReleaseOneLanguageMax = 80;
+
+export const listQtoneAdminContentResponseReleaseOneIsrcRegExp = new RegExp('^$|^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$');
+export const listQtoneAdminContentResponseReleaseOneCreditsMax = 2000;
+
+export const listQtoneAdminContentResponseReleaseOneRightsDeclarationMin = 5;
+export const listQtoneAdminContentResponseReleaseOneRightsDeclarationMax = 2000;
+
+
+
 export const ListQtoneAdminContentResponseItem = zod.object({
+  "release": zod.union([zod.object({
+  "kind": zod.enum(['music', 'podcast']),
+  "artist": zod.string().min(listQtoneAdminContentResponseReleaseOneArtistMin).max(listQtoneAdminContentResponseReleaseOneArtistMax),
+  "releaseTitle": zod.string().min(listQtoneAdminContentResponseReleaseOneReleaseTitleMin).max(listQtoneAdminContentResponseReleaseOneReleaseTitleMax),
+  "albumTitle": zod.string().max(listQtoneAdminContentResponseReleaseOneAlbumTitleMax).optional(),
+  "trackNumber": zod.number().int().min(1).max(listQtoneAdminContentResponseReleaseOneTrackNumberMax).optional(),
+  "releaseDate": zod.string().regex(listQtoneAdminContentResponseReleaseOneReleaseDateRegExp).optional(),
+  "genre": zod.string().max(listQtoneAdminContentResponseReleaseOneGenreMax).optional(),
+  "language": zod.string().max(listQtoneAdminContentResponseReleaseOneLanguageMax).optional(),
+  "isrc": zod.string().regex(listQtoneAdminContentResponseReleaseOneIsrcRegExp).optional(),
+  "credits": zod.string().max(listQtoneAdminContentResponseReleaseOneCreditsMax).optional(),
+  "explicit": zod.boolean(),
+  "rightsBasis": zod.enum(['owner', 'licensed']),
+  "rightsDeclaration": zod.string().min(listQtoneAdminContentResponseReleaseOneRightsDeclarationMin).max(listQtoneAdminContentResponseReleaseOneRightsDeclarationMax),
+  "ownershipConfirmed": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.string().uuid(),
   "title": zod.string(),
   "description": zod.string(),
@@ -5838,7 +7834,46 @@ export const ReviewQtoneContentBody = zod.object({
   "note": zod.string().max(reviewQtoneContentBodyNoteMax)
 })
 
+export const reviewQtoneContentResponseReleaseOneArtistMin = 2;
+export const reviewQtoneContentResponseReleaseOneArtistMax = 180;
+
+export const reviewQtoneContentResponseReleaseOneReleaseTitleMin = 2;
+export const reviewQtoneContentResponseReleaseOneReleaseTitleMax = 180;
+
+export const reviewQtoneContentResponseReleaseOneAlbumTitleMax = 180;
+
+export const reviewQtoneContentResponseReleaseOneTrackNumberMax = 999;
+
+export const reviewQtoneContentResponseReleaseOneReleaseDateRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+export const reviewQtoneContentResponseReleaseOneGenreMax = 80;
+
+export const reviewQtoneContentResponseReleaseOneLanguageMax = 80;
+
+export const reviewQtoneContentResponseReleaseOneIsrcRegExp = new RegExp('^$|^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$');
+export const reviewQtoneContentResponseReleaseOneCreditsMax = 2000;
+
+export const reviewQtoneContentResponseReleaseOneRightsDeclarationMin = 5;
+export const reviewQtoneContentResponseReleaseOneRightsDeclarationMax = 2000;
+
+
+
 export const ReviewQtoneContentResponse = zod.object({
+  "release": zod.union([zod.object({
+  "kind": zod.enum(['music', 'podcast']),
+  "artist": zod.string().min(reviewQtoneContentResponseReleaseOneArtistMin).max(reviewQtoneContentResponseReleaseOneArtistMax),
+  "releaseTitle": zod.string().min(reviewQtoneContentResponseReleaseOneReleaseTitleMin).max(reviewQtoneContentResponseReleaseOneReleaseTitleMax),
+  "albumTitle": zod.string().max(reviewQtoneContentResponseReleaseOneAlbumTitleMax).optional(),
+  "trackNumber": zod.number().int().min(1).max(reviewQtoneContentResponseReleaseOneTrackNumberMax).optional(),
+  "releaseDate": zod.string().regex(reviewQtoneContentResponseReleaseOneReleaseDateRegExp).optional(),
+  "genre": zod.string().max(reviewQtoneContentResponseReleaseOneGenreMax).optional(),
+  "language": zod.string().max(reviewQtoneContentResponseReleaseOneLanguageMax).optional(),
+  "isrc": zod.string().regex(reviewQtoneContentResponseReleaseOneIsrcRegExp).optional(),
+  "credits": zod.string().max(reviewQtoneContentResponseReleaseOneCreditsMax).optional(),
+  "explicit": zod.boolean(),
+  "rightsBasis": zod.enum(['owner', 'licensed']),
+  "rightsDeclaration": zod.string().min(reviewQtoneContentResponseReleaseOneRightsDeclarationMin).max(reviewQtoneContentResponseReleaseOneRightsDeclarationMax),
+  "ownershipConfirmed": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.string().uuid(),
   "title": zod.string(),
   "description": zod.string(),
@@ -7701,6 +9736,10 @@ export const GetQtoneCompanyPaymentPolicyResponse = zod.object({
   "auditProtectionReady": zod.boolean().optional(),
   "version": zod.number().int(),
   "config": zod.object({
+  "customerMobileMoneyProviders": zod.object({
+  "mopay": zod.boolean().describe('MoPay / PlayPawa. Disabled by default pending provider-confirmed recipient credits.'),
+  "besoft": zod.boolean()
+}).describe('Controls new customer Mobile Money checkouts across the supported QTONE and Monetix flows. Existing attempts keep their original provider.'),
   "membershipPaymentMethods": zod.object({
   "besoft": zod.boolean(),
   "stripe": zod.boolean(),
@@ -7833,6 +9872,10 @@ export const proposeQtoneCompanyPaymentPolicyBodyRraBandsMax = 30;
 
 
 export const ProposeQtoneCompanyPaymentPolicyBody = zod.object({
+  "customerMobileMoneyProviders": zod.object({
+  "mopay": zod.boolean().describe('MoPay / PlayPawa. Disabled by default pending provider-confirmed recipient credits.'),
+  "besoft": zod.boolean()
+}).describe('Controls new customer Mobile Money checkouts across the supported QTONE and Monetix flows. Existing attempts keep their original provider.'),
   "membershipPaymentMethods": zod.object({
   "besoft": zod.boolean(),
   "stripe": zod.boolean(),
@@ -7981,6 +10024,10 @@ export const ConfirmQtoneCompanyPaymentPolicyResponse = zod.object({
   "auditProtectionReady": zod.boolean().optional(),
   "version": zod.number().int(),
   "config": zod.object({
+  "customerMobileMoneyProviders": zod.object({
+  "mopay": zod.boolean().describe('MoPay / PlayPawa. Disabled by default pending provider-confirmed recipient credits.'),
+  "besoft": zod.boolean()
+}).describe('Controls new customer Mobile Money checkouts across the supported QTONE and Monetix flows. Existing attempts keep their original provider.'),
   "membershipPaymentMethods": zod.object({
   "besoft": zod.boolean(),
   "stripe": zod.boolean(),
@@ -8205,7 +10252,572 @@ export const GetQtoneUtilityChargeQuoteResponse = zod.object({
   "serviceAmount": zod.number().int(),
   "serviceCharge": zod.number().int(),
   "totalAmount": zod.number().int(),
-  "agentEarning": zod.number().int()
+  "agentEarning": zod.number().int(),
+  "rraDistribution": zod.object({
+  "sharedAmount": zod.number().int(),
+  "customerCashback": zod.number().int(),
+  "besoftShare": zod.number().int(),
+  "adminShare": zod.number().int(),
+  "collectionRemainder": zod.number().int()
+}).optional()
+})
+
+
+export const getQtoneRraSettingsResponseConfigBandsItemMinMax = 2000000000;
+
+export const getQtoneRraSettingsResponseConfigBandsItemMaxMax = 2000000000;
+
+export const getQtoneRraSettingsResponseConfigBandsItemServiceChargeMin = 0;
+export const getQtoneRraSettingsResponseConfigBandsItemServiceChargeMax = 100000000;
+
+export const getQtoneRraSettingsResponseConfigBandsItemSharedAmountMin = 0;
+export const getQtoneRraSettingsResponseConfigBandsItemSharedAmountMax = 100000000;
+
+export const getQtoneRraSettingsResponseConfigBandsMax = 30;
+
+export const getQtoneRraSettingsResponseConfigAllocationBpsCustomerCashbackMin = 0;
+export const getQtoneRraSettingsResponseConfigAllocationBpsCustomerCashbackMax = 10000;
+
+export const getQtoneRraSettingsResponseConfigAllocationBpsBesoftMin = 0;
+export const getQtoneRraSettingsResponseConfigAllocationBpsBesoftMax = 10000;
+
+export const getQtoneRraSettingsResponseConfigAllocationBpsAdminMin = 0;
+export const getQtoneRraSettingsResponseConfigAllocationBpsAdminMax = 10000;
+
+export const getQtoneRraSettingsResponseConfigRecipientsBesoftRegExp = new RegExp('^2507[0-9]{8}$');
+export const getQtoneRraSettingsResponseConfigRecipientsAdminRegExp = new RegExp('^2507[0-9]{8}$');
+export const getQtoneRraSettingsResponseConfigRecipientsMainRegExp = new RegExp('^2507[0-9]{8}$');
+
+
+export const GetQtoneRraSettingsResponse = zod.object({
+  "market": zod.enum(['qtone', 'monetix']),
+  "version": zod.number().int(),
+  "active": zod.boolean(),
+  "config": zod.object({
+  "bands": zod.array(zod.object({
+  "min": zod.number().int().min(1).max(getQtoneRraSettingsResponseConfigBandsItemMinMax),
+  "max": zod.number().int().min(1).max(getQtoneRraSettingsResponseConfigBandsItemMaxMax).nullable(),
+  "serviceCharge": zod.number().int().min(getQtoneRraSettingsResponseConfigBandsItemServiceChargeMin).max(getQtoneRraSettingsResponseConfigBandsItemServiceChargeMax),
+  "sharedAmount": zod.number().int().min(getQtoneRraSettingsResponseConfigBandsItemSharedAmountMin).max(getQtoneRraSettingsResponseConfigBandsItemSharedAmountMax)
+})).min(1).max(getQtoneRraSettingsResponseConfigBandsMax),
+  "allocationBps": zod.object({
+  "customerCashback": zod.number().int().min(getQtoneRraSettingsResponseConfigAllocationBpsCustomerCashbackMin).max(getQtoneRraSettingsResponseConfigAllocationBpsCustomerCashbackMax),
+  "besoft": zod.number().int().min(getQtoneRraSettingsResponseConfigAllocationBpsBesoftMin).max(getQtoneRraSettingsResponseConfigAllocationBpsBesoftMax),
+  "admin": zod.number().int().min(getQtoneRraSettingsResponseConfigAllocationBpsAdminMin).max(getQtoneRraSettingsResponseConfigAllocationBpsAdminMax)
+}),
+  "rounding": zod.enum(['collection_remainder', 'admin_extra', 'besoft_extra']),
+  "recipients": zod.object({
+  "besoft": zod.string().regex(getQtoneRraSettingsResponseConfigRecipientsBesoftRegExp),
+  "admin": zod.string().regex(getQtoneRraSettingsResponseConfigRecipientsAdminRegExp),
+  "main": zod.string().regex(getQtoneRraSettingsResponseConfigRecipientsMainRegExp)
+})
+}),
+  "approvedAt": zod.string().nullable(),
+  "auditProtectionReady": zod.boolean(),
+  "history": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "actorId": zod.string(),
+  "action": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+export const proposeQtoneRraPolicyBodyVersionMin = 0;
+
+export const proposeQtoneRraPolicyBodyConfigBandsItemMinMax = 2000000000;
+
+export const proposeQtoneRraPolicyBodyConfigBandsItemMaxMax = 2000000000;
+
+export const proposeQtoneRraPolicyBodyConfigBandsItemServiceChargeMin = 0;
+export const proposeQtoneRraPolicyBodyConfigBandsItemServiceChargeMax = 100000000;
+
+export const proposeQtoneRraPolicyBodyConfigBandsItemSharedAmountMin = 0;
+export const proposeQtoneRraPolicyBodyConfigBandsItemSharedAmountMax = 100000000;
+
+export const proposeQtoneRraPolicyBodyConfigBandsMax = 30;
+
+export const proposeQtoneRraPolicyBodyConfigAllocationBpsCustomerCashbackMin = 0;
+export const proposeQtoneRraPolicyBodyConfigAllocationBpsCustomerCashbackMax = 10000;
+
+export const proposeQtoneRraPolicyBodyConfigAllocationBpsBesoftMin = 0;
+export const proposeQtoneRraPolicyBodyConfigAllocationBpsBesoftMax = 10000;
+
+export const proposeQtoneRraPolicyBodyConfigAllocationBpsAdminMin = 0;
+export const proposeQtoneRraPolicyBodyConfigAllocationBpsAdminMax = 10000;
+
+export const proposeQtoneRraPolicyBodyConfigRecipientsBesoftRegExp = new RegExp('^2507[0-9]{8}$');
+export const proposeQtoneRraPolicyBodyConfigRecipientsAdminRegExp = new RegExp('^2507[0-9]{8}$');
+export const proposeQtoneRraPolicyBodyConfigRecipientsMainRegExp = new RegExp('^2507[0-9]{8}$');
+
+
+export const ProposeQtoneRraPolicyBody = zod.object({
+  "version": zod.number().int().min(proposeQtoneRraPolicyBodyVersionMin),
+  "config": zod.object({
+  "bands": zod.array(zod.object({
+  "min": zod.number().int().min(1).max(proposeQtoneRraPolicyBodyConfigBandsItemMinMax),
+  "max": zod.number().int().min(1).max(proposeQtoneRraPolicyBodyConfigBandsItemMaxMax).nullable(),
+  "serviceCharge": zod.number().int().min(proposeQtoneRraPolicyBodyConfigBandsItemServiceChargeMin).max(proposeQtoneRraPolicyBodyConfigBandsItemServiceChargeMax),
+  "sharedAmount": zod.number().int().min(proposeQtoneRraPolicyBodyConfigBandsItemSharedAmountMin).max(proposeQtoneRraPolicyBodyConfigBandsItemSharedAmountMax)
+})).min(1).max(proposeQtoneRraPolicyBodyConfigBandsMax),
+  "allocationBps": zod.object({
+  "customerCashback": zod.number().int().min(proposeQtoneRraPolicyBodyConfigAllocationBpsCustomerCashbackMin).max(proposeQtoneRraPolicyBodyConfigAllocationBpsCustomerCashbackMax),
+  "besoft": zod.number().int().min(proposeQtoneRraPolicyBodyConfigAllocationBpsBesoftMin).max(proposeQtoneRraPolicyBodyConfigAllocationBpsBesoftMax),
+  "admin": zod.number().int().min(proposeQtoneRraPolicyBodyConfigAllocationBpsAdminMin).max(proposeQtoneRraPolicyBodyConfigAllocationBpsAdminMax)
+}),
+  "rounding": zod.enum(['collection_remainder', 'admin_extra', 'besoft_extra']),
+  "recipients": zod.object({
+  "besoft": zod.string().regex(proposeQtoneRraPolicyBodyConfigRecipientsBesoftRegExp),
+  "admin": zod.string().regex(proposeQtoneRraPolicyBodyConfigRecipientsAdminRegExp),
+  "main": zod.string().regex(proposeQtoneRraPolicyBodyConfigRecipientsMainRegExp)
+})
+})
+})
+
+export const ProposeQtoneRraPolicyResponse = zod.object({
+  "proposalId": zod.string().uuid(),
+  "expiresAt": zod.string(),
+  "maskedEmail": zod.string()
+})
+
+
+export const confirmQtoneRraPolicyBodyCodeRegExp = new RegExp('^[0-9]{6}$');
+
+
+export const ConfirmQtoneRraPolicyBody = zod.object({
+  "proposalId": zod.string().uuid(),
+  "code": zod.string().regex(confirmQtoneRraPolicyBodyCodeRegExp)
+})
+
+export const confirmQtoneRraPolicyResponseConfigBandsItemMinMax = 2000000000;
+
+export const confirmQtoneRraPolicyResponseConfigBandsItemMaxMax = 2000000000;
+
+export const confirmQtoneRraPolicyResponseConfigBandsItemServiceChargeMin = 0;
+export const confirmQtoneRraPolicyResponseConfigBandsItemServiceChargeMax = 100000000;
+
+export const confirmQtoneRraPolicyResponseConfigBandsItemSharedAmountMin = 0;
+export const confirmQtoneRraPolicyResponseConfigBandsItemSharedAmountMax = 100000000;
+
+export const confirmQtoneRraPolicyResponseConfigBandsMax = 30;
+
+export const confirmQtoneRraPolicyResponseConfigAllocationBpsCustomerCashbackMin = 0;
+export const confirmQtoneRraPolicyResponseConfigAllocationBpsCustomerCashbackMax = 10000;
+
+export const confirmQtoneRraPolicyResponseConfigAllocationBpsBesoftMin = 0;
+export const confirmQtoneRraPolicyResponseConfigAllocationBpsBesoftMax = 10000;
+
+export const confirmQtoneRraPolicyResponseConfigAllocationBpsAdminMin = 0;
+export const confirmQtoneRraPolicyResponseConfigAllocationBpsAdminMax = 10000;
+
+export const confirmQtoneRraPolicyResponseConfigRecipientsBesoftRegExp = new RegExp('^2507[0-9]{8}$');
+export const confirmQtoneRraPolicyResponseConfigRecipientsAdminRegExp = new RegExp('^2507[0-9]{8}$');
+export const confirmQtoneRraPolicyResponseConfigRecipientsMainRegExp = new RegExp('^2507[0-9]{8}$');
+
+
+export const ConfirmQtoneRraPolicyResponse = zod.object({
+  "market": zod.enum(['qtone', 'monetix']),
+  "version": zod.number().int(),
+  "active": zod.boolean(),
+  "config": zod.object({
+  "bands": zod.array(zod.object({
+  "min": zod.number().int().min(1).max(confirmQtoneRraPolicyResponseConfigBandsItemMinMax),
+  "max": zod.number().int().min(1).max(confirmQtoneRraPolicyResponseConfigBandsItemMaxMax).nullable(),
+  "serviceCharge": zod.number().int().min(confirmQtoneRraPolicyResponseConfigBandsItemServiceChargeMin).max(confirmQtoneRraPolicyResponseConfigBandsItemServiceChargeMax),
+  "sharedAmount": zod.number().int().min(confirmQtoneRraPolicyResponseConfigBandsItemSharedAmountMin).max(confirmQtoneRraPolicyResponseConfigBandsItemSharedAmountMax)
+})).min(1).max(confirmQtoneRraPolicyResponseConfigBandsMax),
+  "allocationBps": zod.object({
+  "customerCashback": zod.number().int().min(confirmQtoneRraPolicyResponseConfigAllocationBpsCustomerCashbackMin).max(confirmQtoneRraPolicyResponseConfigAllocationBpsCustomerCashbackMax),
+  "besoft": zod.number().int().min(confirmQtoneRraPolicyResponseConfigAllocationBpsBesoftMin).max(confirmQtoneRraPolicyResponseConfigAllocationBpsBesoftMax),
+  "admin": zod.number().int().min(confirmQtoneRraPolicyResponseConfigAllocationBpsAdminMin).max(confirmQtoneRraPolicyResponseConfigAllocationBpsAdminMax)
+}),
+  "rounding": zod.enum(['collection_remainder', 'admin_extra', 'besoft_extra']),
+  "recipients": zod.object({
+  "besoft": zod.string().regex(confirmQtoneRraPolicyResponseConfigRecipientsBesoftRegExp),
+  "admin": zod.string().regex(confirmQtoneRraPolicyResponseConfigRecipientsAdminRegExp),
+  "main": zod.string().regex(confirmQtoneRraPolicyResponseConfigRecipientsMainRegExp)
+})
+}),
+  "approvedAt": zod.string().nullable(),
+  "auditProtectionReady": zod.boolean(),
+  "history": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "actorId": zod.string(),
+  "action": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+export const getQtoneRraReportQueryPayerPhoneMax = 24;
+
+export const getQtoneRraReportQueryOffsetMin = 0;
+export const getQtoneRraReportQueryOffsetMax = 1000000;
+
+
+
+export const GetQtoneRraReportQueryParams = zod.object({
+  "from": zod.date().optional(),
+  "to": zod.date().optional(),
+  "payerPhone": zod.coerce.string().max(getQtoneRraReportQueryPayerPhoneMax).optional(),
+  "status": zod.enum(['all', 'alerts', 'paid', 'pending', 'failed', 'review']).optional(),
+  "offset": zod.coerce.number().int().min(getQtoneRraReportQueryOffsetMin).max(getQtoneRraReportQueryOffsetMax).optional()
+})
+
+export const GetQtoneRraReportResponse = zod.object({
+  "market": zod.enum(['qtone', 'monetix']),
+  "offset": zod.number().int(),
+  "totalCount": zod.number().int(),
+  "hasMore": zod.boolean(),
+  "items": zod.array(zod.object({
+  "orderId": zod.string().uuid(),
+  "market": zod.enum(['qtone', 'monetix']),
+  "policyVersion": zod.number().int(),
+  "serviceName": zod.string(),
+  "payerPhone": zod.string(),
+  "serviceAmount": zod.number().int(),
+  "serviceCharge": zod.number().int(),
+  "totalAmount": zod.number().int(),
+  "customerCashback": zod.number().int(),
+  "besoftShare": zod.number().int(),
+  "adminShare": zod.number().int(),
+  "collectionRemainder": zod.number().int(),
+  "paymentStatus": zod.string(),
+  "deliveryStatus": zod.string().nullable(),
+  "collectionReference": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "paymentConfirmedAt": zod.coerce.date().nullable(),
+  "disbursementStatus": zod.string(),
+  "settlementReference": zod.string().nullable(),
+  "transfers": zod.array(zod.object({
+  "beneficiary": zod.enum(['cashback', 'besoft', 'admin', 'main']),
+  "recipientPhone": zod.string(),
+  "amount": zod.number().int(),
+  "status": zod.string(),
+  "reference": zod.string().nullable(),
+  "recordedAt": zod.coerce.date().nullable(),
+  "confirmedAt": zod.coerce.date().nullable()
+})),
+  "alert": zod.string().nullable()
+}))
+})
+
+
+export const ReconcileQtoneRraOrderParams = zod.object({
+  "orderId": zod.coerce.string().uuid()
+})
+
+export const ReconcileQtoneRraOrderResponse = zod.object({
+  "orderId": zod.string().uuid(),
+  "market": zod.enum(['qtone', 'monetix']),
+  "policyVersion": zod.number().int(),
+  "serviceName": zod.string(),
+  "payerPhone": zod.string(),
+  "serviceAmount": zod.number().int(),
+  "serviceCharge": zod.number().int(),
+  "totalAmount": zod.number().int(),
+  "customerCashback": zod.number().int(),
+  "besoftShare": zod.number().int(),
+  "adminShare": zod.number().int(),
+  "collectionRemainder": zod.number().int(),
+  "paymentStatus": zod.string(),
+  "deliveryStatus": zod.string().nullable(),
+  "collectionReference": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "paymentConfirmedAt": zod.coerce.date().nullable(),
+  "disbursementStatus": zod.string(),
+  "settlementReference": zod.string().nullable(),
+  "transfers": zod.array(zod.object({
+  "beneficiary": zod.enum(['cashback', 'besoft', 'admin', 'main']),
+  "recipientPhone": zod.string(),
+  "amount": zod.number().int(),
+  "status": zod.string(),
+  "reference": zod.string().nullable(),
+  "recordedAt": zod.coerce.date().nullable(),
+  "confirmedAt": zod.coerce.date().nullable()
+})),
+  "alert": zod.string().nullable()
+})
+
+
+export const getMonetixRraSettingsResponseConfigBandsItemMinMax = 2000000000;
+
+export const getMonetixRraSettingsResponseConfigBandsItemMaxMax = 2000000000;
+
+export const getMonetixRraSettingsResponseConfigBandsItemServiceChargeMin = 0;
+export const getMonetixRraSettingsResponseConfigBandsItemServiceChargeMax = 100000000;
+
+export const getMonetixRraSettingsResponseConfigBandsItemSharedAmountMin = 0;
+export const getMonetixRraSettingsResponseConfigBandsItemSharedAmountMax = 100000000;
+
+export const getMonetixRraSettingsResponseConfigBandsMax = 30;
+
+export const getMonetixRraSettingsResponseConfigAllocationBpsCustomerCashbackMin = 0;
+export const getMonetixRraSettingsResponseConfigAllocationBpsCustomerCashbackMax = 10000;
+
+export const getMonetixRraSettingsResponseConfigAllocationBpsBesoftMin = 0;
+export const getMonetixRraSettingsResponseConfigAllocationBpsBesoftMax = 10000;
+
+export const getMonetixRraSettingsResponseConfigAllocationBpsAdminMin = 0;
+export const getMonetixRraSettingsResponseConfigAllocationBpsAdminMax = 10000;
+
+export const getMonetixRraSettingsResponseConfigRecipientsBesoftRegExp = new RegExp('^2507[0-9]{8}$');
+export const getMonetixRraSettingsResponseConfigRecipientsAdminRegExp = new RegExp('^2507[0-9]{8}$');
+export const getMonetixRraSettingsResponseConfigRecipientsMainRegExp = new RegExp('^2507[0-9]{8}$');
+
+
+export const GetMonetixRraSettingsResponse = zod.object({
+  "market": zod.enum(['qtone', 'monetix']),
+  "version": zod.number().int(),
+  "active": zod.boolean(),
+  "config": zod.object({
+  "bands": zod.array(zod.object({
+  "min": zod.number().int().min(1).max(getMonetixRraSettingsResponseConfigBandsItemMinMax),
+  "max": zod.number().int().min(1).max(getMonetixRraSettingsResponseConfigBandsItemMaxMax).nullable(),
+  "serviceCharge": zod.number().int().min(getMonetixRraSettingsResponseConfigBandsItemServiceChargeMin).max(getMonetixRraSettingsResponseConfigBandsItemServiceChargeMax),
+  "sharedAmount": zod.number().int().min(getMonetixRraSettingsResponseConfigBandsItemSharedAmountMin).max(getMonetixRraSettingsResponseConfigBandsItemSharedAmountMax)
+})).min(1).max(getMonetixRraSettingsResponseConfigBandsMax),
+  "allocationBps": zod.object({
+  "customerCashback": zod.number().int().min(getMonetixRraSettingsResponseConfigAllocationBpsCustomerCashbackMin).max(getMonetixRraSettingsResponseConfigAllocationBpsCustomerCashbackMax),
+  "besoft": zod.number().int().min(getMonetixRraSettingsResponseConfigAllocationBpsBesoftMin).max(getMonetixRraSettingsResponseConfigAllocationBpsBesoftMax),
+  "admin": zod.number().int().min(getMonetixRraSettingsResponseConfigAllocationBpsAdminMin).max(getMonetixRraSettingsResponseConfigAllocationBpsAdminMax)
+}),
+  "rounding": zod.enum(['collection_remainder', 'admin_extra', 'besoft_extra']),
+  "recipients": zod.object({
+  "besoft": zod.string().regex(getMonetixRraSettingsResponseConfigRecipientsBesoftRegExp),
+  "admin": zod.string().regex(getMonetixRraSettingsResponseConfigRecipientsAdminRegExp),
+  "main": zod.string().regex(getMonetixRraSettingsResponseConfigRecipientsMainRegExp)
+})
+}),
+  "approvedAt": zod.string().nullable(),
+  "auditProtectionReady": zod.boolean(),
+  "history": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "actorId": zod.string(),
+  "action": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+export const proposeMonetixRraPolicyBodyVersionMin = 0;
+
+export const proposeMonetixRraPolicyBodyConfigBandsItemMinMax = 2000000000;
+
+export const proposeMonetixRraPolicyBodyConfigBandsItemMaxMax = 2000000000;
+
+export const proposeMonetixRraPolicyBodyConfigBandsItemServiceChargeMin = 0;
+export const proposeMonetixRraPolicyBodyConfigBandsItemServiceChargeMax = 100000000;
+
+export const proposeMonetixRraPolicyBodyConfigBandsItemSharedAmountMin = 0;
+export const proposeMonetixRraPolicyBodyConfigBandsItemSharedAmountMax = 100000000;
+
+export const proposeMonetixRraPolicyBodyConfigBandsMax = 30;
+
+export const proposeMonetixRraPolicyBodyConfigAllocationBpsCustomerCashbackMin = 0;
+export const proposeMonetixRraPolicyBodyConfigAllocationBpsCustomerCashbackMax = 10000;
+
+export const proposeMonetixRraPolicyBodyConfigAllocationBpsBesoftMin = 0;
+export const proposeMonetixRraPolicyBodyConfigAllocationBpsBesoftMax = 10000;
+
+export const proposeMonetixRraPolicyBodyConfigAllocationBpsAdminMin = 0;
+export const proposeMonetixRraPolicyBodyConfigAllocationBpsAdminMax = 10000;
+
+export const proposeMonetixRraPolicyBodyConfigRecipientsBesoftRegExp = new RegExp('^2507[0-9]{8}$');
+export const proposeMonetixRraPolicyBodyConfigRecipientsAdminRegExp = new RegExp('^2507[0-9]{8}$');
+export const proposeMonetixRraPolicyBodyConfigRecipientsMainRegExp = new RegExp('^2507[0-9]{8}$');
+
+
+export const ProposeMonetixRraPolicyBody = zod.object({
+  "version": zod.number().int().min(proposeMonetixRraPolicyBodyVersionMin),
+  "config": zod.object({
+  "bands": zod.array(zod.object({
+  "min": zod.number().int().min(1).max(proposeMonetixRraPolicyBodyConfigBandsItemMinMax),
+  "max": zod.number().int().min(1).max(proposeMonetixRraPolicyBodyConfigBandsItemMaxMax).nullable(),
+  "serviceCharge": zod.number().int().min(proposeMonetixRraPolicyBodyConfigBandsItemServiceChargeMin).max(proposeMonetixRraPolicyBodyConfigBandsItemServiceChargeMax),
+  "sharedAmount": zod.number().int().min(proposeMonetixRraPolicyBodyConfigBandsItemSharedAmountMin).max(proposeMonetixRraPolicyBodyConfigBandsItemSharedAmountMax)
+})).min(1).max(proposeMonetixRraPolicyBodyConfigBandsMax),
+  "allocationBps": zod.object({
+  "customerCashback": zod.number().int().min(proposeMonetixRraPolicyBodyConfigAllocationBpsCustomerCashbackMin).max(proposeMonetixRraPolicyBodyConfigAllocationBpsCustomerCashbackMax),
+  "besoft": zod.number().int().min(proposeMonetixRraPolicyBodyConfigAllocationBpsBesoftMin).max(proposeMonetixRraPolicyBodyConfigAllocationBpsBesoftMax),
+  "admin": zod.number().int().min(proposeMonetixRraPolicyBodyConfigAllocationBpsAdminMin).max(proposeMonetixRraPolicyBodyConfigAllocationBpsAdminMax)
+}),
+  "rounding": zod.enum(['collection_remainder', 'admin_extra', 'besoft_extra']),
+  "recipients": zod.object({
+  "besoft": zod.string().regex(proposeMonetixRraPolicyBodyConfigRecipientsBesoftRegExp),
+  "admin": zod.string().regex(proposeMonetixRraPolicyBodyConfigRecipientsAdminRegExp),
+  "main": zod.string().regex(proposeMonetixRraPolicyBodyConfigRecipientsMainRegExp)
+})
+})
+})
+
+export const ProposeMonetixRraPolicyResponse = zod.object({
+  "proposalId": zod.string().uuid(),
+  "expiresAt": zod.string(),
+  "maskedEmail": zod.string()
+})
+
+
+export const confirmMonetixRraPolicyBodyCodeRegExp = new RegExp('^[0-9]{6}$');
+
+
+export const ConfirmMonetixRraPolicyBody = zod.object({
+  "proposalId": zod.string().uuid(),
+  "code": zod.string().regex(confirmMonetixRraPolicyBodyCodeRegExp)
+})
+
+export const confirmMonetixRraPolicyResponseConfigBandsItemMinMax = 2000000000;
+
+export const confirmMonetixRraPolicyResponseConfigBandsItemMaxMax = 2000000000;
+
+export const confirmMonetixRraPolicyResponseConfigBandsItemServiceChargeMin = 0;
+export const confirmMonetixRraPolicyResponseConfigBandsItemServiceChargeMax = 100000000;
+
+export const confirmMonetixRraPolicyResponseConfigBandsItemSharedAmountMin = 0;
+export const confirmMonetixRraPolicyResponseConfigBandsItemSharedAmountMax = 100000000;
+
+export const confirmMonetixRraPolicyResponseConfigBandsMax = 30;
+
+export const confirmMonetixRraPolicyResponseConfigAllocationBpsCustomerCashbackMin = 0;
+export const confirmMonetixRraPolicyResponseConfigAllocationBpsCustomerCashbackMax = 10000;
+
+export const confirmMonetixRraPolicyResponseConfigAllocationBpsBesoftMin = 0;
+export const confirmMonetixRraPolicyResponseConfigAllocationBpsBesoftMax = 10000;
+
+export const confirmMonetixRraPolicyResponseConfigAllocationBpsAdminMin = 0;
+export const confirmMonetixRraPolicyResponseConfigAllocationBpsAdminMax = 10000;
+
+export const confirmMonetixRraPolicyResponseConfigRecipientsBesoftRegExp = new RegExp('^2507[0-9]{8}$');
+export const confirmMonetixRraPolicyResponseConfigRecipientsAdminRegExp = new RegExp('^2507[0-9]{8}$');
+export const confirmMonetixRraPolicyResponseConfigRecipientsMainRegExp = new RegExp('^2507[0-9]{8}$');
+
+
+export const ConfirmMonetixRraPolicyResponse = zod.object({
+  "market": zod.enum(['qtone', 'monetix']),
+  "version": zod.number().int(),
+  "active": zod.boolean(),
+  "config": zod.object({
+  "bands": zod.array(zod.object({
+  "min": zod.number().int().min(1).max(confirmMonetixRraPolicyResponseConfigBandsItemMinMax),
+  "max": zod.number().int().min(1).max(confirmMonetixRraPolicyResponseConfigBandsItemMaxMax).nullable(),
+  "serviceCharge": zod.number().int().min(confirmMonetixRraPolicyResponseConfigBandsItemServiceChargeMin).max(confirmMonetixRraPolicyResponseConfigBandsItemServiceChargeMax),
+  "sharedAmount": zod.number().int().min(confirmMonetixRraPolicyResponseConfigBandsItemSharedAmountMin).max(confirmMonetixRraPolicyResponseConfigBandsItemSharedAmountMax)
+})).min(1).max(confirmMonetixRraPolicyResponseConfigBandsMax),
+  "allocationBps": zod.object({
+  "customerCashback": zod.number().int().min(confirmMonetixRraPolicyResponseConfigAllocationBpsCustomerCashbackMin).max(confirmMonetixRraPolicyResponseConfigAllocationBpsCustomerCashbackMax),
+  "besoft": zod.number().int().min(confirmMonetixRraPolicyResponseConfigAllocationBpsBesoftMin).max(confirmMonetixRraPolicyResponseConfigAllocationBpsBesoftMax),
+  "admin": zod.number().int().min(confirmMonetixRraPolicyResponseConfigAllocationBpsAdminMin).max(confirmMonetixRraPolicyResponseConfigAllocationBpsAdminMax)
+}),
+  "rounding": zod.enum(['collection_remainder', 'admin_extra', 'besoft_extra']),
+  "recipients": zod.object({
+  "besoft": zod.string().regex(confirmMonetixRraPolicyResponseConfigRecipientsBesoftRegExp),
+  "admin": zod.string().regex(confirmMonetixRraPolicyResponseConfigRecipientsAdminRegExp),
+  "main": zod.string().regex(confirmMonetixRraPolicyResponseConfigRecipientsMainRegExp)
+})
+}),
+  "approvedAt": zod.string().nullable(),
+  "auditProtectionReady": zod.boolean(),
+  "history": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "actorId": zod.string(),
+  "action": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+export const getMonetixRraReportQueryPayerPhoneMax = 24;
+
+export const getMonetixRraReportQueryOffsetMin = 0;
+export const getMonetixRraReportQueryOffsetMax = 1000000;
+
+
+
+export const GetMonetixRraReportQueryParams = zod.object({
+  "from": zod.date().optional(),
+  "to": zod.date().optional(),
+  "payerPhone": zod.coerce.string().max(getMonetixRraReportQueryPayerPhoneMax).optional(),
+  "status": zod.enum(['all', 'alerts', 'paid', 'pending', 'failed', 'review']).optional(),
+  "offset": zod.coerce.number().int().min(getMonetixRraReportQueryOffsetMin).max(getMonetixRraReportQueryOffsetMax).optional()
+})
+
+export const GetMonetixRraReportResponse = zod.object({
+  "market": zod.enum(['qtone', 'monetix']),
+  "offset": zod.number().int(),
+  "totalCount": zod.number().int(),
+  "hasMore": zod.boolean(),
+  "items": zod.array(zod.object({
+  "orderId": zod.string().uuid(),
+  "market": zod.enum(['qtone', 'monetix']),
+  "policyVersion": zod.number().int(),
+  "serviceName": zod.string(),
+  "payerPhone": zod.string(),
+  "serviceAmount": zod.number().int(),
+  "serviceCharge": zod.number().int(),
+  "totalAmount": zod.number().int(),
+  "customerCashback": zod.number().int(),
+  "besoftShare": zod.number().int(),
+  "adminShare": zod.number().int(),
+  "collectionRemainder": zod.number().int(),
+  "paymentStatus": zod.string(),
+  "deliveryStatus": zod.string().nullable(),
+  "collectionReference": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "paymentConfirmedAt": zod.coerce.date().nullable(),
+  "disbursementStatus": zod.string(),
+  "settlementReference": zod.string().nullable(),
+  "transfers": zod.array(zod.object({
+  "beneficiary": zod.enum(['cashback', 'besoft', 'admin', 'main']),
+  "recipientPhone": zod.string(),
+  "amount": zod.number().int(),
+  "status": zod.string(),
+  "reference": zod.string().nullable(),
+  "recordedAt": zod.coerce.date().nullable(),
+  "confirmedAt": zod.coerce.date().nullable()
+})),
+  "alert": zod.string().nullable()
+}))
+})
+
+
+export const ReconcileMonetixRraOrderParams = zod.object({
+  "orderId": zod.coerce.string().uuid()
+})
+
+export const ReconcileMonetixRraOrderResponse = zod.object({
+  "orderId": zod.string().uuid(),
+  "market": zod.enum(['qtone', 'monetix']),
+  "policyVersion": zod.number().int(),
+  "serviceName": zod.string(),
+  "payerPhone": zod.string(),
+  "serviceAmount": zod.number().int(),
+  "serviceCharge": zod.number().int(),
+  "totalAmount": zod.number().int(),
+  "customerCashback": zod.number().int(),
+  "besoftShare": zod.number().int(),
+  "adminShare": zod.number().int(),
+  "collectionRemainder": zod.number().int(),
+  "paymentStatus": zod.string(),
+  "deliveryStatus": zod.string().nullable(),
+  "collectionReference": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "paymentConfirmedAt": zod.coerce.date().nullable(),
+  "disbursementStatus": zod.string(),
+  "settlementReference": zod.string().nullable(),
+  "transfers": zod.array(zod.object({
+  "beneficiary": zod.enum(['cashback', 'besoft', 'admin', 'main']),
+  "recipientPhone": zod.string(),
+  "amount": zod.number().int(),
+  "status": zod.string(),
+  "reference": zod.string().nullable(),
+  "recordedAt": zod.coerce.date().nullable(),
+  "confirmedAt": zod.coerce.date().nullable()
+})),
+  "alert": zod.string().nullable()
 })
 
 
@@ -8489,5 +11101,386 @@ export const ChangeMonetixWhatsAppNumberStatusResponse = zod.object({
   "phoneNumberId": zod.string(),
   "providerStatus": zod.string()
 }))
+
+
+export const GetMonetixEjohezaOptionsResponse = zod.object({
+  "receiverPhone": zod.string(),
+  "version": zod.number().int(),
+  "cashbackBps": zod.literal(200)
+})
+
+
+export const GetMonetixAdminEjohezaOptionsResponse = zod.object({
+  "receiverPhone": zod.string(),
+  "version": zod.number().int(),
+  "cashbackBps": zod.literal(200)
+})
+
+
+export const updateMonetixEjohezaSettingsBodyReceiverPhoneMin = 9;
+export const updateMonetixEjohezaSettingsBodyReceiverPhoneMax = 24;
+
+export const updateMonetixEjohezaSettingsBodyVersionMin = 0;
+
+
+
+export const UpdateMonetixEjohezaSettingsBody = zod.object({
+  "receiverPhone": zod.string().min(updateMonetixEjohezaSettingsBodyReceiverPhoneMin).max(updateMonetixEjohezaSettingsBodyReceiverPhoneMax),
+  "version": zod.number().int().min(updateMonetixEjohezaSettingsBodyVersionMin)
+})
+
+export const UpdateMonetixEjohezaSettingsResponse = zod.object({
+  "receiverPhone": zod.string(),
+  "version": zod.number().int(),
+  "cashbackBps": zod.literal(200)
+})
+
+
+export const GetMonetixEjohezaSettingsHistoryResponseItem = zod.object({
+  "receiverPhone": zod.string(),
+  "version": zod.number().int(),
+  "actorId": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+export const GetMonetixEjohezaSettingsHistoryResponse = zod.array(GetMonetixEjohezaSettingsHistoryResponseItem)
+
+
+export const getMonetixAdminEjohezaReportQueryOffsetDefault = 0;
+export const getMonetixAdminEjohezaReportQueryOffsetMin = 0;
+
+
+
+export const GetMonetixAdminEjohezaReportQueryParams = zod.object({
+  "payerPhone": zod.coerce.string().optional(),
+  "offset": zod.coerce.number().int().min(getMonetixAdminEjohezaReportQueryOffsetMin).default(getMonetixAdminEjohezaReportQueryOffsetDefault)
+})
+
+export const GetMonetixAdminEjohezaReportResponse = zod.object({
+  "collectedAmount": zod.number().int(),
+  "pendingAmount": zod.number().int(),
+  "transactionCount": zod.number().int(),
+  "officialEjohezaCreditConfirmed": zod.literal(false),
+  "offset": zod.number().int(),
+  "hasMore": zod.boolean(),
+  "items": zod.array(zod.object({
+  "orderId": zod.string().uuid(),
+  "payerPhone": zod.string(),
+  "customerName": zod.string().nullable(),
+  "receiverPhone": zod.string(),
+  "amount": zod.number().int(),
+  "status": zod.enum(['pending', 'collected', 'failed', 'review']),
+  "mobileMoneyReference": zod.string().nullable(),
+  "collectionId": zod.string().nullable(),
+  "collectionReference": zod.string().nullable(),
+  "transfers": zod.array(zod.object({
+  "beneficiary": zod.string(),
+  "recipient": zod.string(),
+  "amount": zod.number().int(),
+  "state": zod.string(),
+  "transferId": zod.string().nullable(),
+  "reference": zod.string().nullable(),
+  "networkReference": zod.string().nullable(),
+  "providerReference": zod.string().nullable(),
+  "providerDisbursementConfirmed": zod.boolean()
+})),
+  "createdAt": zod.coerce.date(),
+  "confirmedAt": zod.coerce.date().nullable()
+})),
+  "customers": zod.array(zod.object({
+  "payerPhone": zod.string(),
+  "collectedAmount": zod.number().int(),
+  "pendingAmount": zod.number().int(),
+  "transactionCount": zod.number().int()
+}))
+})
+
+
+export const requestMonetixEjohezaReportCodeBodyPayerPhoneMin = 9;
+export const requestMonetixEjohezaReportCodeBodyPayerPhoneMax = 24;
+
+
+
+export const RequestMonetixEjohezaReportCodeBody = zod.object({
+  "payerPhone": zod.string().min(requestMonetixEjohezaReportCodeBodyPayerPhoneMin).max(requestMonetixEjohezaReportCodeBodyPayerPhoneMax)
+})
+
+export const RequestMonetixEjohezaReportCodeResponse = zod.object({
+  "challengeId": zod.string().uuid(),
+  "expiresAt": zod.coerce.date()
+})
+
+
+export const verifyMonetixEjohezaReportCodeBodyCodeRegExp = new RegExp('^\\d{6}$');
+
+
+export const VerifyMonetixEjohezaReportCodeBody = zod.object({
+  "challengeId": zod.string().uuid(),
+  "code": zod.string().regex(verifyMonetixEjohezaReportCodeBodyCodeRegExp)
+})
+
+export const VerifyMonetixEjohezaReportCodeResponse = zod.object({
+  "collectedAmount": zod.number().int(),
+  "pendingAmount": zod.number().int(),
+  "transactionCount": zod.number().int(),
+  "officialEjohezaCreditConfirmed": zod.literal(false),
+  "offset": zod.number().int(),
+  "hasMore": zod.boolean(),
+  "items": zod.array(zod.object({
+  "orderId": zod.string().uuid(),
+  "payerPhone": zod.string(),
+  "customerName": zod.string().nullable(),
+  "receiverPhone": zod.string(),
+  "amount": zod.number().int(),
+  "status": zod.enum(['pending', 'collected', 'failed', 'review']),
+  "mobileMoneyReference": zod.string().nullable(),
+  "collectionId": zod.string().nullable(),
+  "collectionReference": zod.string().nullable(),
+  "transfers": zod.array(zod.object({
+  "beneficiary": zod.string(),
+  "recipient": zod.string(),
+  "amount": zod.number().int(),
+  "state": zod.string(),
+  "transferId": zod.string().nullable(),
+  "reference": zod.string().nullable(),
+  "networkReference": zod.string().nullable(),
+  "providerReference": zod.string().nullable(),
+  "providerDisbursementConfirmed": zod.boolean()
+})),
+  "createdAt": zod.coerce.date(),
+  "confirmedAt": zod.coerce.date().nullable()
+})),
+  "customers": zod.array(zod.object({
+  "payerPhone": zod.string(),
+  "collectedAmount": zod.number().int(),
+  "pendingAmount": zod.number().int(),
+  "transactionCount": zod.number().int()
+}))
+})
+
+
+export const getMonetixEjohezaReportQueryOffsetDefault = 0;
+export const getMonetixEjohezaReportQueryOffsetMin = 0;
+
+
+
+export const GetMonetixEjohezaReportQueryParams = zod.object({
+  "offset": zod.coerce.number().int().min(getMonetixEjohezaReportQueryOffsetMin).default(getMonetixEjohezaReportQueryOffsetDefault)
+})
+
+export const GetMonetixEjohezaReportResponse = zod.object({
+  "collectedAmount": zod.number().int(),
+  "pendingAmount": zod.number().int(),
+  "transactionCount": zod.number().int(),
+  "officialEjohezaCreditConfirmed": zod.literal(false),
+  "offset": zod.number().int(),
+  "hasMore": zod.boolean(),
+  "items": zod.array(zod.object({
+  "orderId": zod.string().uuid(),
+  "payerPhone": zod.string(),
+  "customerName": zod.string().nullable(),
+  "receiverPhone": zod.string(),
+  "amount": zod.number().int(),
+  "status": zod.enum(['pending', 'collected', 'failed', 'review']),
+  "mobileMoneyReference": zod.string().nullable(),
+  "collectionId": zod.string().nullable(),
+  "collectionReference": zod.string().nullable(),
+  "transfers": zod.array(zod.object({
+  "beneficiary": zod.string(),
+  "recipient": zod.string(),
+  "amount": zod.number().int(),
+  "state": zod.string(),
+  "transferId": zod.string().nullable(),
+  "reference": zod.string().nullable(),
+  "networkReference": zod.string().nullable(),
+  "providerReference": zod.string().nullable(),
+  "providerDisbursementConfirmed": zod.boolean()
+})),
+  "createdAt": zod.coerce.date(),
+  "confirmedAt": zod.coerce.date().nullable()
+})),
+  "customers": zod.array(zod.object({
+  "payerPhone": zod.string(),
+  "collectedAmount": zod.number().int(),
+  "pendingAmount": zod.number().int(),
+  "transactionCount": zod.number().int()
+}))
+})
+
+
+export const getMonetixUtilityChannelReportQueryStatusMax = 40;
+
+export const getMonetixUtilityChannelReportQuerySearchMax = 80;
+
+export const getMonetixUtilityChannelReportQueryPeriodDefault = `day`;
+
+export const GetMonetixUtilityChannelReportQueryParams = zod.object({
+  "from": zod.date(),
+  "to": zod.date(),
+  "channel": zod.enum(['ussd', 'whatsapp']).optional(),
+  "status": zod.coerce.string().max(getMonetixUtilityChannelReportQueryStatusMax).optional(),
+  "search": zod.coerce.string().max(getMonetixUtilityChannelReportQuerySearchMax).optional(),
+  "period": zod.enum(['day', 'week', 'month']).default(getMonetixUtilityChannelReportQueryPeriodDefault)
+})
+
+export const GetMonetixUtilityChannelReportResponse = zod.object({
+  "readiness": zod.object({
+  "motariAuthConfigured": zod.boolean(),
+  "motariEndActionConfigured": zod.boolean(),
+  "whatsappWebhookConfigured": zod.boolean(),
+  "whatsappSenderConfigured": zod.boolean(),
+  "assistantMode": zod.enum(['scripted'])
+}),
+  "summary": zod.object({
+  "totalSessions": zod.number().int(),
+  "completedSessions": zod.number().int(),
+  "failedSessions": zod.number().int(),
+  "cancelledSessions": zod.number().int(),
+  "timedOutSessions": zod.number().int(),
+  "billableSessions": zod.number().int(),
+  "revenueRwf": zod.number().int()
+}),
+  "sessions": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "channel": zod.enum(['ussd', 'whatsapp']),
+  "sessionId": zod.string(),
+  "maskedPhone": zod.string(),
+  "countryCode": zod.string().nullable(),
+  "networkCode": zod.string().nullable(),
+  "status": zod.string(),
+  "selectedService": zod.string().nullable(),
+  "orderId": zod.string().nullable(),
+  "billingStatus": zod.enum(['non_billable', 'billable']),
+  "billingAmount": zod.number().int(),
+  "startedAt": zod.coerce.date(),
+  "endedAt": zod.coerce.date().nullable(),
+  "durationSeconds": zod.number().int(),
+  "interactionHistory": zod.array(zod.object({
+  "at": zod.coerce.date(),
+  "action": zod.string(),
+  "status": zod.string().optional()
+}))
+})),
+  "support": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "channel": zod.enum(['ussd', 'whatsapp']),
+  "sessionId": zod.string().uuid().nullable(),
+  "maskedPhone": zod.string(),
+  "message": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "status": zod.enum(['open', 'resolved'])
+})),
+  "series": zod.array(zod.object({
+  "bucket": zod.string(),
+  "totalSessions": zod.number().int(),
+  "billableSessions": zod.number().int(),
+  "revenueRwf": zod.number().int()
+}))
+})
+
+
+export const handleMonetixMotariUssdQueryInputMax = 240;
+
+export const handleMonetixMotariUssdQueryLanguageMax = 200;
+
+export const handleMonetixMotariUssdQueryMsisdnMax = 200;
+
+export const handleMonetixMotariUssdQueryNetworkCodeMax = 200;
+
+export const handleMonetixMotariUssdQueryNewRequestMax = 200;
+
+export const handleMonetixMotariUssdQuerySessionIdMax = 200;
+
+
+
+export const HandleMonetixMotariUssdQueryParams = zod.object({
+  "Country": zod.coerce.string(),
+  "input": zod.coerce.string().max(handleMonetixMotariUssdQueryInputMax),
+  "language": zod.coerce.string().max(handleMonetixMotariUssdQueryLanguageMax),
+  "msisdn": zod.coerce.string().max(handleMonetixMotariUssdQueryMsisdnMax),
+  "networkCode": zod.coerce.string().max(handleMonetixMotariUssdQueryNetworkCodeMax),
+  "newRequest": zod.coerce.string().max(handleMonetixMotariUssdQueryNewRequestMax),
+  "sessionId": zod.coerce.string().max(handleMonetixMotariUssdQuerySessionIdMax)
+})
+
+export const handleMonetixMotariUssdHeaderAuthorizationMin = 32;
+export const handleMonetixMotariUssdHeaderAuthorizationMax = 300;
+
+
+
+export const HandleMonetixMotariUssdHeader = zod.object({
+  "Authorization": zod.string().min(handleMonetixMotariUssdHeaderAuthorizationMin).max(handleMonetixMotariUssdHeaderAuthorizationMax)
+})
+
+export const handleMonetixMotariUssdResponseActionMax = 12;
+
+export const handleMonetixMotariUssdResponseMessageMax = 480;
+
+
+
+export const HandleMonetixMotariUssdResponse = zod.object({
+  "action": zod.string().max(handleMonetixMotariUssdResponseActionMax),
+  "message": zod.string().max(handleMonetixMotariUssdResponseMessageMax)
+})
+
+
+export const handleMonetixMotariUssdSessionHeaderAuthorizationMin = 32;
+export const handleMonetixMotariUssdSessionHeaderAuthorizationMax = 300;
+
+
+
+export const HandleMonetixMotariUssdSessionHeader = zod.object({
+  "Authorization": zod.string().min(handleMonetixMotariUssdSessionHeaderAuthorizationMin).max(handleMonetixMotariUssdSessionHeaderAuthorizationMax)
+})
+
+export const handleMonetixMotariUssdSessionBodyCountryMax = 200;
+
+export const handleMonetixMotariUssdSessionBodyInputMax = 240;
+
+export const handleMonetixMotariUssdSessionBodyLanguageMax = 200;
+
+export const handleMonetixMotariUssdSessionBodyMsisdnMax = 200;
+
+export const handleMonetixMotariUssdSessionBodyNetworkCodeMax = 200;
+
+export const handleMonetixMotariUssdSessionBodyNewRequestMax = 200;
+
+export const handleMonetixMotariUssdSessionBodySessionIdMin = 4;
+export const handleMonetixMotariUssdSessionBodySessionIdMax = 200;
+
+
+
+export const HandleMonetixMotariUssdSessionBody = zod.object({
+  "Country": zod.string().max(handleMonetixMotariUssdSessionBodyCountryMax),
+  "input": zod.string().max(handleMonetixMotariUssdSessionBodyInputMax),
+  "language": zod.string().max(handleMonetixMotariUssdSessionBodyLanguageMax),
+  "msisdn": zod.string().max(handleMonetixMotariUssdSessionBodyMsisdnMax),
+  "networkCode": zod.string().max(handleMonetixMotariUssdSessionBodyNetworkCodeMax),
+  "newRequest": zod.string().max(handleMonetixMotariUssdSessionBodyNewRequestMax),
+  "sessionId": zod.string().min(handleMonetixMotariUssdSessionBodySessionIdMin).max(handleMonetixMotariUssdSessionBodySessionIdMax)
+})
+
+export const handleMonetixMotariUssdSessionResponseActionMax = 12;
+
+export const handleMonetixMotariUssdSessionResponseMessageMax = 480;
+
+
+
+export const HandleMonetixMotariUssdSessionResponse = zod.object({
+  "action": zod.string().max(handleMonetixMotariUssdSessionResponseActionMax),
+  "message": zod.string().max(handleMonetixMotariUssdSessionResponseMessageMax)
+})
+
+
+export const UpdateMonetixUtilityChannelSupportParams = zod.object({
+  "ticketId": zod.coerce.string().uuid()
+})
+
+export const UpdateMonetixUtilityChannelSupportBody = zod.object({
+  "status": zod.enum(['open', 'resolved'])
+})
+
+export const UpdateMonetixUtilityChannelSupportResponse = zod.object({
+  "id": zod.string().uuid()
+})
 
 
